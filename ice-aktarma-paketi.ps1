@@ -49,7 +49,7 @@ $eskiPaketKlasoru = $env:NUGET_PACKAGES
 try {
     Write-Host '[1/6] Kaynak kopyası (git HEAD)...'
     $kirli = & git -C $proje status --porcelain --untracked-files=no
-    if ($kirli) { Write-Warning 'Commit edilmemiş değişiklikler pakete GİRMEZ.' }
+    if ($kirli) { throw 'Commit edilmemiş değişiklik var. Paket yalnız commit edilmiş kaynağı taşır; önce commit atın.' }
     $commit = (& git -C $proje rev-parse HEAD).Trim()
     $kaynakZip = Join-Path $gecici 'kaynak.zip'
     Invoke-Komut git @('-C', $proje, 'archive', '--format=zip', '-o', $kaynakZip, 'HEAD')
@@ -92,8 +92,20 @@ try {
   <PropertyGroup>
     <RuntimeFrameworkVersion>$CalismaZamani</RuntimeFrameworkVersion>
     <TargetLatestRuntimePatch>false</TargetLatestRuntimePatch>
-    <WindowsSdkPackageVersion Condition="`$(TargetFramework.Contains('-windows10.0.19041'))">$WindowsSdkPaketi</WindowsSdkPackageVersion>
   </PropertyGroup>
+</Project>
+"@
+    # RuntimeFrameworkVersion özelliği Windows SDK paketini de ezer; öğe üstverisi özellikten önce gelir.
+    Set-Metin (Join-Path $kok 'Directory.Build.targets') @"
+<Project>
+  <Target Name="IcAgWindowsSdkSurumu" BeforeTargets="ProcessFrameworkReferences">
+    <ItemGroup>
+      <FrameworkReference Condition="'%(Identity)' == 'Microsoft.Windows.SDK.NET.Ref'">
+        <RuntimeFrameworkVersion>$WindowsSdkPaketi</RuntimeFrameworkVersion>
+        <TargetingPackVersion>$WindowsSdkPaketi</TargetingPackVersion>
+      </FrameworkReference>
+    </ItemGroup>
+  </Target>
 </Project>
 "@
     $agConfig = Join-Path $gecici 'nuget-internet.config'
