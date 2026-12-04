@@ -91,8 +91,8 @@ try {
     Set-Metin (Join-Path $kok 'Directory.Build.targets') @"
 <Project>
   <!-- İçe aktarma paketi üretti. LocalPackages bu sürümleri taşır; değiştirirseniz paketi yeniden üretin. -->
+  <!-- Self-contained yayın LatestRuntimeFrameworkVersion kullanır; geliştirme derlemesi 8.0.0 hedefler. -->
   <PropertyGroup>
-    <TargetLatestRuntimePatch>true</TargetLatestRuntimePatch>
     <WindowsSdkPackageVersion Condition="`$(TargetFramework.Contains('-windows10.0.19041'))">$WindowsSdkPaketi</WindowsSdkPackageVersion>
   </PropertyGroup>
   <Target Name="IcAgPaketSurumleri" BeforeTargets="ProcessFrameworkReferences">
