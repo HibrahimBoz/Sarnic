@@ -6,6 +6,74 @@
         Title="Sarnıç — Arama" Width="1100" Height="720"
         MinWidth="800" MinHeight="500"
         Loaded="Pencere_Loaded">
+    <Window.Resources>
+        <Style x:Key="DurumYeniliklerDugmesi" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,2"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource VurguFircasi}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource KenarlikFircasi}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource VurguBasiliFircasi}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="DurumGuncellemeDugmesi" TargetType="{x:Type Button}">
+            <Setter Property="Background" Value="{DynamicResource BasariFircasi}"/>
+            <Setter Property="Foreground" Value="#0E1A11"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource BasariFircasi}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="8,2"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type Button}">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#4CC95D"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#4CC95D"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#2EA043"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="#2EA043"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -605,6 +673,12 @@
 
         <!-- Durum Çubuğu -->
         <StatusBar Grid.Row="3">
+            <StatusBarItem DockPanel.Dock="Right" HorizontalAlignment="Right" Margin="8,0,0,0">
+                <Button x:Name="YeniliklerDugmesi"
+                        Style="{StaticResource DurumYeniliklerDugmesi}"
+                        Content="Yenilikler"
+                        Click="YeniliklerDugmesi_Click"/>
+            </StatusBarItem>
             <StatusBarItem>
                 <TextBlock x:Name="DurumDersSayisi" Text="Ders: 0"/>
             </StatusBarItem>

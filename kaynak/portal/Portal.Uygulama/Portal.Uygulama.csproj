@@ -11,7 +11,8 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>Sarnic</AssemblyName>
     <RootNamespace>Portal.Uygulama</RootNamespace>
-    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- ClickOnce profili kendi bildirimini verir. -->
+    <ApplicationManifest Condition="'$(ApplicationManifest)' == ''">app.manifest</ApplicationManifest>
     <ApplicationIcon>Varliklar\uygulama.ico</ApplicationIcon>
   </PropertyGroup>
 
@@ -32,6 +33,7 @@
 
   <ItemGroup>
     <Content Include="ayar.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="surum_notlari.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
@@ -40,9 +42,128 @@
     <Resource Include="Varliklar\uygulama.ico" />
   </ItemGroup>
 
-  <!-- Yayında yalnız win-x64 libvlc kalır (ölçüldü: x86 105 MB + arm64 91 MB gereksiz). -->
-  <Target Name="LibVlcFazlaMimariTemizle" AfterTargets="Publish">
+  <!-- Klasör yayınında yalnız win-x64 libvlc kalır (ClickOnce'ta x86/arm64 bildirimden önce dışlanır). -->
+  <Target Name="LibVlcFazlaMimariTemizle" AfterTargets="Publish" Condition="'$(PublishProtocol)' != 'ClickOnce'">
     <RemoveDir Directories="$(PublishDir)libvlc\win-x86;$(PublishDir)libvlc\win-arm64" />
+  </Target>
+
+  <!-- sarnic-ayar.props içinde SarnicKok/SarnicDizin/SarnicKurum doluysa ClickOnce için obj altında ayar.json üret. -->
+  <Target Name="ClickOnceAyarJsonUret"
+          BeforeTargets="AssignTargetPaths"
+          Condition="'$(PublishProtocol)' == 'ClickOnce' And ('$(SarnicKok)' != '' Or '$(SarnicDizin)' != '' Or '$(SarnicKurum)' != '')">
+    <PropertyGroup>
+      <_KaynakAyarYolu>$(MSBuildProjectDirectory)\ayar.json</_KaynakAyarYolu>
+      <_KaynakAyarVlcVar Condition="Exists('$(_KaynakAyarYolu)')">$([System.IO.File]::ReadAllText('$(_KaynakAyarYolu)').Contains('"vlcSecenekleri"'))</_KaynakAyarVlcVar>
+      <_ClickOnceAyarJsonYolu>$([MSBuild]::NormalizePath('$(IntermediateOutputPath)', 'ayar.json'))</_ClickOnceAyarJsonYolu>
+      <_KokJsonHam>$([System.String]::Copy('$(SarnicKok)').Replace('\', '\\').Replace('"', '\"'))</_KokJsonHam>
+      <_DizinJsonHam>$([System.String]::Copy('$(SarnicDizin)').Replace('\', '\\').Replace('"', '\"'))</_DizinJsonHam>
+      <_KurumJsonHam>$([System.String]::Copy('$(SarnicKurum)').Replace('\', '\\').Replace('"', '\"'))</_KurumJsonHam>
+      <_KokJson>$([MSBuild]::Escape('$(_KokJsonHam)'))</_KokJson>
+      <_DizinJson>$([MSBuild]::Escape('$(_DizinJsonHam)'))</_DizinJson>
+      <_KurumJson>$([MSBuild]::Escape('$(_KurumJsonHam)'))</_KurumJson>
+    </PropertyGroup>
+
+    <Error Condition="'$(_KaynakAyarVlcVar)' == 'True'"
+           Text="ClickOnce yayını durduruldu: '$(_KaynakAyarYolu)' içinde &quot;vlcSecenekleri&quot; tanımlı ve sarnic-ayar.props içinde SarnicKok/SarnicDizin/SarnicKurum değerleri dolu; üretilecek ayar.json &quot;vlcSecenekleri&quot; alanını kaybedecekti. Çözüm: sarnic-ayar.props içinde SarnicKok/SarnicDizin/SarnicKurum alanlarını boş bırakıp ayarları doğrudan ayar.json dosyasına yazın veya ayar.json içinden &quot;vlcSecenekleri&quot; alanını kaldırın." />
+
+    <MakeDir Directories="$(IntermediateOutputPath)" Condition="!Exists('$(IntermediateOutputPath)')" />
+
+    <WriteLinesToFile File="$(_ClickOnceAyarJsonYolu)"
+                      Lines="{;  &quot;kok&quot;: &quot;$(_KokJson)&quot;,;  &quot;dizin&quot;: &quot;$(_DizinJson)&quot;,;  &quot;kurum&quot;: &quot;$(_KurumJson)&quot;;}"
+                      Overwrite="true"
+                      Encoding="UTF-8" />
+
+    <ItemGroup>
+      <Content Remove="ayar.json" />
+      <Content Include="$(_ClickOnceAyarJsonYolu)">
+        <Link>ayar.json</Link>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </Content>
+    </ItemGroup>
+  </Target>
+
+  <!-- ClickOnce ön denetimi: yalnız win-x64 libvlc, gerçek InstallUrl ve 5 ArtCraft uygulaması zorunlu. -->
+  <Target Name="ClickOnceOnDenetim"
+          BeforeTargets="CollectVlcFilesToCopyWindows;BeforeBuild;PrepareForPublish"
+          Condition="'$(PublishProtocol)' == 'ClickOnce'">
+    <PropertyGroup>
+      <VlcWindowsX86Enabled>false</VlcWindowsX86Enabled>
+      <VlcWindowsArm64Enabled>false</VlcWindowsArm64Enabled>
+      <_ClickOnceArtCraftKok>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)\..\..\..\harici\artcraft'))</_ClickOnceArtCraftKok>
+    </PropertyGroup>
+
+    <Error Condition="'$(InstallUrl)' == '' Or $([System.String]::Copy('$(InstallUrl)').ToUpperInvariant().Contains('SUNUCU'))"
+           Text="ClickOnce yayını durduruldu: InstallUrl geçersiz ('$(InstallUrl)'). sarnic-ayar.props içindeki InstallUrl değerini gerçek ağ paylaşımına (örn. \\paylasim-adresi\Sarnic\) çevirin veya -p:InstallUrl=... verin." />
+
+    <ItemGroup>
+      <_ClickOnceArtCraftWordCraft Include="$(_ClickOnceArtCraftKok)wordcraft\**\wordcraft.exe" />
+      <_ClickOnceArtCraftGridCraft Include="$(_ClickOnceArtCraftKok)gridcraft\**\gridcraft.exe" />
+      <_ClickOnceArtCraftDeckCraft Include="$(_ClickOnceArtCraftKok)deckcraft\**\deckcraft.exe" />
+      <_ClickOnceArtCraftPdfCraft Include="$(_ClickOnceArtCraftKok)pdfcraft\**\pdfcraft.exe" />
+      <_ClickOnceArtCraftPhotoCraft Include="$(_ClickOnceArtCraftKok)photocraft\**\photocraft.exe" />
+
+      <_ClickOnceEksikArtCraft Include="wordcraft (wordcraft.exe)" Condition="'@(_ClickOnceArtCraftWordCraft)' == ''" />
+      <_ClickOnceEksikArtCraft Include="gridcraft (gridcraft.exe)" Condition="'@(_ClickOnceArtCraftGridCraft)' == ''" />
+      <_ClickOnceEksikArtCraft Include="deckcraft (deckcraft.exe)" Condition="'@(_ClickOnceArtCraftDeckCraft)' == ''" />
+      <_ClickOnceEksikArtCraft Include="pdfcraft (pdfcraft.exe)" Condition="'@(_ClickOnceArtCraftPdfCraft)' == ''" />
+      <_ClickOnceEksikArtCraft Include="photocraft (photocraft.exe)" Condition="'@(_ClickOnceArtCraftPhotoCraft)' == ''" />
+    </ItemGroup>
+
+    <Error Condition="'@(_ClickOnceEksikArtCraft)' != ''"
+           Text="ClickOnce yayını durduruldu: harici\artcraft altında eksik ArtCraft uygulamaları var: @(_ClickOnceEksikArtCraft, ', '). İçe aktarma paketini ice-aktarma-paketi.ps1 ile hazırlayın veya eksik uygulamaları '$(_ClickOnceArtCraftKok)' altına açın." />
+  </Target>
+
+  <!-- ClickOnce bildiriminden önce LibVLC plugins.dat üret ve ArtCraft dosyalarıyla bildirime ekle. -->
+  <Target Name="ClickOnceEkDosyalariHazirla"
+          BeforeTargets="_DeploymentComputeClickOnceManifestInfo"
+          DependsOnTargets="ClickOnceOnDenetim;GenerateBuildDependencyFile;GenerateBuildRuntimeConfigurationFiles;ComputeFilesToPublish;CopyFilesToPublishDirectory"
+          Condition="'$(PublishProtocol)' == 'ClickOnce'">
+    <PropertyGroup>
+      <_ClickOnceArtCraftKok>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)\..\..\..\harici\artcraft'))</_ClickOnceArtCraftKok>
+      <_ClickOncePublishTamYol>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(PublishDir)'))</_ClickOncePublishTamYol>
+      <_ClickOnceVlcExeYolu>$(_ClickOncePublishTamYol)$(AssemblyName).exe</_ClickOnceVlcExeYolu>
+      <_ClickOnceVlcOnbellekYolu>$(_ClickOncePublishTamYol)libvlc\win-x64\plugins\plugins.dat</_ClickOnceVlcOnbellekYolu>
+      <ClickOnceVlcOnbellekUret Condition="'$(ClickOnceVlcOnbellekUret)' == ''">true</ClickOnceVlcOnbellekUret>
+    </PropertyGroup>
+
+    <Delete Files="$(_ClickOnceVlcOnbellekYolu)"
+            Condition="'$(ClickOnceVlcOnbellekUret)' == 'true' And Exists('$(_ClickOnceVlcOnbellekYolu)')" />
+
+    <Error Condition="'$(ClickOnceVlcOnbellekUret)' == 'true' And !Exists('$(_ClickOnceVlcExeYolu)')"
+           Text="ClickOnce yayını durduruldu: '$(_ClickOnceVlcExeYolu)' bulunamadı; LibVLC plugins.dat üretilemedi. Projeyi temizleyip (Clean) yeniden yayınlayın." />
+
+    <Exec Command="&quot;$(_ClickOnceVlcExeYolu)&quot; --vlc-onbellek"
+          WorkingDirectory="$(_ClickOncePublishTamYol)"
+          Timeout="300000"
+          IgnoreExitCode="true"
+          Condition="'$(ClickOnceVlcOnbellekUret)' == 'true'">
+      <Output TaskParameter="ExitCode" PropertyName="_ClickOnceVlcCikisKodu" />
+    </Exec>
+
+    <Error Condition="'$(ClickOnceVlcOnbellekUret)' == 'true' And '$(_ClickOnceVlcCikisKodu)' != '0'"
+           Text="ClickOnce yayını durduruldu: Sarnic.exe --vlc-onbellek hata kodu $(_ClickOnceVlcCikisKodu) döndürdü. VideoLAN.LibVLC.Windows paketini ve libvlc\win-x64\libvlc.dll dosyasını doğrulayın." />
+
+    <Error Condition="!Exists('$(_ClickOnceVlcOnbellekYolu)')"
+           Text="ClickOnce yayını durduruldu: LibVLC plugins.dat bulunamadı ('$(_ClickOnceVlcOnbellekYolu)'). Sarnic.exe --vlc-onbellek adımının çalıştığından ve libvlc\win-x64\plugins klasörünün dolu olduğundan emin olun." />
+
+    <GetFileHash Files="$(_ClickOnceVlcOnbellekYolu)" Algorithm="SHA256">
+      <Output TaskParameter="Hash" PropertyName="_ClickOnceVlcOnbellekSha256" />
+    </GetFileHash>
+
+    <Error Condition="'$(_ClickOnceVlcOnbellekSha256)' == 'E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855'"
+           Text="ClickOnce yayını durduruldu: LibVLC plugins.dat boş (0 bayt): '$(_ClickOnceVlcOnbellekYolu)'. Boş dosyayı silip Sarnic.exe --vlc-onbellek ile yeniden üretin." />
+
+    <ItemGroup>
+      <_ClickOnceArtCraftHam Include="$(_ClickOnceArtCraftKok)**\*" />
+      <ContentWithTargetPath Include="@(_ClickOnceArtCraftHam)">
+        <TargetPath>artcraft\%(_ClickOnceArtCraftHam.RecursiveDir)%(_ClickOnceArtCraftHam.Filename)%(_ClickOnceArtCraftHam.Extension)</TargetPath>
+        <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      </ContentWithTargetPath>
+      <ContentWithTargetPath Include="$(_ClickOnceVlcOnbellekYolu)">
+        <TargetPath>libvlc\win-x64\plugins\plugins.dat</TargetPath>
+        <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      </ContentWithTargetPath>
+    </ItemGroup>
   </Target>
 
 </Project>

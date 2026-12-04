@@ -1,0 +1,5 @@
+[v1.0.0.0] - 2026-12-04
+• Birleşik arama: ders videoları, dosya kataloğu ve belge içeriğinde Türkçe normalizasyonlu arama.
+• Tek açılı ve çok açılı video oynatıcı, eşzamanlı transkript takibi ve düzeltme desteği.
+• Belge görüntüleyici (PDF ve görsel), sayfa içi arama ve ArtCraft araçlarıyla düzenleme.
+• ClickOnce kurulumlarında sessiz güncelleme denetimi ve sürüm notları desteği.

@@ -166,15 +166,14 @@ public sealed class MessageBoxYanitlayici : IDisposable
             if (_kurallar.TryPeek(out var kural) &&
                 (string.IsNullOrEmpty(kural.BaslikIcerir) ||
                  baslik.Contains(kural.BaslikIcerir, StringComparison.OrdinalIgnoreCase)) &&
-                GetDlgItem(hwnd, kural.YanitId) != IntPtr.Zero)
+                KuralDugmesiBul(hwnd, kural.YanitId, out int gonderilecekId, out IntPtr kuralDugmesi))
             {
                 _kurallar.TryDequeue(out _);
-                IntPtr dugme = GetDlgItem(hwnd, kural.YanitId);
-                PostMessage(hwnd, WmCommand, (IntPtr)kural.YanitId, dugme);
+                PostMessage(hwnd, WmCommand, (IntPtr)gonderilecekId, kuralDugmesi);
 
                 lock (_kilit)
                 {
-                    _gorulenler.Add(new GorulenDiyalog(baslik, icerik, kural.YanitId, true));
+                    _gorulenler.Add(new GorulenDiyalog(baslik, icerik, gonderilecekId, true));
                 }
             }
             else
@@ -191,6 +190,32 @@ public sealed class MessageBoxYanitlayici : IDisposable
                 }
             }
         }
+    }
+
+    private static bool KuralDugmesiBul(IntPtr hwnd, int yanitId, out int gonderilecekId, out IntPtr dugme)
+    {
+        dugme = GetDlgItem(hwnd, yanitId);
+        if (dugme != IntPtr.Zero)
+        {
+            gonderilecekId = yanitId;
+            return true;
+        }
+
+        // Win32 MB_OK (tek düğmeli MessageBox) düğmesinin kontrol kimliği IDOK (1) yerine IDCANCEL (2) olur.
+        if (yanitId == IdOk &&
+            GetDlgItem(hwnd, IdYes) == IntPtr.Zero &&
+            GetDlgItem(hwnd, IdNo) == IntPtr.Zero)
+        {
+            dugme = GetDlgItem(hwnd, IdCancel);
+            if (dugme != IntPtr.Zero)
+            {
+                gonderilecekId = IdCancel;
+                return true;
+            }
+        }
+
+        gonderilecekId = 0;
+        return false;
     }
 
     private static bool DugmeHazirMi(IntPtr hwnd)

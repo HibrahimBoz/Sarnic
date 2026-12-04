@@ -274,6 +274,33 @@ public class KokYapilandirma
     }
 
     /// <summary>
+    /// Kullanıcı ayar dosyasından son görülen sürüm bilgisini okur.
+    /// Dosya yoksa veya JSON bozuksa null döner.
+    /// </summary>
+    public static string? SonGorulenSurumOku(string? yol = null)
+    {
+        var ayar = KullaniciAyarVerisiOku(yol);
+        return string.IsNullOrWhiteSpace(ayar.SonGorulenSurum) ? null : ayar.SonGorulenSurum.Trim();
+    }
+
+    /// <summary>
+    /// Kullanıcı ayar dosyasına son görülen sürüm bilgisini atomik olarak kaydeder.
+    /// Diğer ayar alanlarını ve bilinmeyen JSON alanlarını korur.
+    /// </summary>
+    public static void SonGorulenSurumKaydet(string surum, string? yol = null)
+    {
+        ArgumentNullException.ThrowIfNull(surum);
+
+        string hedefYol = string.IsNullOrWhiteSpace(yol)
+            ? VarsayilanKullaniciAyarYolu
+            : yol;
+
+        var ayar = KullaniciAyarVerisiOku(yol);
+        ayar.SonGorulenSurum = surum.Trim();
+        AyarVerisiYaz(ayar, hedefYol);
+    }
+
+    /// <summary>
     /// Kök yolunu belirtilen ayar dosyasına atomik olarak kaydeder (.tmp + Move).
     /// Diğer ayar alanlarını korur.
     /// </summary>
@@ -466,6 +493,10 @@ public class KokYapilandirma
 
         [JsonPropertyName("ceviri_goster")]
         public bool CeviriGoster { get; set; }
+
+        [JsonPropertyName("son_gorulen_surum")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? SonGorulenSurum { get; set; }
 
         [JsonExtensionData]
         public Dictionary<string, JsonElement>? EkVeriler { get; set; }
