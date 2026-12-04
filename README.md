@@ -55,10 +55,9 @@ Portalı yayınlamak: `dotnet publish kaynak/portal/Portal.Uygulama/Portal.Uygul
 ```
 Profil: `kaynak/portal/Portal.Uygulama/Properties/PublishProfiles/ClickOnce.pubxml` (`SelfContained=true`, `win-x64`, `InstallFrom=Unc`, `UpdateEnabled=false`, `MapFileExtensions=false`, imzasız, klasör yayını). Çıktı: `bin\ClickOnce\`.
 
-Yayından önce üç hazırlığı tamamlayın:
-1. `ClickOnce.pubxml` içindeki `InstallUrl` alanını gerçek ağ paylaşımına (`\\paylasim\Sarnic\`) çevirin veya `-p:InstallUrl=...` verin. `SUNUCU` yer tutucusuyla yayın durur.
-2. `kaynak/portal/Portal.Uygulama/ayar.json` içinde `kok`, `dizin` ve `kurum` değerlerini doldurun.
-3. `harici\artcraft\` altında beş uygulamayı (`wordcraft`, `gridcraft`, `deckcraft`, `pdfcraft`, `photocraft`) açık halde bulundurun. Kapalı ağ için `ice-aktarma-paketi.ps1` bu klasörü ve çevrimdışı NuGet paketlerini (`LocalPackages\`) hazırlar.
+Yayından önce iki hazırlığı tamamlayın:
+1. Depo kökündeki `sarnic-ayar.props` dosyasında `InstallUrl` (örnek: `\\paylasim\Sarnic\`), `SarnicKok`, `SarnicDizin` ve `SarnicKurum` değerlerini doldurun; başka dosya değiştirmeyin. `InstallUrl` komut satırından `-p:InstallUrl=...` ile de verilebilir; `SUNUCU` yer tutucusuyla yayın durur. `SarnicKok`/`SarnicDizin`/`SarnicKurum` alanlarından en az biri doluysa ClickOnce yayını `obj` altında `ayar.json` üretip pakete onu koyar (kaynak `ayar.json` içinde `vlcSecenekleri` varsa yayın durur); hepsi boşsa mevcut `kaynak/portal/Portal.Uygulama/ayar.json` kullanılır.
+2. `harici\artcraft\` altında beş uygulamayı (`wordcraft`, `gridcraft`, `deckcraft`, `pdfcraft`, `photocraft`) açık halde bulundurun. Kapalı ağ için `ice-aktarma-paketi.ps1` bu klasörü ve çevrimdışı NuGet paketlerini (`LocalPackages\`) hazırlar.
 
 Yayın sırasında MSBuild hedefleri `Sarnic.exe --vlc-onbellek` çalıştırır. Hedefler `libvlc\win-x64\plugins\plugins.dat` ve `artcraft\` dosyalarını bildirime (`Sarnic.dll.manifest`) ekler. Yalnız `libvlc\win-x64` yayımlanır. Eksik ArtCraft exe'si veya eksik/boş `plugins.dat` yayını durdurur.
 

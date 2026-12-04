@@ -180,21 +180,19 @@ Gerekenler (pakette YOK): Visual Studio 2022, .NET 8 SDK, ClickOnce yayın bile�
 
 HAZIRLIK
 1. Klasörü kısa bir yola açın (örnek: D:\Sarnic-ic-ag).
-2. kaynak\portal\Portal.Uygulama\ayar.json dosyasında kok, dizin ve kurum değerlerini yazın.
-3. kaynak\portal\Portal.Uygulama\Properties\PublishProfiles\ClickOnce.pubxml dosyasında
-   InstallUrl ve PublishUrl dışındaki satırları değiştirmeyin. InstallUrl içine paylaşım yolunu yazın
-   (örnek: \\sunucu\Yayin\Sarnic\). SUNUCU yazılı kalırsa yayın durur.
+2. Paket kökündeki sarnic-ayar.props dosyasında InstallUrl, SarnicKok, SarnicDizin ve SarnicKurum değerlerini yazın; başka dosya değiştirmeyin.
+   InstallUrl içine paylaşım yolunu yazın (örnek: \\sunucu\Yayin\Sarnic\); SUNUCU yazılı kalırsa yayın durur. Değerlerde tek ters bölü yazılır.
 
 DERLEME VE YAYIN
-4. kaynak\portal\Portal.sln dosyasını Visual Studio ile açın.
-5. Portal.Uygulama projesine sağ tıklayın, Publish seçin, ClickOnce profilini seçin.
-6. ApplicationVersion değerini yazın (ilk sürüm 1.0.0.0) ve Publish düğmesine basın.
-7. Portal.Uygulama\bin\ClickOnce\ içeriğini InstallUrl paylaşımına kopyalayın.
-8. Kullanıcı paylaşımdaki Sarnic.application dosyasını çalıştırır.
+3. kaynak\portal\Portal.sln dosyasını Visual Studio ile açın.
+4. Portal.Uygulama projesine sağ tıklayın, Publish seçin, ClickOnce profilini seçin.
+5. ApplicationVersion değerini yazın (ilk sürüm 1.0.0.0) ve Publish düğmesine basın.
+6. Portal.Uygulama\bin\ClickOnce\ içeriğini InstallUrl paylaşımına kopyalayın.
+7. Kullanıcı paylaşımdaki Sarnic.application dosyasını çalıştırır.
 
 YENİ SÜRÜM
 - Portal.Uygulama\surum_notlari.txt dosyasının BAŞINA yeni sürüm bölümü ekleyin.
-- ApplicationVersion değerini artırın, 5-7. adımları yineleyin.
+- ApplicationVersion değerini artırın, 4-6. adımları yineleyin.
 
 İLK YAYINDAN SONRA DEĞİŞTİRMEYİN (yoksa kurulu kullanıcılar güncelleme alamaz):
 derleme adı Sarnic, InstallUrl yolu, imzasız yayın, win-x64.

@@ -63,7 +63,7 @@ Akış (kullanıcı 2026-12-04): internetli bilgisayarda her şey indirilir ve t
 1. Yayın, Visual Studio «Publish» düğmesi ve `ClickOnce` profiliyle tamamlanır. Ek betik gerekmez.
 2. ArtCraft dosyaları ve LibVLC `plugins.dat`, bildirim (manifest) üretilmeden önce MSBuild hedefiyle pakete girer.
 3. Profil: `UpdateEnabled=false`, `InstallFrom=Unc`, `MapFileExtensions=false`, klasör yayını (tek dosya değil), imzasız.
-4. Kullanıcı paylaşım yolunu profilde, `kok` / `dizin` / `kurum` değerlerini `ayar.json` içinde yazar.
+4. Kullanıcı dört ayarı tek dosyada, depo kökündeki `sarnic-ayar.props` içinde yazar (`InstallUrl`, `SarnicKok`, `SarnicDizin`, `SarnicKurum`); profil bu dosyayı içe aktarır. `SarnicKok`/`SarnicDizin`/`SarnicKurum` alanlarından en az biri doluysa ClickOnce yayını `obj` altında `ayar.json` üretip bildirime koyar (kaynak `ayar.json` içinde `vlcSecenekleri` varsa yayın durur); hepsi boşsa mevcut `ayar.json` kullanılır.
 5. **v1'den sonra değiştirmeyin:** derleme adı `Sarnic`, `InstallUrl` paylaşım yolu, imza durumu, mimari `win-x64`.
 6. Eksik ArtCraft exe'si veya `plugins.dat` varsa yayın hata verir.
 

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Sarnıç ClickOnce yayın ayarları.
+  İç ağda yayından ÖNCE yalnızca bu dosyayı değiştirin; başka dosyaya dokunmayın.
+  Değerlerde tek ters bölü yazılır (JSON gibi çiftlemeyin; örn. D:\Dersler veya \\sunucu\Sarnic\).
+  Yüzde işareti yazmanız gerekirse %25 yazın. Küçüktür için &lt; ve VE işareti için &amp; yazın.
+  DİKKAT: İlk yayından sonra InstallUrl değerini değiştirmeyin; kurulu kullanıcılar güncelleme alamaz.
+-->
+<Project>
+  <PropertyGroup>
+    <!-- ClickOnce paylaşım yolu (zorunlu; SUNUCU yer tutucusunu gerçek sunucuyla değiştirin). -->
+    <InstallUrl>\\SUNUCU\Sarnic\</InstallUrl>
+    <!-- İşlenmiş derslerin klasörü (ayar.json "kok"; boşsa portal ilk açılışta sorar). -->
+    <SarnicKok></SarnicKok>
+    <!-- Arama dizini klasörü (ayar.json "dizin"; boşsa <kok>\_sarnic kullanılır). -->
+    <SarnicDizin></SarnicDizin>
+    <!-- Pencere başlığı ön eki (ayar.json "kurum"). -->
+    <SarnicKurum></SarnicKurum>
+  </PropertyGroup>
+</Project>

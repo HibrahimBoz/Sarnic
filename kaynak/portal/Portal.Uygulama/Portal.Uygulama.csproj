@@ -47,6 +47,41 @@
     <RemoveDir Directories="$(PublishDir)libvlc\win-x86;$(PublishDir)libvlc\win-arm64" />
   </Target>
 
+  <!-- sarnic-ayar.props içinde SarnicKok/SarnicDizin/SarnicKurum doluysa ClickOnce için obj altında ayar.json üret. -->
+  <Target Name="ClickOnceAyarJsonUret"
+          BeforeTargets="AssignTargetPaths"
+          Condition="'$(PublishProtocol)' == 'ClickOnce' And ('$(SarnicKok)' != '' Or '$(SarnicDizin)' != '' Or '$(SarnicKurum)' != '')">
+    <PropertyGroup>
+      <_KaynakAyarYolu>$(MSBuildProjectDirectory)\ayar.json</_KaynakAyarYolu>
+      <_KaynakAyarVlcVar Condition="Exists('$(_KaynakAyarYolu)')">$([System.IO.File]::ReadAllText('$(_KaynakAyarYolu)').Contains('"vlcSecenekleri"'))</_KaynakAyarVlcVar>
+      <_ClickOnceAyarJsonYolu>$([MSBuild]::NormalizePath('$(IntermediateOutputPath)', 'ayar.json'))</_ClickOnceAyarJsonYolu>
+      <_KokJsonHam>$([System.String]::Copy('$(SarnicKok)').Replace('\', '\\').Replace('"', '\"'))</_KokJsonHam>
+      <_DizinJsonHam>$([System.String]::Copy('$(SarnicDizin)').Replace('\', '\\').Replace('"', '\"'))</_DizinJsonHam>
+      <_KurumJsonHam>$([System.String]::Copy('$(SarnicKurum)').Replace('\', '\\').Replace('"', '\"'))</_KurumJsonHam>
+      <_KokJson>$([MSBuild]::Escape('$(_KokJsonHam)'))</_KokJson>
+      <_DizinJson>$([MSBuild]::Escape('$(_DizinJsonHam)'))</_DizinJson>
+      <_KurumJson>$([MSBuild]::Escape('$(_KurumJsonHam)'))</_KurumJson>
+    </PropertyGroup>
+
+    <Error Condition="'$(_KaynakAyarVlcVar)' == 'True'"
+           Text="ClickOnce yayını durduruldu: '$(_KaynakAyarYolu)' içinde &quot;vlcSecenekleri&quot; tanımlı ve sarnic-ayar.props içinde SarnicKok/SarnicDizin/SarnicKurum değerleri dolu; üretilecek ayar.json &quot;vlcSecenekleri&quot; alanını kaybedecekti. Çözüm: sarnic-ayar.props içinde SarnicKok/SarnicDizin/SarnicKurum alanlarını boş bırakıp ayarları doğrudan ayar.json dosyasına yazın veya ayar.json içinden &quot;vlcSecenekleri&quot; alanını kaldırın." />
+
+    <MakeDir Directories="$(IntermediateOutputPath)" Condition="!Exists('$(IntermediateOutputPath)')" />
+
+    <WriteLinesToFile File="$(_ClickOnceAyarJsonYolu)"
+                      Lines="{;  &quot;kok&quot;: &quot;$(_KokJson)&quot;,;  &quot;dizin&quot;: &quot;$(_DizinJson)&quot;,;  &quot;kurum&quot;: &quot;$(_KurumJson)&quot;;}"
+                      Overwrite="true"
+                      Encoding="UTF-8" />
+
+    <ItemGroup>
+      <Content Remove="ayar.json" />
+      <Content Include="$(_ClickOnceAyarJsonYolu)">
+        <Link>ayar.json</Link>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </Content>
+    </ItemGroup>
+  </Target>
+
   <!-- ClickOnce ön denetimi: yalnız win-x64 libvlc, gerçek InstallUrl ve 5 ArtCraft uygulaması zorunlu. -->
   <Target Name="ClickOnceOnDenetim"
           BeforeTargets="CollectVlcFilesToCopyWindows;BeforeBuild;PrepareForPublish"
@@ -58,7 +93,7 @@
     </PropertyGroup>
 
     <Error Condition="'$(InstallUrl)' == '' Or $([System.String]::Copy('$(InstallUrl)').ToUpperInvariant().Contains('SUNUCU'))"
-           Text="ClickOnce yayını durduruldu: InstallUrl geçersiz ('$(InstallUrl)'). ClickOnce.pubxml içindeki InstallUrl değerini gerçek ağ paylaşımına (örn. \\paylasim-adresi\Sarnic\) çevirin veya -p:InstallUrl=... verin." />
+           Text="ClickOnce yayını durduruldu: InstallUrl geçersiz ('$(InstallUrl)'). sarnic-ayar.props içindeki InstallUrl değerini gerçek ağ paylaşımına (örn. \\paylasim-adresi\Sarnic\) çevirin veya -p:InstallUrl=... verin." />
 
     <ItemGroup>
       <_ClickOnceArtCraftWordCraft Include="$(_ClickOnceArtCraftKok)wordcraft\**\wordcraft.exe" />
