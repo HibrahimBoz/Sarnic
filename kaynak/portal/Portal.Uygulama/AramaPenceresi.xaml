@@ -331,7 +331,6 @@
                 <DockPanel Margin="0,8,0,0">
                     <ListView x:Name="BelgeListesi" SelectionMode="Single"
                               PreviewMouseRightButtonDown="BelgeListesi_PreviewMouseRightButtonDown"
-                              MouseLeftButtonUp="BelgeListesi_MouseLeftButtonUp"
                               MouseDoubleClick="BelgeListesi_MouseDoubleClick"
                               KeyDown="BelgeListesi_KeyDown">
                         <ListView.Resources>

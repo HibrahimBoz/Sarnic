@@ -62,7 +62,11 @@
                 <!-- Düzenleme Paneli -->
                 <local:DuzenlemePaneli x:Name="DuzenlemeKontrolu" DockPanel.Dock="Bottom" Visibility="Collapsed" Margin="0,8,0,0"/>
                 <ListBox x:Name="TranskriptListesi"
-                         BorderThickness="0" SelectionChanged="TranskriptListesi_SelectionChanged"
+                         BorderThickness="0"
+                         PreviewMouseLeftButtonDown="TranskriptListesi_PreviewMouseLeftButtonDown"
+                         PreviewMouseLeftButtonUp="TranskriptListesi_PreviewMouseLeftButtonUp"
+                         SelectionChanged="TranskriptListesi_SelectionChanged"
+                         KeyDown="TranskriptListesi_KeyDown"
                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
                     <ListBox.ItemTemplate>
                         <DataTemplate>

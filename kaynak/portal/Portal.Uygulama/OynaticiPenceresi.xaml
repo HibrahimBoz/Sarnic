@@ -87,6 +87,7 @@
             <ListBox x:Name="TranskriptListesi"
                      ScrollViewer.HorizontalScrollBarVisibility="Disabled"
                      SelectionMode="Single"
+                     PreviewMouseLeftButtonDown="TranskriptListesi_PreviewMouseLeftButtonDown"
                      PreviewMouseLeftButtonUp="TranskriptListesi_PreviewMouseLeftButtonUp"
                      SelectionChanged="TranskriptListesi_SelectionChanged"
                      KeyDown="TranskriptListesi_KeyDown">

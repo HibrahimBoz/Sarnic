@@ -34,6 +34,8 @@ public partial class OynaticiPenceresi : Window
     private bool _videoVar;
     private bool _tamEkran;
     private bool _programatikSecimYapiliyor;
+    private bool _secimDegisimiIslendi;
+    private bool _gecisOnayiSoruluyor;
     private double _toplamSureSn;
     private bool _kapatildi;
 
@@ -413,6 +415,7 @@ public partial class OynaticiPenceresi : Window
 
     private void FiltreyiUygula()
     {
+        int? oncekiSeciliNo = (TranskriptListesi.SelectedItem as TranskriptSatirGorunumu)?.Segment.No;
         string arama = TranskriptAramaKutusu.Text?.Trim() ?? string.Empty;
         // Süzme ve gösterim geçerli görünümün metniyle yapılır; satır yine özgün segmenti taşır
         // (düzeltme paneli çeviriyi özgün metin sanmasın).
@@ -425,7 +428,14 @@ public partial class OynaticiPenceresi : Window
             gorunenler.Add(gorunen);
         }
 
-        var filtrelenmis = OynaticiYardimcisi.SegmentFiltrele(gorunenler, arama);
+        var filtrelenmis = OynaticiYardimcisi.SegmentFiltrele(gorunenler, arama).ToList();
+        int? taslakNo = DuzenlemeKontrolu.TaslakVarMi ? DuzenlemeKontrolu.SeciliSegment?.No : null;
+        if (taslakNo.HasValue && filtrelenmis.All(s => s.No != taslakNo.Value))
+        {
+            var eslesenNolar = filtrelenmis.Select(s => s.No).ToHashSet();
+            eslesenNolar.Add(taslakNo.Value);
+            filtrelenmis = gorunenler.Where(s => eslesenNolar.Contains(s.No)).ToList();
+        }
 
         _goruntulenenSegmentler.Clear();
         foreach (var seg in filtrelenmis)
@@ -435,6 +445,12 @@ public partial class OynaticiPenceresi : Window
                 Vurgulu = _oncekiAktifSegment != null && seg.No == _oncekiAktifSegment.No
             };
             _goruntulenenSegmentler.Add(vm);
+        }
+
+        if (oncekiSeciliNo.HasValue &&
+            _goruntulenenSegmentler.FirstOrDefault(s => s.Segment.No == oncekiSeciliNo.Value) is { } seciliKalacak)
+        {
+            ProgramatikSecimYap(seciliKalacak);
         }
 
         TranskriptDurumMetni.Text = string.IsNullOrWhiteSpace(arama)
@@ -459,21 +475,48 @@ public partial class OynaticiPenceresi : Window
         oynatici.Ara(hedef);
     }
 
+    private void TranskriptListesi_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        _secimDegisimiIslendi = false;
+    }
+
     /// <summary>
     /// Transkript satırına tıklandığında ilgili saniyeye atlar (tıklama = atla).
     /// </summary>
     private void TranskriptListesi_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
     {
-        SegmenteAtla();
+        if (_gecisOnayiSoruluyor)
+        {
+            _secimDegisimiIslendi = false;
+            return;
+        }
+
+        if (_secimDegisimiIslendi)
+        {
+            _secimDegisimiIslendi = false;
+            return;
+        }
+
+        if (e.OriginalSource is DependencyObject dep &&
+            ItemsControl.ContainerFromElement(TranskriptListesi, dep) is ListBoxItem)
+        {
+            SegmenteAtla();
+        }
     }
 
     private void TranskriptListesi_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_yoklamaGuncelleniyor || _programatikSecimYapiliyor) return;
+        if (_yoklamaGuncelleniyor || _programatikSecimYapiliyor || _gecisOnayiSoruluyor) return;
+
+        if (TranskriptListesi.SelectedItem is TranskriptSatirGorunumu)
+        {
+            _secimDegisimiIslendi = true;
+        }
+
         SegmenteAtla();
     }
 
-    private void ProgramatikSecimYap(TranskriptSatirGorunumu secim)
+    private void ProgramatikSecimYap(TranskriptSatirGorunumu? secim)
     {
         _programatikSecimYapiliyor = true;
         try
@@ -490,30 +533,111 @@ public partial class OynaticiPenceresi : Window
     {
         if (e.Key == Key.Enter)
         {
-            SegmenteAtla();
+            if (!_gecisOnayiSoruluyor)
+            {
+                SegmenteAtla();
+            }
             e.Handled = true;
         }
     }
 
     private void SegmenteAtla()
     {
-        if (TranskriptListesi.SelectedItem is TranskriptSatirGorunumu satir)
+        if (_gecisOnayiSoruluyor || TranskriptListesi.SelectedItem is not TranskriptSatirGorunumu satir)
         {
-            if (_duzenlemeAcik)
+            return;
+        }
+
+        if (_duzenlemeAcik)
+        {
+            if (DuzenlemeKontrolu.TaslakVarMi &&
+                DuzenlemeKontrolu.SeciliSegment is { } duzenlenen &&
+                satir.Segment.No != duzenlenen.No)
+            {
+                GecisOnayiniErtele(duzenlenen.No, satir.Segment.No);
+                return;
+            }
+
+            if (DuzenlemeKontrolu.SeciliSegment?.No != satir.Segment.No || !DuzenlemeKontrolu.TaslakVarMi)
             {
                 DuzenlemeKontrolu.SegmentYukle(satir.Segment, Kayit.Ad, _hamTranskript?.KaynakOzet);
             }
+        }
 
-            if (_videoVar)
+        KonumaAtla(satir.Segment.Bas);
+    }
+
+    private void GecisOnayiniErtele(int eskiNo, int hedefNo)
+    {
+        _gecisOnayiSoruluyor = true;
+        Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
+        {
+            try
             {
-                Kontrol.Oynatici?.Ara(satir.Segment.Bas);
+                if (_kapatildi)
+                {
+                    return;
+                }
+
+                Mouse.Capture(null);
+
+                if (!_duzenlemeAcik || !DuzenlemeKontrolu.TaslakVarMi)
+                {
+                    return;
+                }
+
+                var eskiSatir = _goruntulenenSegmentler.FirstOrDefault(s => s.Segment.No == eskiNo);
+                ProgramatikSecimYap(eskiSatir);
+
+                bool izinVerildi = DuzenlemeKontrolu.GeciseIzinVer(this, hedefNo, out _);
+                if (_kapatildi || !izinVerildi)
+                {
+                    return;
+                }
+
+                var hedefSatir = _goruntulenenSegmentler.FirstOrDefault(s => s.Segment.No == hedefNo);
+                if (hedefSatir == null)
+                {
+                    return;
+                }
+
+                ProgramatikSecimYap(hedefSatir);
+                if (_duzenlemeAcik)
+                {
+                    DuzenlemeKontrolu.SegmentYukle(hedefSatir.Segment, Kayit.Ad, _hamTranskript?.KaynakOzet);
+                }
+
+                double hedefBas = hedefSatir.Segment.Bas;
+                if (!string.IsNullOrWhiteSpace(TranskriptAramaKutusu.Text))
+                {
+                    FiltreyiUygula();
+                    var guncelHedef = _goruntulenenSegmentler.FirstOrDefault(s => s.Segment.No == hedefNo);
+                    if (guncelHedef != null)
+                    {
+                        ProgramatikSecimYap(guncelHedef);
+                    }
+                }
+
+                KonumaAtla(hedefBas);
             }
-            else
+            finally
             {
-                Kontrol.ZamanBilgisiniGuncelle(
-                    Math.Clamp(satir.Segment.Bas, 0, Kontrol.AramaAzami),
-                    Kontrol.AramaAzami);
+                _gecisOnayiSoruluyor = false;
             }
+        }));
+    }
+
+    private void KonumaAtla(double hedefSn)
+    {
+        if (_videoVar)
+        {
+            Kontrol.Oynatici?.Ara(hedefSn);
+        }
+        else
+        {
+            Kontrol.ZamanBilgisiniGuncelle(
+                Math.Clamp(hedefSn, 0, Kontrol.AramaAzami),
+                Kontrol.AramaAzami);
         }
     }
 
@@ -723,7 +847,8 @@ public partial class OynaticiPenceresi : Window
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (Keyboard.FocusedElement is System.Windows.Controls.Primitives.TextBoxBase ||
-            Keyboard.FocusedElement is Slider && e.Key is Key.Left or Key.Right or Key.Up or Key.Down)
+            Keyboard.FocusedElement is Slider && e.Key is Key.Left or Key.Right or Key.Up or Key.Down ||
+            TranskriptListesi.IsKeyboardFocusWithin && e.Key is Key.Up or Key.Down)
         {
             return;
         }
@@ -796,14 +921,33 @@ public partial class OynaticiPenceresi : Window
         DuzenlemeKontrolu.Visibility = Visibility.Visible;
         DuzenleDugmesi.Content = "Düzenlemeyi Kapat";
 
+        if (DuzenlemeKontrolu.TaslakVarMi && DuzenlemeKontrolu.SeciliSegment is { } taslakSegment)
+        {
+            var taslakSatir = _goruntulenenSegmentler.FirstOrDefault(s => s.Segment.No == taslakSegment.No);
+            if (taslakSatir == null)
+            {
+                FiltreyiUygula();
+                taslakSatir = _goruntulenenSegmentler.FirstOrDefault(s => s.Segment.No == taslakSegment.No);
+            }
+            if (taslakSatir != null)
+            {
+                ProgramatikSecimYap(taslakSatir);
+            }
+            return;
+        }
+
         if (TranskriptListesi.SelectedItem is TranskriptSatirGorunumu secili)
         {
-            DuzenlemeKontrolu.SegmentYukle(secili.Segment, Kayit.Ad, _hamTranskript?.KaynakOzet);
+            bool ayniSegment = DuzenlemeKontrolu.SeciliSegment?.No == secili.Segment.No;
+            DuzenlemeKontrolu.SegmentYukle(secili.Segment, Kayit.Ad, _hamTranskript?.KaynakOzet,
+                taslagiKoru: ayniSegment && DuzenlemeKontrolu.TaslakVarMi);
         }
         else if (_goruntulenenSegmentler.Count > 0)
         {
             ProgramatikSecimYap(_goruntulenenSegmentler[0]);
-            DuzenlemeKontrolu.SegmentYukle(_goruntulenenSegmentler[0].Segment, Kayit.Ad, _hamTranskript?.KaynakOzet);
+            bool ayniSegment = DuzenlemeKontrolu.SeciliSegment?.No == _goruntulenenSegmentler[0].Segment.No;
+            DuzenlemeKontrolu.SegmentYukle(_goruntulenenSegmentler[0].Segment, Kayit.Ad, _hamTranskript?.KaynakOzet,
+                taslagiKoru: ayniSegment && DuzenlemeKontrolu.TaslakVarMi);
         }
     }
 
@@ -832,7 +976,7 @@ public partial class OynaticiPenceresi : Window
     /// </summary>
     private void YoklamaZamanlayici_Tick(object? sender, EventArgs e)
     {
-        if (_kapatildi) return;
+        if (_kapatildi || _gecisOnayiSoruluyor) return;
         YoklaVeGuncelle();
     }
 
@@ -883,11 +1027,17 @@ public partial class OynaticiPenceresi : Window
                     if (guncel != null)
                     {
                         ProgramatikSecimYap(guncel);
-                        if (_duzenlemeAcik)
-                        {
-                            bool taslakVar = DuzenlemeKontrolu.TaslakVarMi;
-                            DuzenlemeKontrolu.SegmentYukle(guncel.Segment, Kayit.Ad, _hamTranskript?.KaynakOzet, taslagiKoru: taslakVar);
-                        }
+                    }
+                }
+
+                if (_duzenlemeAcik)
+                {
+                    bool taslakVar = DuzenlemeKontrolu.TaslakVarMi;
+                    int duzenlenenNo = DuzenlemeKontrolu.SeciliSegment?.No ?? seciliNo;
+                    var duzenlenenSeg = _efektifSegmentler.FirstOrDefault(s => s.No == duzenlenenNo);
+                    if (duzenlenenSeg != null)
+                    {
+                        DuzenlemeKontrolu.SegmentYukle(duzenlenenSeg, Kayit.Ad, _hamTranskript?.KaynakOzet, taslagiKoru: taslakVar);
                     }
                 }
             }

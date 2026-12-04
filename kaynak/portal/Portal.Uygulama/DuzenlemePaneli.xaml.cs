@@ -36,7 +36,10 @@ public partial class DuzenlemePaneli : UserControl
     /// Metin kutusunda kaydedilmemiş bir taslak değişiklik olup olmadığını belirtir.
     /// </summary>
     public bool TaslakVarMi => _seciliSegment != null &&
-        !string.Equals(_seciliSegment.Metin, SegmentMetinKutusu.Text, StringComparison.Ordinal);
+        !string.Equals(
+            _seciliSegment.Metin?.Trim() ?? string.Empty,
+            SegmentMetinKutusu.Text?.Trim() ?? string.Empty,
+            StringComparison.Ordinal);
 
     /// <summary>
     /// Bir düzeltme veya geri alma kaydedildiğinde tetiklenen olay.
@@ -96,6 +99,11 @@ public partial class DuzenlemePaneli : UserControl
     public void SegmentYukle(EfektifSegment? segment, string? dersAdi = null, string? kaynakOzet = null, bool taslagiKoru = false)
     {
         bool taslakAyniSegment = _seciliSegment != null && segment != null && _seciliSegment.No == segment.No;
+        if (taslagiKoru && TaslakVarMi && !taslakAyniSegment)
+        {
+            return;
+        }
+
         string? mevcutTaslak = (taslagiKoru && taslakAyniSegment && TaslakVarMi) ? SegmentMetinKutusu.Text : null;
         bool taslakKorundu = mevcutTaslak != null;
 
@@ -177,17 +185,25 @@ public partial class DuzenlemePaneli : UserControl
     /// </summary>
     private void Kaydet_Click(object sender, RoutedEventArgs e)
     {
+        TaslagiKaydet();
+    }
+
+    /// <summary>
+    /// Geçerli segmentteki değişikliği DuzeltmeDeposu ile kaydeder; kayıt başarılıysa true döner.
+    /// </summary>
+    public bool TaslagiKaydet()
+    {
         if (_seciliSegment == null)
         {
             DurumMetni.Text = "Segment seçilmedi.";
-            return;
+            return false;
         }
 
         string yeniMetin = SegmentMetinKutusu.Text?.Trim() ?? string.Empty;
         if (string.Equals(_seciliSegment.Metin, yeniMetin, StringComparison.Ordinal))
         {
             DurumMetni.Text = "Metin değişmedi.";
-            return;
+            return false;
         }
 
         string klasor = DuzeltmelerKlasoruBul();
@@ -207,7 +223,7 @@ public partial class DuzenlemePaneli : UserControl
         catch (Exception ex)
         {
             DurumMetni.Text = "Kayıt hatası: " + ex.Message;
-            return;
+            return false;
         }
 
         string? yenilemeHatasi = DersiYenileMotoru();
@@ -215,6 +231,51 @@ public partial class DuzenlemePaneli : UserControl
             ? "Kaydedildi."
             : "Kaydedildi; arama indeksi yenilenemedi: " + yenilemeHatasi;
         DuzenlemeKaydedildi?.Invoke(_seciliSegment);
+        return true;
+    }
+
+    /// <summary>
+    /// Taslak varken başka segmente geçildiğinde kullanıcıdan onay ister.
+    /// </summary>
+    public static MessageBoxResult GecisOnayiSor(Window sahip)
+    {
+        return MessageBox.Show(
+            sahip,
+            "Bu segmentte kaydedilmemiş değişiklikler var.\n\nEvet: Kaydet\nHayır: Değişiklikleri at\nİptal: Düzenlemeye dön",
+            "Kaydedilmemiş değişiklikler",
+            MessageBoxButton.YesNoCancel,
+            MessageBoxImage.Warning,
+            MessageBoxResult.Cancel);
+    }
+
+    /// <summary>
+    /// Taslak varken başka segmente geçiş kararını uygular; geçiş yapılacaksa true döner.
+    /// </summary>
+    public bool GeciseIzinVer(Window sahip, int hedefSegmentNo, out bool kaydedildi)
+    {
+        kaydedildi = false;
+        if (!TaslakVarMi || _seciliSegment is not { } duzenlenen || hedefSegmentNo == duzenlenen.No)
+        {
+            return true;
+        }
+
+        MessageBoxResult karar = GecisOnayiSor(sahip);
+        if (karar == MessageBoxResult.Cancel)
+        {
+            return false;
+        }
+
+        if (karar == MessageBoxResult.Yes)
+        {
+            if (!TaslagiKaydet())
+            {
+                return false;
+            }
+
+            kaydedildi = true;
+        }
+
+        return true;
     }
 
     /// <summary>
