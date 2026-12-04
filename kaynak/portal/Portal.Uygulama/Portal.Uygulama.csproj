@@ -11,7 +11,8 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>Sarnic</AssemblyName>
     <RootNamespace>Portal.Uygulama</RootNamespace>
-    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- ClickOnce profili kendi bildirimini verir. -->
+    <ApplicationManifest Condition="'$(ApplicationManifest)' == ''">app.manifest</ApplicationManifest>
     <ApplicationIcon>Varliklar\uygulama.ico</ApplicationIcon>
   </PropertyGroup>
 
