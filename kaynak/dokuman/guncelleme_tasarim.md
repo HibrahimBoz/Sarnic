@@ -1,6 +1,6 @@
 # Güncelleme tasarımı (v1 öncesi)
 
-Durum: taslak, onay bekliyor (2026-12-04). Kod henüz değişmedi.
+Durum: onaylandı ve uygulandı (2026-12-04). Dal: `wip/guncelleme`.
 
 ## 1. Amaç
 
@@ -78,24 +78,30 @@ Paket Sarnıç (Visual Studio çözümü) içindir. Sarnıç Atölye (Python) pa
 
 `paketle-portal.ps1` (7z) davranışı değişmez.
 
-## 6. Boyut
+## 6. Boyut (ölçüldü, 2026-12-04)
 
-| Öğe | Değer | Kaynak |
-|---|---|---|
-| Paketteki ArtCraft (0.13–0.18), açık | 967 MB | ölçüldü |
-| Aynı sürümlerin zip toplamı | 479 MB | ölçüldü |
-| En son ArtCraft (0.20–0.23) zip toplamı | yaklaşık 650 MB | ölçüldü (GitHub, 2026-12-04) |
-| En son ArtCraft, açık | yaklaşık 1,3 GB | tahmin |
-| Paylaşımda her sürüm | yaklaşık 1,7 GB | tahmin |
-| Bugünkü NuGet kapanımı (36 paket, çalışma zamanı paketleri hariç) | 203 MB | ölçüldü |
-| İçe aktarma paketi (SDK yok) | yaklaşık 1,2 GB | tahmin |
+| Öğe | Değer |
+|---|---|
+| ArtCraft zip toplamı (WordCraft 0.20.0, GridCraft 0.20.0, DeckCraft 0.20.0, PdfCraft 0.23.2, PhotoCraft 0.23.1) | yaklaşık 620 MB |
+| NuGet paketi sayısı | 43 |
+| İçe aktarma paketi, açık klasör | 1,7 GB |
+| Paylaşımda her yayın sürümü | 1,7 GB |
+| Kurulu kopyadaki en uzun dosya yolu (kullanıcı adı 5 karakter) | 208 karakter |
 
-## 7. Doğrulanmamış riskler
+## 7. Sınama sonuçları ve açık riskler
 
-- `UpdateEnabled=false` iken `.application` başlatmanın güncellemeyi kurduğu (SAKA'da da doğrulanmadı).
-- ClickOnce ortam değişkenlerinin gerçek kurulumda dolu geldiği.
-- ClickOnce'ın uzun kurulum yolunda ArtCraft dosyalarının Windows yol sınırını aşmaması.
-- Yeni ArtCraft sürümlerinin Sarnıç'ın açtığı dosyalarla uyumu.
+Ölçüldü (bu bilgisayar, Windows 11, VS 2026, SDK 10.0.401):
+- Boş NuGet önbelleği ve yalnız `LocalPackages` ile derleme 0 hata; ClickOnce yayını başarılı; çalışma zamanı 8.0.32.
+- Yerel klasörden kurulum, 1.0.0.2 → 1.0.0.3 güncellemesi: düğme göründü, onaydan sonra uygulama kapandı, yeni sürüm kuruldu ve açıldı.
+- `UpdateEnabled=false` iken ClickOnce ortam değişkenleri dolu geldi; `.application` başlatmak güncellemeyi kurdu.
+- Beş ArtCraft uygulaması kurulu kopyadan açıldı. Sınama kurulumu kaldırıldı.
+- Bulunan ve düzeltilen hata: `app.manifest` içindeki `trustInfo` ClickOnce bildiriminde ikinci kez yer aldı; kurulan uygulama açılmadı. Yayın artık `app.clickonce.manifest` kullanır.
+
+Doğrulanmadı:
+- Visual Studio 2022 «Publish» düğmesi ve .NET 8 SDK (8.0.426) ile derleme.
+- UNC paylaşımından (`\sunucu\...`) kurulum ve güncelleme.
+- Windows 10.
+- Uzun kullanıcı adında yol sınırı (260 karakter; 5 karakterlik adda pay 52).
 
 ## 8. Kabul ölçütleri
 
