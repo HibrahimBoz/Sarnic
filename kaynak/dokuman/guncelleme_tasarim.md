@@ -53,7 +53,8 @@ Akış (kullanıcı 2026-12-04): internetli bilgisayarda her şey indirilir ve t
    - `LocalPackages\`: bütün NuGet paketleri. Self-contained `win-x64` çalışma zamanı, apphost ve ReadyToRun paketleri dahil.
    - `nuget.config`: `<clear/>` ve yalnız `LocalPackages`.
    - `harici\artcraft\`: beş uygulamanın indirme anındaki en son sürümü, açılmış halde. SHA-256 özeti doğrulanır. En son sürüm alınamazsa betik durur.
-   - .NET 8 SDK çevrimdışı kurucusu. `global.json` ve proje ayarları SDK ile çalışma zamanı sürümünü sabitler.
+   - `Directory.Build.props`: çalışma zamanı ve Windows SDK paket sürümü sabit. Böylece iç ağdaki herhangi bir .NET 8 SDK aynı paketleri ister.
+   - .NET SDK pakete konmaz; iç ağda vardır (kullanıcı 2026-12-04, SAKA yayını).
    - `SURUMLER.txt`, dosya özet listesi (SHA-256) ve `OKU-BENI-IC-AG.txt` (kurulum ve yayın adımları).
 3. ArtCraft ve paketler git'e girmez.
 
@@ -68,8 +69,8 @@ Akış (kullanıcı 2026-12-04): internetli bilgisayarda her şey indirilir ve t
 
 ### 5.3 İç ağdaki bilgisayarda gerekenler
 
-- Visual Studio 2022 17.8 veya yenisi, «.NET masaüstü geliştirme» iş yükü.
-- Visual Studio «ClickOnce Publishing» bileşeni. Bu bileşen pakete konamaz; kurulu olmalıdır.
+- Visual Studio 2022, .NET 8 SDK ve ClickOnce yayın bileşeni. İç ağda SAKA bu araçlarla yayınlanıyor (kullanıcı 2026-12-04). Pakete konmaz.
+- SAKA belgesinde görülen SDK sürümü 8.0.426'dır (`Docs/System4/EKRAN_SEKME_PLANI.md`).
 
 ### 5.4 Kapsam
 
@@ -87,7 +88,7 @@ Paket Sarnıç (Visual Studio çözümü) içindir. Sarnıç Atölye (Python) pa
 | En son ArtCraft, açık | yaklaşık 1,3 GB | tahmin |
 | Paylaşımda her sürüm | yaklaşık 1,7 GB | tahmin |
 | Bugünkü NuGet kapanımı (36 paket, çalışma zamanı paketleri hariç) | 203 MB | ölçüldü |
-| İçe aktarma paketi | yaklaşık 1,5 GB | tahmin |
+| İçe aktarma paketi (SDK yok) | yaklaşık 1,2 GB | tahmin |
 
 ## 7. Doğrulanmamış riskler
 
@@ -103,7 +104,7 @@ Paket Sarnıç (Visual Studio çözümü) içindir. Sarnıç Atölye (Python) pa
 3. Çevrimdışı kanıtı: paket boş bir klasöre açılır, boş NuGet önbelleği ve yalnız `LocalPackages` kaynağıyla derlenir ve yayınlanır.
 4. Bu bilgisayarda yerel sınama: v1.0.0.0 kurulur, v1.0.0.1 yayınlanır, uygulama düğmeyi gösterir, güncelleme kurulur, ArtCraft uygulaması paketten açılır. Sınamadan sonra kurulum kaldırılır.
 5. `.application` bildiriminde `UpdateEnabled` kapalıdır.
-6. Visual Studio 2022 ile sınama: bu bilgisayarda yalnız Visual Studio 2026 var (ölçüldü). VS 2022 sonucu iç ağda görülür.
+6. Visual Studio 2022 ve .NET 8 SDK ile sınama: bu bilgisayarda yalnız Visual Studio 2026 ve SDK 10.0.401 var (ölçüldü). SDK 8 sonucu iç ağda görülür.
 
 ## 9. Uygulayıcıya bırakılanlar
 

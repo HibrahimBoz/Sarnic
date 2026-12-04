@@ -88,20 +88,20 @@
 **Dosyalar:**
 - Oluştur: `ice-aktarma-paketi.ps1`
 
-**Parametreler:** `-Cikti` (varsayılan `dist\ic-ag`), `-SdkKlasoru` (restore için kullanılacak .NET 8 SDK klasörü), `-SdkKurucu` (pakete konacak kurucu exe yolu), `-ArtCraftOnbellek` (varsayılan `_indir\artcraft`).
+**Parametreler:** `-Cikti` (varsayılan `dist\ic-ag`), `-CalismaZamani` (varsayılan: nuget.org'daki en yeni 8.0.x), `-ArtCraftOnbellek` (varsayılan `_indir\artcraft`). .NET SDK indirilmez ve pakete konmaz; iç ağda .NET 8 SDK (örn. 8.0.426) vardır.
 
 **Davranış:**
 1. `git archive HEAD` ile temiz kaynak kopyası.
 2. Beş ArtCraft için GitHub `releases/latest`; `sha256` özeti zorunlu. API, varlık, özet ya da doğrulama eksikse betik durur. Önbellekteki zip yalnız aynı sürüm ve aynı özetle kullanılır.
 3. Çözümdeki her proje ve depodaki her `dotnet publish` çağrısının bayrakları için boş bir paket klasörüne restore; bütün `.nupkg` dosyaları `LocalPackages\` içine.
-4. Paket köküne `nuget.config` (`<clear/>`, yalnız `LocalPackages`), `global.json` (kurucunun SDK sürümü, `rollForward: latestFeature`), `Directory.Build.props` (çalışma zamanı ve Windows SDK paket sürümü sabit; restore ile aynı değerler).
+4. Paket köküne `nuget.config` (`<clear/>`, yalnız `LocalPackages`) ve `Directory.Build.props` (`RuntimeFrameworkVersion`, `TargetLatestRuntimePatch=false`, Windows SDK paket sürümü; restore ile aynı değerler). `global.json` yazılmaz. `LocalPackages` apphost, crossgen2, çalışma zamanı ve hedefleme paketlerini de içerir; iç SDK'nın gömülü sürümüne güvenilmez.
 5. `SURUMLER.txt`, `OKU-BENI-IC-AG.txt` (kurulum, VS gerekleri, yayın adımları, v1 sonrası değişmeyecek kimlik), `SHA256SUMS.txt`, 7z.
 
 - [ ] Betiği yazın, söz dizimini PowerShell 5.1 ve 7 ile denetleyin, commit atın.
 
 ## Görev 5: Gerçek paket ve kanıt
 
-- [ ] ArtCraft ve .NET 8 SDK indirin; paketi üretin.
+- [ ] ArtCraft ve NuGet paketlerini indirin; paketi üretin.
 - [ ] Paketi boş klasöre açın. Boş `NUGET_PACKAGES`, yalnız `LocalPackages` ve kapalı vekil sunucu ayarıyla derleyin, testleri ve ClickOnce yayınını koşun.
 - [ ] Bu bilgisayarda: yerel klasör paylaşımına v1.0.0.0 yayınlayın ve kurun; v1.0.0.1 yayınlayın; düğmeyi, onayı, güncellemeyi ve paketten ArtCraft açılışını doğrulayın; kurulumu kaldırın.
 - [ ] Sonuçları tasarım notunun «Doğrulanmamış riskler» bölümüne işleyin.
