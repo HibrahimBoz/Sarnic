@@ -39,6 +39,8 @@ python -m unittest discover -s kaynak/tests -p "test_*.py"   # PYTHONPATH=kaynak
 ```
 Portalı yayınlamak: `dotnet publish kaynak/portal/Portal.Uygulama/Portal.Uygulama.csproj -c Release -r win-x64 --self-contained`.
 
+`Portal.ArayuzTestleri` gerçek pencere açar; bir senaryo fare imlecini kısa süre oynatır. Etkileşimli bir masaüstü oturumunda koşun ve koşum sırasında fareye dokunmayın.
+
 ## Bilinen sınırlar (ölçüldü)
 - libvlc, `\\sunucu\paylaşım\...` yazımını açamaz; portal bunu `//sunucu/paylaşım/...` biçimine çevirir (`VlcYolu`).
 - Ağ paylaşımındaki `.exe` Windows "Dosya Aç - Güvenlik Uyarısı" gösterir; portalı yerel diskten çalıştırın veya sunucuyu "Yerel intranet" bölgesine alın.

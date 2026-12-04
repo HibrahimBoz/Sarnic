@@ -36,6 +36,9 @@ public partial class OynaticiPenceresi : Window
     private bool _programatikSecimYapiliyor;
     private bool _secimDegisimiIslendi;
     private bool _gecisOnayiSoruluyor;
+    private bool _gecisOnayiDiyalogAcik;
+    private bool _kapatmaOnayiAcik;
+    private int _gecisOnayNesli;
     private double _toplamSureSn;
     private bool _kapatildi;
 
@@ -55,6 +58,7 @@ public partial class OynaticiPenceresi : Window
     public double BaslangicSn { get; }
     public IOynatici Oynatici => _oynatici;
     public Portal.Cekirdek.Dizin.DizinKaynagi? Dizin { get; init; }
+    internal bool TaslakVarMi => DuzenlemeKontrolu.TaslakVarMi;
 
     public OynaticiPenceresi()
         : this(new DersKaydi(string.Empty, string.Empty, string.Empty, null), 0, null)
@@ -570,11 +574,12 @@ public partial class OynaticiPenceresi : Window
     private void GecisOnayiniErtele(int eskiNo, int hedefNo)
     {
         _gecisOnayiSoruluyor = true;
+        int nesil = ++_gecisOnayNesli;
         Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
         {
             try
             {
-                if (_kapatildi)
+                if (_kapatildi || nesil != _gecisOnayNesli || _kapatmaOnayiAcik)
                 {
                     return;
                 }
@@ -589,8 +594,18 @@ public partial class OynaticiPenceresi : Window
                 var eskiSatir = _goruntulenenSegmentler.FirstOrDefault(s => s.Segment.No == eskiNo);
                 ProgramatikSecimYap(eskiSatir);
 
-                bool izinVerildi = DuzenlemeKontrolu.GeciseIzinVer(this, hedefNo, out _);
-                if (_kapatildi || !izinVerildi)
+                _gecisOnayiDiyalogAcik = true;
+                bool izinVerildi;
+                try
+                {
+                    izinVerildi = DuzenlemeKontrolu.GeciseIzinVer(this, hedefNo, out _);
+                }
+                finally
+                {
+                    _gecisOnayiDiyalogAcik = false;
+                }
+
+                if (_kapatildi || nesil != _gecisOnayNesli || !izinVerildi)
                 {
                     return;
                 }
@@ -622,7 +637,11 @@ public partial class OynaticiPenceresi : Window
             }
             finally
             {
-                _gecisOnayiSoruluyor = false;
+                _gecisOnayiDiyalogAcik = false;
+                if (nesil == _gecisOnayNesli)
+                {
+                    _gecisOnayiSoruluyor = false;
+                }
             }
         }));
     }
@@ -862,6 +881,47 @@ public partial class OynaticiPenceresi : Window
     private void Window_Closing(object? sender, CancelEventArgs e)
     {
         if (_kapatildi) return;
+        if (_kapatmaOnayiAcik || _gecisOnayiDiyalogAcik)
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        if (DuzenlemeKontrolu.TaslakVarMi)
+        {
+            bool bekleyenGecisVardi = _gecisOnayiSoruluyor;
+            if (bekleyenGecisVardi)
+            {
+                _gecisOnayNesli++;
+                _gecisOnayiSoruluyor = false;
+            }
+
+            _kapatmaOnayiAcik = true;
+            bool izinVerildi;
+            try
+            {
+                izinVerildi = DuzenlemeKontrolu.KapanisaIzinVer(this);
+            }
+            finally
+            {
+                _kapatmaOnayiAcik = false;
+            }
+
+            if (!izinVerildi)
+            {
+                if (bekleyenGecisVardi && DuzenlemeKontrolu.SeciliSegment is { } duzenlenen)
+                {
+                    var duzenlenenSatir = _goruntulenenSegmentler.FirstOrDefault(s => s.Segment.No == duzenlenen.No);
+                    if (duzenlenenSatir != null)
+                    {
+                        ProgramatikSecimYap(duzenlenenSatir);
+                    }
+                }
+                e.Cancel = true;
+                return;
+            }
+        }
+
         _kapatildi = true;
 
         _zamanlayici.Stop();
@@ -879,6 +939,9 @@ public partial class OynaticiPenceresi : Window
             // Yut
         }
 
+        // Kontrol çubuğu olay aboneliklerini oynatıcı yaşarken bırakmalı: Unloaded pencere kapandıktan
+        // sonra gelir ve atılmış MediaPlayer'dan ayrılmak AccessViolation ile süreci düşürür.
+        Kontrol.Oynatici = null;
         _oynatici.Dispose();
         GeciciSrtTemizle();
     }
@@ -976,7 +1039,7 @@ public partial class OynaticiPenceresi : Window
     /// </summary>
     private void YoklamaZamanlayici_Tick(object? sender, EventArgs e)
     {
-        if (_kapatildi || _gecisOnayiSoruluyor) return;
+        if (_kapatildi || _gecisOnayiSoruluyor || _kapatmaOnayiAcik) return;
         YoklaVeGuncelle();
     }
 

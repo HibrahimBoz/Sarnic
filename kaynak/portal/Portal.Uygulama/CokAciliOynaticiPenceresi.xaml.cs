@@ -33,6 +33,9 @@ public partial class CokAciliOynaticiPenceresi : Window
     private bool _programatikSecimYapiliyor;
     private bool _secimDegisimiIslendi;
     private bool _gecisOnayiSoruluyor;
+    private bool _gecisOnayiDiyalogAcik;
+    private bool _kapatmaOnayiAcik;
+    private int _gecisOnayNesli;
     private readonly DispatcherTimer _yoklamaZamanlayici;
     private bool _duzenlemeAcik;
     private bool _parolaDogrulandi;
@@ -43,6 +46,8 @@ public partial class CokAciliOynaticiPenceresi : Window
     private DersKaydi? _dersKaydi;
     private MetinAramaMotoru? _aramaMotoru;
     private bool _ceviriGoster = KokYapilandirma.CeviriGosterOku();
+
+    internal bool TaslakVarMi => DuzenlemeKontrolu.TaslakVarMi;
 
     public CokAciliOynaticiPenceresi(DersTanimi ders, double baslangicSanalSn = 0)
         : this(ders, baslangicSanalSn, null, null)
@@ -419,7 +424,7 @@ public partial class CokAciliOynaticiPenceresi : Window
 
     private void YoklamaZamanlayici_Tick(object? sender, EventArgs e)
     {
-        if (_kapatiliyor || _gecisOnayiSoruluyor) return;
+        if (_kapatiliyor || _gecisOnayiSoruluyor || _kapatmaOnayiAcik) return;
         YoklaVeGuncelle();
     }
 
@@ -1000,11 +1005,12 @@ public partial class CokAciliOynaticiPenceresi : Window
     private void GecisOnayiniErtele(int eskiNo, int hedefNo)
     {
         _gecisOnayiSoruluyor = true;
+        int nesil = ++_gecisOnayNesli;
         Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
         {
             try
             {
-                if (_kapatiliyor)
+                if (_kapatiliyor || nesil != _gecisOnayNesli || _kapatmaOnayiAcik)
                 {
                     return;
                 }
@@ -1019,8 +1025,18 @@ public partial class CokAciliOynaticiPenceresi : Window
                 var eskiSatir = _transkript.FirstOrDefault(s => s.Segment.No == eskiNo);
                 ProgramatikSecimYap(eskiSatir);
 
-                bool izinVerildi = DuzenlemeKontrolu.GeciseIzinVer(this, hedefNo, out _);
-                if (_kapatiliyor || !izinVerildi)
+                _gecisOnayiDiyalogAcik = true;
+                bool izinVerildi;
+                try
+                {
+                    izinVerildi = DuzenlemeKontrolu.GeciseIzinVer(this, hedefNo, out _);
+                }
+                finally
+                {
+                    _gecisOnayiDiyalogAcik = false;
+                }
+
+                if (_kapatiliyor || nesil != _gecisOnayNesli || !izinVerildi)
                 {
                     return;
                 }
@@ -1040,7 +1056,11 @@ public partial class CokAciliOynaticiPenceresi : Window
             }
             finally
             {
-                _gecisOnayiSoruluyor = false;
+                _gecisOnayiDiyalogAcik = false;
+                if (nesil == _gecisOnayNesli)
+                {
+                    _gecisOnayiSoruluyor = false;
+                }
             }
         }));
     }
@@ -1223,6 +1243,47 @@ public partial class CokAciliOynaticiPenceresi : Window
     private void Pencere_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
         if (_kapatiliyor) return;
+        if (_kapatmaOnayiAcik || _gecisOnayiDiyalogAcik)
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        if (DuzenlemeKontrolu.TaslakVarMi)
+        {
+            bool bekleyenGecisVardi = _gecisOnayiSoruluyor;
+            if (bekleyenGecisVardi)
+            {
+                _gecisOnayNesli++;
+                _gecisOnayiSoruluyor = false;
+            }
+
+            _kapatmaOnayiAcik = true;
+            bool izinVerildi;
+            try
+            {
+                izinVerildi = DuzenlemeKontrolu.KapanisaIzinVer(this);
+            }
+            finally
+            {
+                _kapatmaOnayiAcik = false;
+            }
+
+            if (!izinVerildi)
+            {
+                if (bekleyenGecisVardi && DuzenlemeKontrolu.SeciliSegment is { } duzenlenen)
+                {
+                    var duzenlenenSatir = _transkript.FirstOrDefault(s => s.Segment.No == duzenlenen.No);
+                    if (duzenlenenSatir != null)
+                    {
+                        ProgramatikSecimYap(duzenlenenSatir);
+                    }
+                }
+                e.Cancel = true;
+                return;
+            }
+        }
+
         _kapatiliyor = true;
         _zamanlayici.Stop();
         _yoklamaZamanlayici.Stop();
@@ -1230,6 +1291,8 @@ public partial class CokAciliOynaticiPenceresi : Window
         {
             state.Oynatici.Stop();
             state.Oynatici.Media = null;
+            // Görünüm atılmış oynatıcıya sonradan erişmesin (Unloaded pencere kapandıktan sonra gelir).
+            state.Video.MediaPlayer = null;
             state.AktifMedya?.Dispose();
             state.HazirMedya?.Dispose();
             state.Oynatici.Dispose();

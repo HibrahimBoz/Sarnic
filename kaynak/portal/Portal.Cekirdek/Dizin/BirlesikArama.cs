@@ -10,7 +10,8 @@ public sealed record BirlesikSonuclar(
     IReadOnlyList<AramaSonucu> Videolar,
     IReadOnlyList<IcerikSonucu> Belgeler,
     IReadOnlyList<DosyaSonucu> Dosyalar,
-    string? DizinIletisi);
+    string? DizinIletisi,
+    bool HataVar = false);
 
 /// <summary>
 /// Video, belge ve dosya aramalarını eşzamanlı yürüten birleşik arama motoru.
@@ -57,9 +58,9 @@ public sealed class BirlesikArama
             {
                 throw;
             }
-            catch
+            catch (Exception ex)
             {
-                // Video arama hatası sessizce yutulur
+                hatalar.Add($"Video arama hatası: {ex.Message}");
             }
 
             return Array.Empty<AramaSonucu>();
@@ -123,15 +124,20 @@ public sealed class BirlesikArama
 
         await Task.WhenAll(videoTask, belgeTask, dosyaTask);
 
-        if (hatalar.Count > 0 && string.IsNullOrEmpty(dizinIletisi))
+        bool hataVar = !hatalar.IsEmpty;
+        if (hataVar)
         {
-            dizinIletisi = string.Join("; ", hatalar);
+            string hataMetni = string.Join("; ", hatalar);
+            dizinIletisi = string.IsNullOrEmpty(dizinIletisi)
+                ? hataMetni
+                : $"{dizinIletisi}; {hataMetni}";
         }
 
         return new BirlesikSonuclar(
             await videoTask,
             await belgeTask,
             await dosyaTask,
-            dizinIletisi);
+            dizinIletisi,
+            hataVar);
     }
 }

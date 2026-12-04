@@ -54,7 +54,7 @@
                              CaretBrush="{DynamicResource VurguFircasi}"
                              Padding="0,0,10,0"
                              TextChanged="AramaKutusu_TextChanged"
-                             KeyDown="AramaKutusu_KeyDown"/>
+                             PreviewKeyDown="AramaKutusu_KeyDown"/>
                 </Grid>
             </Border>
         </DockPanel>
@@ -105,6 +105,40 @@
                 </TabItem.Header>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="0,8,0,0">
+                        <StackPanel.Resources>
+                            <Style x:Key="TumuOnizlemeListesiStili" TargetType="ListBox">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+                                <Setter Property="SelectionMode" Value="Single"/>
+                                <Setter Property="VirtualizingPanel.IsVirtualizing" Value="False"/>
+                                <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+                                <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled"/>
+                                <Setter Property="ItemsPanel">
+                                    <Setter.Value>
+                                        <ItemsPanelTemplate>
+                                            <StackPanel/>
+                                        </ItemsPanelTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBox">
+                                            <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                                <Setter Property="ItemContainerStyle">
+                                    <Setter.Value>
+                                        <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                            <Setter Property="Padding" Value="0"/>
+                                            <Setter Property="Margin" Value="0,1"/>
+                                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                        </Style>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </StackPanel.Resources>
+
                         <!-- Dosyalar Önizleme -->
                         <Border Background="{DynamicResource YuzeyFircasi}" CornerRadius="6" Padding="12" Margin="0,0,0,12">
                             <StackPanel>
@@ -113,10 +147,13 @@
                                     <Button x:Name="TumuDosyalarDugmesi" Content="Tümünü göster (0)" DockPanel.Dock="Right"
                                             Padding="10,4" Click="TumuDosyalarDugmesi_Click" HorizontalAlignment="Right"/>
                                 </DockPanel>
-                                <ItemsControl x:Name="TumuDosyalarListesi">
-                                    <ItemsControl.ItemTemplate>
+                                <ListBox x:Name="TumuDosyalarListesi"
+                                         Style="{StaticResource TumuOnizlemeListesiStili}"
+                                         SelectionChanged="TumuOnizlemeListesi_SelectionChanged"
+                                         PreviewKeyDown="TumuOnizlemeListesi_PreviewKeyDown">
+                                    <ListBox.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Background="Transparent" Padding="6,4" Margin="0,1" CornerRadius="4"
+                                            <Border Background="Transparent" Padding="6,4" Margin="0" CornerRadius="4"
                                                     Cursor="Hand" MouseLeftButtonUp="TumuDosyaOgesi_Click">
                                                 <Border.Style>
                                                     <Style TargetType="Border">
@@ -134,8 +171,8 @@
                                                 </DockPanel>
                                             </Border>
                                         </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
                             </StackPanel>
                         </Border>
 
@@ -147,10 +184,13 @@
                                     <Button x:Name="TumuBelgelerDugmesi" Content="Tümünü göster (0)" DockPanel.Dock="Right"
                                             Padding="10,4" Click="TumuBelgelerDugmesi_Click" HorizontalAlignment="Right"/>
                                 </DockPanel>
-                                <ItemsControl x:Name="TumuBelgelerListesi">
-                                    <ItemsControl.ItemTemplate>
+                                <ListBox x:Name="TumuBelgelerListesi"
+                                         Style="{StaticResource TumuOnizlemeListesiStili}"
+                                         SelectionChanged="TumuOnizlemeListesi_SelectionChanged"
+                                         PreviewKeyDown="TumuOnizlemeListesi_PreviewKeyDown">
+                                    <ListBox.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Background="Transparent" Padding="6,6" Margin="0,1" CornerRadius="4"
+                                            <Border Background="Transparent" Padding="6,6" Margin="0" CornerRadius="4"
                                                     Cursor="Hand" MouseLeftButtonUp="TumuBelgeOgesi_Click">
                                                 <Border.Style>
                                                     <Style TargetType="Border">
@@ -173,8 +213,8 @@
                                                 </StackPanel>
                                             </Border>
                                         </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
                             </StackPanel>
                         </Border>
 
@@ -186,10 +226,13 @@
                                     <Button x:Name="TumuVideolarDugmesi" Content="Tümünü göster (0)" DockPanel.Dock="Right"
                                             Padding="10,4" Click="TumuVideolarDugmesi_Click" HorizontalAlignment="Right"/>
                                 </DockPanel>
-                                <ItemsControl x:Name="TumuVideolarListesi">
-                                    <ItemsControl.ItemTemplate>
+                                <ListBox x:Name="TumuVideolarListesi"
+                                         Style="{StaticResource TumuOnizlemeListesiStili}"
+                                         SelectionChanged="TumuOnizlemeListesi_SelectionChanged"
+                                         PreviewKeyDown="TumuOnizlemeListesi_PreviewKeyDown">
+                                    <ListBox.ItemTemplate>
                                         <DataTemplate>
-                                            <Border Background="Transparent" Padding="6,6" Margin="0,1" CornerRadius="4"
+                                            <Border Background="Transparent" Padding="6,6" Margin="0" CornerRadius="4"
                                                     Cursor="Hand" MouseLeftButtonUp="TumuVideoOgesi_Click">
                                                 <Border.Style>
                                                     <Style TargetType="Border">
@@ -212,8 +255,8 @@
                                                 </DockPanel>
                                             </Border>
                                         </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
                             </StackPanel>
                         </Border>
                     </StackPanel>

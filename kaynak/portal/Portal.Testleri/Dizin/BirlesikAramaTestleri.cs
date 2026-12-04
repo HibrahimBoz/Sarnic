@@ -180,4 +180,81 @@ public class BirlesikAramaTestleri
         Assert.NotNull(sonuc.DizinIletisi);
         Assert.Contains("arama hatası", sonuc.DizinIletisi);
     }
+
+    private sealed class HataliVideoAramaMotoru : IAramaMotoru
+    {
+        public int AtlananDersSayisi => 0;
+
+        public Task IndeksleAsync(IEnumerable<DersKaydi> dersler, IProgress<int>? ilerleme = null, CancellationToken iptal = default)
+            => Task.CompletedTask;
+
+        public IReadOnlyList<AramaSonucu> Ara(string sorgu, int en_fazla = 50)
+            => throw new InvalidOperationException("video motoru arızası");
+
+        public void DersiYenile(DersKaydi ders)
+        {
+        }
+    }
+
+    [Fact]
+    public async Task AraAsync_HataYokken_HataVarFalseDondurur()
+    {
+        using var testDizini = new TestDizini(guncelYaz: true);
+        long dosyaId = testDizini.DosyaEkle(@"C:\Belgeler\arastirma.pdf", "arastirma.pdf");
+        testDizini.SayfaEkle(dosyaId, 1, "Sayfa 1", "Araştırma metni.");
+
+        using var kaynak = testDizini.KaynakOlustur();
+        await kaynak.YenileAsync();
+        var sahteVideo = new SahteVideoAramaMotoru();
+        var arama = new BirlesikArama(sahteVideo, kaynak);
+
+        var sonuc = await arama.AraAsync("arastirma");
+
+        Assert.False(sonuc.HataVar);
+        Assert.Single(sonuc.Videolar);
+        Assert.Single(sonuc.Dosyalar);
+        Assert.Single(sonuc.Belgeler);
+    }
+
+    [Fact]
+    public async Task AraAsync_VideoHataVerdiginde_HataVarTrueVeDizinSonuclariKorunur()
+    {
+        using var testDizini = new TestDizini(guncelYaz: true);
+        long dosyaId = testDizini.DosyaEkle(@"C:\Belgeler\rapor.pdf", "rapor.pdf");
+        testDizini.SayfaEkle(dosyaId, 1, "Sayfa 1", "Rapor sayfa metni.");
+
+        using var kaynak = testDizini.KaynakOlustur();
+        await kaynak.YenileAsync();
+        var arama = new BirlesikArama(new HataliVideoAramaMotoru(), kaynak);
+
+        var sonuc = await arama.AraAsync("rapor");
+
+        Assert.True(sonuc.HataVar);
+        Assert.Empty(sonuc.Videolar);
+        Assert.Single(sonuc.Dosyalar);
+        Assert.Single(sonuc.Belgeler);
+        Assert.NotNull(sonuc.DizinIletisi);
+        Assert.Contains("Video arama hatası", sonuc.DizinIletisi);
+        Assert.Contains("video motoru arızası", sonuc.DizinIletisi);
+    }
+
+    [Fact]
+    public async Task AraAsync_DizinHataVerdiginde_HataVarTrueDondurur()
+    {
+        using var testDizini = new TestDizini(guncelYaz: true);
+        testDizini.DosyaEkle(@"C:\Belgeler\belge.pdf", "belge.pdf");
+
+        using var kaynak = testDizini.KaynakOlustur();
+        await kaynak.YenileAsync();
+        File.WriteAllText(kaynak.EtkinDosya!, "bozuk dosya icerigi");
+
+        var arama = new BirlesikArama(new SahteVideoAramaMotoru(), kaynak);
+
+        var sonuc = await arama.AraAsync("deney");
+
+        Assert.True(sonuc.HataVar);
+        Assert.Single(sonuc.Videolar);
+        Assert.NotNull(sonuc.DizinIletisi);
+        Assert.Contains("arama hatası", sonuc.DizinIletisi);
+    }
 }

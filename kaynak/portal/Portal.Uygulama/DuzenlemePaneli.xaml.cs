@@ -259,6 +259,25 @@ public partial class DuzenlemePaneli : UserControl
             return true;
         }
 
+        return TaslakKarariniUygula(sahip, out kaydedildi);
+    }
+
+    /// <summary>
+    /// Pencere kapanırken kaydedilmemiş taslak varsa kullanıcıdan üçlü onay ister; kapanmaya izin verilirse true döner.
+    /// </summary>
+    public bool KapanisaIzinVer(Window sahip)
+    {
+        if (!TaslakVarMi)
+        {
+            return true;
+        }
+
+        return TaslakKarariniUygula(sahip, out _);
+    }
+
+    private bool TaslakKarariniUygula(Window sahip, out bool kaydedildi)
+    {
+        kaydedildi = false;
         MessageBoxResult karar = GecisOnayiSor(sahip);
         if (karar == MessageBoxResult.Cancel)
         {
@@ -306,6 +325,20 @@ public partial class DuzenlemePaneli : UserControl
         {
             DurumMetni.Text = "Geri alınacak kayıt yok.";
             return;
+        }
+
+        if (TaslakVarMi)
+        {
+            var sahip = Window.GetWindow(this);
+            const string mesaj = "Geri Al yazdığınız kaydedilmemiş metni siler. Devam edilsin mi?";
+            const string baslik = "Kaydedilmemiş değişiklikler";
+            MessageBoxResult karar = sahip != null
+                ? MessageBox.Show(sahip, mesaj, baslik, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No)
+                : MessageBox.Show(mesaj, baslik, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+            if (karar != MessageBoxResult.Yes)
+            {
+                return;
+            }
         }
 
         try
