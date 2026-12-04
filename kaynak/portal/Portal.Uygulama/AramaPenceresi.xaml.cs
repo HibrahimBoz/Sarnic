@@ -94,6 +94,7 @@ public partial class AramaPenceresi : Window
         DurumKullanici.Text = $"Kullanıcı: {Kimlik.Varsayilan.KullaniciAdi()}";
         DurumKok.Text = $"Kök: {_kokKlasor}";
         DurumBilgisi.Text = "Hazır";
+        SurumNotuHazirla();
 
         _aramaZamanlayici = new DispatcherTimer
         {
@@ -192,6 +193,7 @@ public partial class AramaPenceresi : Window
 
     private async void Pencere_Loaded(object sender, RoutedEventArgs e)
     {
+        GuncellemeDongusunuBaslat();
         await IndeksleAsync();
     }
 
@@ -1735,23 +1737,25 @@ public partial class AramaPenceresi : Window
                 .OrderByDescending(OynaticiTaslakVarMi)
                 .ToList();
 
-            foreach (var pencere in acikOynaticilar)
+            if (!PencereleriKapat(acikOynaticilar))
             {
-                bool kapandi = false;
-                void OnClosedHandler(object? s, EventArgs ev) => kapandi = true;
-                pencere.Closed += OnClosedHandler;
-                try
-                {
-                    pencere.Close();
-                }
-                finally
-                {
-                    pencere.Closed -= OnClosedHandler;
-                }
+                e.Cancel = true;
+                GuncellemeNiyetiniTemizle();
+                return;
+            }
 
-                if (!kapandi)
+            if (GuncellemeBekliyorMu)
+            {
+                var digerPencereler = OwnedWindows.OfType<Window>()
+                    .Concat(Application.Current?.Windows.OfType<Window>() ?? [])
+                    .Where(w => !ReferenceEquals(w, this))
+                    .Distinct()
+                    .ToList();
+
+                if (!PencereleriKapat(digerPencereler))
                 {
                     e.Cancel = true;
+                    GuncellemeNiyetiniTemizle();
                     return;
                 }
             }
@@ -1762,12 +1766,65 @@ public partial class AramaPenceresi : Window
         }
 
         base.OnClosing(e);
+        if (e.Cancel)
+        {
+            GuncellemeNiyetiniTemizle();
+        }
+    }
+
+    private static bool PencereleriKapat(IEnumerable<Window> pencereler)
+    {
+        foreach (var pencere in pencereler)
+        {
+            if (!PencereAcikMi(pencere))
+            {
+                continue;
+            }
+
+            bool kapandi = false;
+            void OnClosedHandler(object? s, EventArgs ev) => kapandi = true;
+            pencere.Closed += OnClosedHandler;
+            try
+            {
+                pencere.Close();
+            }
+            finally
+            {
+                pencere.Closed -= OnClosedHandler;
+            }
+
+            if (!kapandi && PencereAcikMi(pencere))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static bool PencereAcikMi(Window pencere)
+    {
+        var appPencereleri = Application.Current?.Windows;
+        if (appPencereleri != null)
+        {
+            for (int i = 0; i < appPencereleri.Count; i++)
+            {
+                if (ReferenceEquals(appPencereleri[i], pencere))
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        return pencere.IsLoaded || pencere.IsVisible;
     }
 
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
         _dizinZamanlayici.Stop();
+        GuncellemeDongusunuDurdur();
         SurenAramayiIptalEt();
 
         if (_indekslemeCts != null)
@@ -1784,6 +1841,8 @@ public partial class AramaPenceresi : Window
         {
             disp.Dispose();
         }
+
+        GuncellemeSureciniBaslatVeKapat();
     }
 }
 

@@ -489,4 +489,46 @@ public class KokYapilandirmaTestleri : IDisposable
         Assert.Equal(yeniKlasor, sonuc);
         Assert.Equal(yeniKlasor, yapilandirma.KullaniciKokuOku());
     }
+
+    [Fact]
+    public void SonGorulenSurumOku_DosyaYoksaVeyaBozukJsonIse_NullDondurur()
+    {
+        Assert.Null(KokYapilandirma.SonGorulenSurumOku(_kullaniciAyarYolu));
+
+        File.WriteAllText(_kullaniciAyarYolu, "{ bozuk json %%%", Encoding.UTF8);
+        Assert.Null(KokYapilandirma.SonGorulenSurumOku(_kullaniciAyarYolu));
+    }
+
+    [Fact]
+    public void SonGorulenSurumKaydet_KokCeviriGosterVeBilinmeyenAlanlariKorur()
+    {
+        const string baslangicJson = """
+            {
+              "kok": "C:\\Dersler\\Arsiv",
+              "ceviri_goster": true,
+              "bilinmeyen_metin": "korunmali",
+              "bilinmeyen_sayi": 42
+            }
+            """;
+        File.WriteAllText(_kullaniciAyarYolu, baslangicJson, Encoding.UTF8);
+
+        KokYapilandirma.SonGorulenSurumKaydet("1.0.0.0", _kullaniciAyarYolu);
+
+        Assert.Equal("1.0.0.0", KokYapilandirma.SonGorulenSurumOku(_kullaniciAyarYolu));
+        Assert.Equal(@"C:\Dersler\Arsiv", KokYapilandirma.KullaniciKokuOku(_kullaniciAyarYolu));
+        Assert.True(KokYapilandirma.CeviriGosterOku(_kullaniciAyarYolu));
+
+        string yazilanMetin = File.ReadAllText(_kullaniciAyarYolu, Encoding.UTF8);
+        Assert.Contains("\"son_gorulen_surum\"", yazilanMetin);
+
+        using var doc = System.Text.Json.JsonDocument.Parse(yazilanMetin);
+        Assert.Equal("1.0.0.0", doc.RootElement.GetProperty("son_gorulen_surum").GetString());
+        Assert.Equal("korunmali", doc.RootElement.GetProperty("bilinmeyen_metin").GetString());
+        Assert.Equal(42, doc.RootElement.GetProperty("bilinmeyen_sayi").GetInt32());
+
+        // Diğer kaydetme metotları da son_gorulen_surum alanını korumalı
+        KokYapilandirma.CeviriGosterKaydet(false, _kullaniciAyarYolu);
+        KokYapilandirma.Kaydet(@"C:\Dersler\Yeni", _kullaniciAyarYolu);
+        Assert.Equal("1.0.0.0", KokYapilandirma.SonGorulenSurumOku(_kullaniciAyarYolu));
+    }
 }

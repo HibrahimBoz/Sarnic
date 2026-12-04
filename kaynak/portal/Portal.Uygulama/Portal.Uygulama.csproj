@@ -32,6 +32,7 @@
 
   <ItemGroup>
     <Content Include="ayar.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="surum_notlari.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
