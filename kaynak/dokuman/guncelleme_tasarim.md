@@ -99,7 +99,7 @@ Paket Sarnıç (Visual Studio çözümü) içindir. Sarnıç Atölye (Python) pa
 
 Doğrulanmadı:
 - Visual Studio 2022 «Publish» düğmesi ve .NET 8 SDK (8.0.426) ile derleme.
-- UNC paylaşımından (`\sunucu\...`) kurulum ve güncelleme.
+- UNC paylaşımından (`\\sunucu\...`) kurulum ve güncelleme.
 - Windows 10.
 - Uzun kullanıcı adında yol sınırı (260 karakter; 5 karakterlik adda pay 52).
 
