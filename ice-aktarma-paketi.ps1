@@ -100,7 +100,8 @@ try {
 <Project>
   <Target Name="IcAgWindowsSdkSurumu" BeforeTargets="ProcessFrameworkReferences">
     <ItemGroup>
-      <FrameworkReference Condition="'%(Identity)' == 'Microsoft.Windows.SDK.NET.Ref'">
+      <!-- Yeni Windows SDK paketlerinde başvuru adı .Windows / .Xaml ekiyle gelir. -->
+      <FrameworkReference Condition="`$([System.String]::Copy('%(Identity)').StartsWith('Microsoft.Windows.SDK.NET.Ref'))">
         <RuntimeFrameworkVersion>$WindowsSdkPaketi</RuntimeFrameworkVersion>
         <TargetingPackVersion>$WindowsSdkPaketi</TargetingPackVersion>
       </FrameworkReference>
