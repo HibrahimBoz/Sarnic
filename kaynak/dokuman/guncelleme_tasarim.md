@@ -11,7 +11,8 @@ Sarnıç v1 dağıtılmadan önce SAKA'nın güncelleme mantığını Sarnıç'a
 Hedefler:
 - Açılış, paylaşıma ulaşmayı beklemez.
 - Uygulama yeni sürümü sessizce bulur ve kullanıcı onayıyla kurar.
-- ArtCraft uygulamaları ClickOnce paketinin içindedir ve her yayında en son sürümdür.
+- ArtCraft uygulamaları ClickOnce paketinin içindedir. İçe aktarma paketi üretilirken en son sürüm alınır.
+- İç ağda derleme ve yayın internetsiz tamamlanır.
 - Güncelleme kaydedilmemiş düzeltmeyi sessizce silmez.
 
 Hedef olmayanlar:
@@ -40,18 +41,41 @@ Güncelleme için SAKA mantığı taşınır. 7z için ayrı bir kopyalama günc
 6. Bir pencere kapanmayı reddederse güncelleme başlamaz. Hepsi kapanınca `.application` başlatın.
 7. Sürüm notları: `surum_notlari.txt`, SAKA biçimi (`[v1.0.0.0] - tarih`, «• » maddeleri). Görülmemiş sürümde düğmede rozet görünür. Son görülen sürüm `kullanici.json` içinde durur; diğer alanlar korunur.
 
-## 5. Yayın
+## 5. Kapalı ağ: içe aktarma ve yayın
 
-1. ClickOnce profili: `UpdateEnabled=false`, `InstallFrom=Unc`, `MapFileExtensions=false`, klasör yayını (tek dosya değil), imzasız.
-2. **v1'den sonra değiştirmeyin:** derleme adı `Sarnic`, `InstallUrl` paylaşım yolu, imza durumu, mimari `win-x64`.
-3. Yeni betik `yayinla-clickonce.ps1`. Parametreler: `-Surum` (zorunlu), `-PaylasimYolu` (zorunlu), `-Kok`, `-Depo`, `-Kurum`.
-4. Betik paylaşımdaki sürümden büyük olmayan `-Surum` değerini reddeder.
-5. Betik ArtCraft'ın en son sürümlerini indirir ve SHA-256 özetini doğrular. En son sürüm alınamazsa yayın **durur**. `-OnbellektenArtCraft` anahtarı eski önbelleğe bilerek izin verir. İndirme kodu `paketle-portal.ps1` ile ortaktır.
-6. ArtCraft dosyaları ve LibVLC `plugins.dat`, bildirim (manifest) üretilmeden önce pakete girer. Sonradan eklenen dosya bildirime girmez.
-7. `ayar.json` değerlerini depodaki dosyayı değiştirmeden pakete yazın.
-8. Betik sonda `Application Files` içinde beş ArtCraft exe'sini ve `plugins.dat` dosyasını sayar.
-9. Yayın Visual Studio MSBuild ister. `dotnet publish` ClickOnce üretemez.
-10. `paketle-portal.ps1` (7z) davranışı değişmez.
+Akış (kullanıcı 2026-12-04): internetli bilgisayarda her şey indirilir ve tek pakete konur. Kullanıcı paketi iç ağa taşır, Visual Studio 2022 ile açar, derler ve yayınlar. İç ağda indirme yoktur.
+
+### 5.1 İçe aktarma paketi (internetli bilgisayarda üretilir)
+
+1. Yeni betik `ice-aktarma-paketi.ps1` paketi üretir.
+2. Paket içeriği:
+   - Kaynak kod ve `Portal.sln`.
+   - `LocalPackages\`: bütün NuGet paketleri. Self-contained `win-x64` çalışma zamanı, apphost ve ReadyToRun paketleri dahil.
+   - `nuget.config`: `<clear/>` ve yalnız `LocalPackages`.
+   - `haricirtcraft\`: beş uygulamanın indirme anındaki en son sürümü, açılmış halde. SHA-256 özeti doğrulanır. En son sürüm alınamazsa betik durur.
+   - .NET 8 SDK çevrimdışı kurucusu. `global.json` ve proje ayarları SDK ile çalışma zamanı sürümünü sabitler.
+   - `SURUMLER.txt`, dosya özet listesi (SHA-256) ve `OKU-BENI-IC-AG.txt` (kurulum ve yayın adımları).
+3. ArtCraft ve paketler git'e girmez.
+
+### 5.2 İç ağda yayın (Visual Studio 2022)
+
+1. Yayın, Visual Studio «Publish» düğmesi ve `ClickOnce` profiliyle tamamlanır. Ek betik gerekmez.
+2. ArtCraft dosyaları ve LibVLC `plugins.dat`, bildirim (manifest) üretilmeden önce MSBuild hedefiyle pakete girer.
+3. Profil: `UpdateEnabled=false`, `InstallFrom=Unc`, `MapFileExtensions=false`, klasör yayını (tek dosya değil), imzasız.
+4. Kullanıcı paylaşım yolunu profilde, `kok` / `dizin` / `kurum` değerlerini `ayar.json` içinde yazar.
+5. **v1'den sonra değiştirmeyin:** derleme adı `Sarnic`, `InstallUrl` paylaşım yolu, imza durumu, mimari `win-x64`.
+6. Eksik ArtCraft exe'si veya `plugins.dat` varsa yayın hata verir.
+
+### 5.3 İç ağdaki bilgisayarda gerekenler
+
+- Visual Studio 2022 17.8 veya yenisi, «.NET masaüstü geliştirme» iş yükü.
+- Visual Studio «ClickOnce Publishing» bileşeni. Bu bileşen pakete konamaz; kurulu olmalıdır.
+
+### 5.4 Kapsam
+
+Paket Sarnıç (Visual Studio çözümü) içindir. Sarnıç Atölye (Python) paketi `hazirla.ps1` ile ayrı üretilir ve bu tasarımda değişmez.
+
+`paketle-portal.ps1` (7z) davranışı değişmez.
 
 ## 6. Boyut
 
@@ -62,6 +86,8 @@ Güncelleme için SAKA mantığı taşınır. 7z için ayrı bir kopyalama günc
 | En son ArtCraft (0.20–0.23) zip toplamı | yaklaşık 650 MB | ölçüldü (GitHub, 2026-12-04) |
 | En son ArtCraft, açık | yaklaşık 1,3 GB | tahmin |
 | Paylaşımda her sürüm | yaklaşık 1,7 GB | tahmin |
+| Bugünkü NuGet kapanımı (36 paket, çalışma zamanı paketleri hariç) | 203 MB | ölçüldü |
+| İçe aktarma paketi | yaklaşık 1,5 GB | tahmin |
 
 ## 7. Doğrulanmamış riskler
 
@@ -74,8 +100,10 @@ Güncelleme için SAKA mantığı taşınır. 7z için ayrı bir kopyalama günc
 
 1. Derleme hatasız; mevcut testler ve yeni birim testleri geçer.
 2. Arayüz testi: güncelleme düğmesi görünür; kaydedilmemiş düzeltmede «İptal» güncellemeyi durdurur.
-3. Bu bilgisayarda yerel sınama: v1.0.0.0 kurulur, v1.0.0.1 yayınlanır, uygulama düğmeyi gösterir, güncelleme kurulur, ArtCraft uygulaması paketten açılır. Sınamadan sonra kurulum kaldırılır.
-4. `.application` bildiriminde `UpdateEnabled` kapalıdır.
+3. Çevrimdışı kanıtı: paket boş bir klasöre açılır, boş NuGet önbelleği ve yalnız `LocalPackages` kaynağıyla derlenir ve yayınlanır.
+4. Bu bilgisayarda yerel sınama: v1.0.0.0 kurulur, v1.0.0.1 yayınlanır, uygulama düğmeyi gösterir, güncelleme kurulur, ArtCraft uygulaması paketten açılır. Sınamadan sonra kurulum kaldırılır.
+5. `.application` bildiriminde `UpdateEnabled` kapalıdır.
+6. Visual Studio 2022 ile sınama: bu bilgisayarda yalnız Visual Studio 2026 var (ölçüldü). VS 2022 sonucu iç ağda görülür.
 
 ## 9. Uygulayıcıya bırakılanlar
 
