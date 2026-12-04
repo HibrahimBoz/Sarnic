@@ -52,7 +52,7 @@ Akış (kullanıcı 2026-12-04): internetli bilgisayarda her şey indirilir ve t
    - Kaynak kod ve `Portal.sln`.
    - `LocalPackages\`: bütün NuGet paketleri. Self-contained `win-x64` çalışma zamanı, apphost ve ReadyToRun paketleri dahil.
    - `nuget.config`: `<clear/>` ve yalnız `LocalPackages`.
-   - `haricirtcraft\`: beş uygulamanın indirme anındaki en son sürümü, açılmış halde. SHA-256 özeti doğrulanır. En son sürüm alınamazsa betik durur.
+   - `harici\artcraft\`: beş uygulamanın indirme anındaki en son sürümü, açılmış halde. SHA-256 özeti doğrulanır. En son sürüm alınamazsa betik durur.
    - .NET 8 SDK çevrimdışı kurucusu. `global.json` ve proje ayarları SDK ile çalışma zamanı sürümünü sabitler.
    - `SURUMLER.txt`, dosya özet listesi (SHA-256) ve `OKU-BENI-IC-AG.txt` (kurulum ve yayın adımları).
 3. ArtCraft ve paketler git'e girmez.
