@@ -49,8 +49,17 @@ Portalı yayınlamak: `dotnet publish kaynak/portal/Portal.Uygulama/Portal.Uygul
 Üçüncü taraf bileşenler (ffmpeg, libvlc, faster-whisper, modeller) bu depoda yoktur; kendi lisanslarına tabidir.
 
 ## ClickOnce yayını
-`dotnet publish` ClickOnce'ı tamamlayamaz (MSB4803: UpdateManifest görevi .NET Core MSBuild'de yok; ölçüldü). Visual Studio'nun MSBuild'i ile yayınlayın:
+`dotnet publish` ClickOnce'ı tamamlayamaz (MSB4803: UpdateManifest görevi .NET Core MSBuild'de yok; ölçüldü). Visual Studio 2022/2026 «Publish» düğmesini veya Visual Studio MSBuild'i kullanın:
 ```
-"C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" kaynak\portal\Portal.Uygulama\Portal.Uygulama.csproj -restore -t:Publish -p:PublishProfile=ClickOnce -p:ApplicationVersion=1.0.0.1
+"C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" kaynak\portal\Portal.Uygulama\Portal.Uygulama.csproj -restore -t:Publish -p:PublishProfile=ClickOnce -p:InstallUrl=\\paylasim\Sarnic\ -p:ApplicationVersion=1.0.0.0
 ```
-Profil: `kaynak/portal/Portal.Uygulama/Properties/PublishProfiles/ClickOnce.pubxml` (self-contained, win-x64). Çıktı: `bin\ClickOnce\` (~163 MB, 471 dosya). Yayından önce `kaynak/portal/Portal.Uygulama/ayar.json` içindeki `kok` alanını sunucu kökü (`\\sunucu\Dersler`) ile doldurun; kullanıcı kısayoluna argüman verilemez. Bildirimler (manifest) imzalanmalıdır: kendi sertifikanızı (`-p:SignManifests=true -p:ManifestCertificateThumbprint=...`) kullanın ve BT'ye "Güvenilen Yayıncılar" deposuna dağıttırın. İmzasız kurulum denenmedi.
+Profil: `kaynak/portal/Portal.Uygulama/Properties/PublishProfiles/ClickOnce.pubxml` (`SelfContained=true`, `win-x64`, `InstallFrom=Unc`, `UpdateEnabled=false`, `MapFileExtensions=false`, imzasız, klasör yayını). Çıktı: `bin\ClickOnce\`.
+
+Yayından önce üç hazırlığı tamamlayın:
+1. `ClickOnce.pubxml` içindeki `InstallUrl` alanını gerçek ağ paylaşımına (`\\paylasim\Sarnic\`) çevirin veya `-p:InstallUrl=...` verin. `SUNUCU` yer tutucusuyla yayın durur.
+2. `kaynak/portal/Portal.Uygulama/ayar.json` içinde `kok`, `dizin` ve `kurum` değerlerini doldurun.
+3. `harici\artcraft\` altında beş uygulamayı (`wordcraft`, `gridcraft`, `deckcraft`, `pdfcraft`, `photocraft`) açık halde bulundurun. Kapalı ağ için `ice-aktarma-paketi.ps1` bu klasörü ve çevrimdışı NuGet paketlerini (`LocalPackages\`) hazırlar.
+
+Yayın sırasında MSBuild hedefleri `Sarnic.exe --vlc-onbellek` çalıştırır. Hedefler `libvlc\win-x64\plugins\plugins.dat` ve `artcraft\` dosyalarını bildirime (`Sarnic.dll.manifest`) ekler. Yalnız `libvlc\win-x64` yayımlanır. Eksik ArtCraft exe'si veya eksik/boş `plugins.dat` yayını durdurur.
+
+**v1'den sonra değiştirmeyin:** derleme adı `Sarnic`, `InstallUrl` paylaşım yolu, imza durumu (`SignManifests=false`) ve mimari `win-x64`.
