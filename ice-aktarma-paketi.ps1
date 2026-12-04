@@ -86,25 +86,32 @@ try {
     }
 
     Write-Host "[3/6] NuGet paketleri (çalışma zamanı $CalismaZamani)..."
-    Set-Metin (Join-Path $kok 'Directory.Build.props') @"
+    # RuntimeFrameworkVersion özelliği Windows SDK paketini de ezdiği için kullanılmaz.
+    # Bunun yerine SDK'nın net8.0 "bilinen paket" sürümleri tek değere çekilir: her SDK aynı paketleri ister.
+    Set-Metin (Join-Path $kok 'Directory.Build.targets') @"
 <Project>
   <!-- İçe aktarma paketi üretti. LocalPackages bu sürümleri taşır; değiştirirseniz paketi yeniden üretin. -->
   <PropertyGroup>
-    <RuntimeFrameworkVersion>$CalismaZamani</RuntimeFrameworkVersion>
-    <TargetLatestRuntimePatch>false</TargetLatestRuntimePatch>
+    <TargetLatestRuntimePatch>true</TargetLatestRuntimePatch>
+    <WindowsSdkPackageVersion Condition="`$(TargetFramework.Contains('-windows10.0.19041'))">$WindowsSdkPaketi</WindowsSdkPackageVersion>
   </PropertyGroup>
-</Project>
-"@
-    # RuntimeFrameworkVersion özelliği Windows SDK paketini de ezer; öğe üstverisi özellikten önce gelir.
-    Set-Metin (Join-Path $kok 'Directory.Build.targets') @"
-<Project>
-  <Target Name="IcAgWindowsSdkSurumu" BeforeTargets="ProcessFrameworkReferences">
+  <Target Name="IcAgPaketSurumleri" BeforeTargets="ProcessFrameworkReferences">
     <ItemGroup>
-      <!-- Yeni Windows SDK paketlerinde başvuru adı .Windows / .Xaml ekiyle gelir. -->
-      <FrameworkReference Condition="`$([System.String]::Copy('%(Identity)').StartsWith('Microsoft.Windows.SDK.NET.Ref'))">
-        <RuntimeFrameworkVersion>$WindowsSdkPaketi</RuntimeFrameworkVersion>
-        <TargetingPackVersion>$WindowsSdkPaketi</TargetingPackVersion>
-      </FrameworkReference>
+      <KnownFrameworkReference Condition="'%(TargetFramework)' == 'net8.0'">
+        <LatestRuntimeFrameworkVersion>$CalismaZamani</LatestRuntimeFrameworkVersion>
+      </KnownFrameworkReference>
+      <KnownRuntimePack Condition="'%(TargetFramework)' == 'net8.0'">
+        <LatestRuntimeFrameworkVersion>$CalismaZamani</LatestRuntimeFrameworkVersion>
+      </KnownRuntimePack>
+      <KnownAppHostPack Condition="'%(TargetFramework)' == 'net8.0'">
+        <AppHostPackVersion>$CalismaZamani</AppHostPackVersion>
+      </KnownAppHostPack>
+      <KnownCrossgen2Pack Condition="'%(TargetFramework)' == 'net8.0'">
+        <Crossgen2PackVersion>$CalismaZamani</Crossgen2PackVersion>
+      </KnownCrossgen2Pack>
+      <KnownILLinkPack Condition="'%(TargetFramework)' == 'net8.0'">
+        <ILLinkPackVersion>$CalismaZamani</ILLinkPackVersion>
+      </KnownILLinkPack>
     </ItemGroup>
   </Target>
 </Project>
