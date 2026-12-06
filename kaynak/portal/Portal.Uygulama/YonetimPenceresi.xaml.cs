@@ -1,11 +1,15 @@
 namespace Portal.Uygulama;
 
 using System;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Threading;
+using Microsoft.Win32;
 using Portal.Cekirdek;
 using Portal.Cekirdek.Yonetim;
 
@@ -14,6 +18,11 @@ public partial class YonetimPenceresi : Window
 {
     /// <summary>Parola bir kez sorulur; anahtar Sarnıç kapanana kadar bellekte kalır (kullanıcı kararı).</summary>
     private static byte[]? _yoneticiAnahtari;
+
+    private static readonly SolidColorBrush GriFirca = DondurulmusFirca(0x9A, 0xA0, 0xA8);
+    private static readonly SolidColorBrush YesilFirca = DondurulmusFirca(0x3F, 0xB9, 0x50);
+    private static readonly SolidColorBrush SariFirca = DondurulmusFirca(0xD2, 0x99, 0x22);
+    private static readonly SolidColorBrush KirmiziFirca = DondurulmusFirca(0xF8, 0x51, 0x49);
 
     private readonly string _dizinKlasoru;
     private readonly DispatcherTimer _zamanlayici = new() { Interval = TimeSpan.FromSeconds(2) };
@@ -59,10 +68,15 @@ public partial class YonetimPenceresi : Window
         _baglanti = baglanti;
         if (_baglanti == null)
         {
-            DurumMetni.Text = $"Atölye servisi bulunamadı. Beklenen dosya: {_dizinKlasoru}\\{YonetimDosyalari.KlasorAdi}\\{YonetimDosyalari.ServisDosyasi}";
+            DurumMetni.Text = YonetimMetinleri.ServisYok(_dizinKlasoru);
+            DurumRengiAyarla(DurumSeviyesi.Hata);
             return;
         }
         await YenileAsync();
+        if (_kapandi)
+        {
+            return;
+        }
         _zamanlayici.Start();
     }
 
@@ -82,15 +96,22 @@ public partial class YonetimPenceresi : Window
             }
             if (durum == null)
             {
-                DurumMetni.Text = "Servis henüz durum yazmadı.";
+                DurumMetni.Text = "Atölye henüz durum bildirmedi. Birkaç saniye bekleyin.";
+                DurumRengiAyarla(null);
                 return;
             }
             int bekleyen = durum.Isler.Count(i => i.Durum == IsSabitleri.Bekliyor);
             int calisan = durum.Isler.Count(i => i.Durum == IsSabitleri.Calisiyor);
-            string gecikme = _baglanti is DosyaYonetimBaglantisi && SaatEski(durum.Zaman)
-                ? " — UYARI: durum 30 saniyeden eski, servis kapalı olabilir"
-                : string.Empty;
-            DurumMetni.Text = $"{durum.Makine} — bağlantı: {_baglanti.Ad} — çalışan: {calisan}, bekleyen: {bekleyen} — boş disk: {durum.DiskBosGb} GB{gecikme}";
+            bool durumEski = _baglanti is DosyaYonetimBaglantisi && SaatEski(durum.Zaman);
+            var (metin, seviye) = YonetimMetinleri.Ozet(
+                durum.Makine,
+                _baglanti.Ad,
+                calisan,
+                bekleyen,
+                (long)durum.DiskBosGb,
+                durumEski);
+            DurumMetni.Text = metin;
+            DurumRengiAyarla(seviye);
 
             long? secili = (IsTablosu.SelectedItem as IsSatiri)?.Id;
             var satirlar = durum.Isler.Select(Satir).ToList();
@@ -106,7 +127,8 @@ public partial class YonetimPenceresi : Window
         }
         catch (Exception e) when (e is System.Net.Http.HttpRequestException or TaskCanceledException or System.IO.IOException or System.Text.Json.JsonException or UnauthorizedAccessException)
         {
-            DurumMetni.Text = "Atölye servisine ulaşılamadı: " + e.Message;
+            DurumMetni.Text = YonetimMetinleri.BaglantiHatasi(e);
+            DurumRengiAyarla(DurumSeviyesi.Hata);
         }
         finally
         {
@@ -145,7 +167,7 @@ public partial class YonetimPenceresi : Window
     {
         if (_baglanti == null)
         {
-            SonucMetni.Text = "Servis bağlantısı yok.";
+            SonucMetni.Text = "Atölye bağlantısı yok. Pencereyi kapatıp yeniden açın.";
             return null;
         }
         try
@@ -165,17 +187,44 @@ public partial class YonetimPenceresi : Window
         }
         catch (Exception e) when (e is System.Net.Http.HttpRequestException or TaskCanceledException or System.IO.IOException or UnauthorizedAccessException)
         {
-            SonucMetni.Text = "Komut gönderilemedi: " + e.Message;
+            SonucMetni.Text = YonetimMetinleri.KomutHatasi(e);
             return null;
         }
     }
 
     private async void Ekle_Click(object sender, RoutedEventArgs e)
     {
+        var yolSonuc = YolSiniflandirici.Sinifla(YolKutusu.Text, SurucuEslemesi.AgYolu);
+        if (yolSonuc.Tur == YolTuru.Bos)
+        {
+            SonucMetni.Text = "Önce bir dosya ya da klasör seçin.";
+            return;
+        }
+        if (yolSonuc.Tur is YolTuru.YerelDisk or YolTuru.Gecersiz)
+        {
+            SonucMetni.Text = yolSonuc.Aciklama ?? string.Empty;
+            return;
+        }
+
+        string? cikisYolu = null;
+        if (CikisKutusu.IsEnabled)
+        {
+            var cikisSonuc = YolSiniflandirici.Sinifla(CikisKutusu.Text, SurucuEslemesi.AgYolu);
+            if (cikisSonuc.Tur is YolTuru.YerelDisk or YolTuru.Gecersiz)
+            {
+                SonucMetni.Text = cikisSonuc.Aciklama ?? string.Empty;
+                return;
+            }
+            if (cikisSonuc.Tur is YolTuru.AgYolu or YolTuru.EslenmisSurucu)
+            {
+                cikisYolu = cikisSonuc.Yol;
+            }
+        }
+
         var komut = YeniKomut(Eylemler.IsEkle);
         komut.Tur = (TurKutusu.SelectedItem as Tur)?.Kod;
-        komut.Yol = YolKutusu.Text.Trim();
-        komut.Cikis = CikisKutusu.IsEnabled ? CikisKutusu.Text.Trim() : null;
+        komut.Yol = yolSonuc.Yol;
+        komut.Cikis = cikisYolu;
         KomutSonucu? sonuc = await GonderAsync(komut);
         if (sonuc?.Basarili == true)
         {
@@ -186,7 +235,105 @@ public partial class YonetimPenceresi : Window
     private void TurKutusu_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         // Dizinleme servisin deposuna yazar, çıktı klasörü almaz.
-        CikisKutusu.IsEnabled = (TurKutusu.SelectedItem as Tur)?.Kod != IsSabitleri.TurDizinle;
+        bool dizinle = (TurKutusu.SelectedItem as Tur)?.Kod == IsSabitleri.TurDizinle;
+        CikisKutusu.IsEnabled = !dizinle;
+        CikisKlasorDugmesi.IsEnabled = !dizinle;
+        YolDosyaDugmesi.IsEnabled = !dizinle;
+    }
+
+    private void YolDosya_Click(object sender, RoutedEventArgs e)
+    {
+        string filtre = (TurKutusu.SelectedItem as Tur)?.Kod == IsSabitleri.TurBelge
+            ? "Belge/görüntü|*.pdf;*.docx;*.pptx;*.xlsx;*.odt;*.rtf;*.txt;*.html;*.eml;*.msg;*.doc;*.xls;*.ppt;*.png;*.jpg;*.jpeg;*.tif;*.tiff;*.bmp|Tüm dosyalar|*.*"
+            : "Video|*.mp4;*.mkv;*.mov;*.avi;*.m4a;*.wav;*.mp3|Tüm dosyalar|*.*";
+
+        var dialog = new OpenFileDialog
+        {
+            Title = "İşlenecek dosyayı seçin",
+            Filter = filtre,
+            Multiselect = false,
+        };
+        if (dialog.ShowDialog(this) == true && !string.IsNullOrWhiteSpace(dialog.FileName))
+        {
+            SecilenYoluUygula(YolKutusu, dialog.FileName);
+        }
+    }
+
+    private void YolKlasor_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFolderDialog
+        {
+            Title = "İşlenecek klasörü seçin",
+            Multiselect = false,
+        };
+        if (dialog.ShowDialog(this) == true && !string.IsNullOrWhiteSpace(dialog.FolderName))
+        {
+            SecilenYoluUygula(YolKutusu, dialog.FolderName);
+        }
+    }
+
+    private void CikisKlasor_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFolderDialog
+        {
+            Title = "Çıktı klasörünü seçin",
+            Multiselect = false,
+        };
+        if (dialog.ShowDialog(this) == true && !string.IsNullOrWhiteSpace(dialog.FolderName))
+        {
+            SecilenYoluUygula(CikisKutusu, dialog.FolderName);
+        }
+    }
+
+    private void SecilenYoluUygula(TextBox hedefKutu, string secilenYol)
+    {
+        var (tur, yol, aciklama) = YolSiniflandirici.Sinifla(secilenYol, SurucuEslemesi.AgYolu);
+        if (tur is YolTuru.AgYolu or YolTuru.EslenmisSurucu)
+        {
+            hedefKutu.Text = yol;
+            SonucMetni.Text = string.Empty;
+        }
+        else if (tur is YolTuru.YerelDisk or YolTuru.Gecersiz)
+        {
+            MessageBox.Show(
+                this,
+                aciklama ?? "Seçilen yol kullanılamıyor.",
+                "Geçersiz Yol",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+        }
+    }
+
+    private void Yardim_Click(object sender, RoutedEventArgs e)
+    {
+        YardimAcici.Ac(this, "atolye");
+    }
+
+    private void Pencere_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (!e.IsRepeat && e.Key == Key.F1)
+        {
+            YardimAcici.Ac(this, "atolye");
+            e.Handled = true;
+        }
+    }
+
+    private void DurumRengiAyarla(DurumSeviyesi? seviye)
+    {
+        DurumNoktasi.Fill = seviye switch
+        {
+            DurumSeviyesi.Tamam => YesilFirca,
+            DurumSeviyesi.Uyari => SariFirca,
+            DurumSeviyesi.Hata => KirmiziFirca,
+            _ => GriFirca,
+        };
+    }
+
+    private static SolidColorBrush DondurulmusFirca(byte r, byte g, byte b)
+    {
+        var firca = new SolidColorBrush(Color.FromRgb(r, g, b));
+        firca.Freeze();
+        return firca;
     }
 
     private void IsTablosu_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -242,7 +389,7 @@ public partial class YonetimPenceresi : Window
         ServisBilgisi? bilgi = YonetimBaglayici.BilgiOku(_dizinKlasoru);
         if (bilgi == null || string.IsNullOrEmpty(bilgi.Tuz) || bilgi.Iter <= 0)
         {
-            SonucMetni.Text = "Yönetim parolası kurulmamış. Atölye bilgisayarında servis.bat --parola-ayarla komutunu çalıştırın.";
+            SonucMetni.Text = "Yönetim parolası henüz ayarlanmamış. Atölye yöneticisinden parola kurmasını isteyin.";
             return false;
         }
         var pencere = new YonetimParolaPenceresi { Owner = this };

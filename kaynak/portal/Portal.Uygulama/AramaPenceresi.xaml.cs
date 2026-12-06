@@ -296,6 +296,20 @@ public partial class AramaPenceresi : Window
         new YonetimPenceresi(depo) { Owner = this }.Show();
     }
 
+    private void YardimButonu_Click(object sender, RoutedEventArgs e)
+    {
+        YardimAcici.Ac(this);
+    }
+
+    private void Pencere_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (!e.IsRepeat && e.Key == Key.F1)
+        {
+            YardimAcici.Ac(this);
+            e.Handled = true;
+        }
+    }
+
     private async void KokDegistirButonu_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFolderDialog

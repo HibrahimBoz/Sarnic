@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sarnıç Yardım</title>
+<style>
+  :root { color-scheme: light dark; --metin:#1f2328; --soluk:#59636e; --zemin:#ffffff; --kutu:#f3f5f7; --cizgi:#d0d7de; --vurgu:#0b63c5; --uyari:#9a6700; --uyari-zemin:#fff8e1; }
+  @media (prefers-color-scheme: dark) { :root { --metin:#e6edf3; --soluk:#9aa6b2; --zemin:#0d1117; --kutu:#161b22; --cizgi:#30363d; --vurgu:#58a6ff; --uyari:#e3b341; --uyari-zemin:#2a2108; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.6 "Segoe UI", system-ui, sans-serif; color:var(--metin); background:var(--zemin); }
+  .sayfa { display:flex; max-width:1100px; margin:0 auto; }
+  nav { position:sticky; top:0; align-self:flex-start; width:250px; padding:24px 16px; height:100vh; overflow:auto; border-right:1px solid var(--cizgi); }
+  nav h2 { font-size:14px; text-transform:uppercase; letter-spacing:.06em; color:var(--soluk); margin:0 0 10px; }
+  nav a { display:block; padding:6px 10px; border-radius:6px; color:var(--metin); text-decoration:none; }
+  nav a:hover { background:var(--kutu); color:var(--vurgu); }
+  main { flex:1; padding:24px 36px 80px; min-width:0; }
+  h1 { font-size:30px; margin:0 0 6px; }
+  h2 { font-size:22px; margin:44px 0 10px; padding-top:10px; border-top:1px solid var(--cizgi); }
+  h3 { font-size:17px; margin:24px 0 6px; }
+  p, li { max-width:70ch; }
+  .alt { color:var(--soluk); margin:0 0 20px; }
+  ol, ul { padding-left:24px; }
+  li { margin:4px 0; }
+  kbd { font:13px/1 Consolas, monospace; background:var(--kutu); border:1px solid var(--cizgi); border-bottom-width:2px; border-radius:4px; padding:2px 6px; }
+  code { font:14px Consolas, monospace; background:var(--kutu); border-radius:4px; padding:1px 5px; }
+  .dikkat { background:var(--uyari-zemin); border-left:4px solid var(--uyari); padding:10px 14px; border-radius:4px; margin:14px 0; max-width:70ch; }
+  .bilgi { background:var(--kutu); border-left:4px solid var(--vurgu); padding:10px 14px; border-radius:4px; margin:14px 0; max-width:70ch; }
+  table { border-collapse:collapse; margin:12px 0; width:100%; max-width:820px; }
+  th, td { text-align:left; vertical-align:top; padding:8px 10px; border:1px solid var(--cizgi); }
+  th { background:var(--kutu); }
+  @media (max-width:760px) { .sayfa { display:block; } nav { position:static; width:auto; height:auto; border-right:0; border-bottom:1px solid var(--cizgi); } main { padding:16px; } }
+</style>
+</head>
+<body>
+<div class="sayfa">
+<nav>
+  <h2>İçindekiler</h2>
+  <a href="#baslangic">1. Sarnıç nedir</a>
+  <a href="#kurulum">2. Kurulum</a>
+  <a href="#arama">3. Arama</a>
+  <a href="#video">4. Video izleme</a>
+  <a href="#belge">5. Belge açma ve düzenleme</a>
+  <a href="#atolye">6. Atölye Yönetimi</a>
+  <a href="#guncelleme">7. Güncelleme</a>
+  <a href="#sorun">8. Sorun giderme</a>
+  <a href="#yonetici">9. Atölye yöneticisi için</a>
+</nav>
+<main>
+
+<h1>Sarnıç Yardım</h1>
+<p class="alt">Bu sayfa internet istemez. Sarnıç'ta <kbd>F1</kbd> tuşuna ya da «Yardım» düğmesine basarak açın.</p>
+
+<h2 id="baslangic">1. Sarnıç nedir</h2>
+<p>Sarnıç bir arama programıdır. Tek kutudan üç şeyi arar:</p>
+<ul>
+  <li><b>Dosya adlarını</b> arar.</li>
+  <li><b>Belgelerin içindeki yazıyı</b> arar. PDF, Word, Excel, PowerPoint ve taranmış sayfalar dahildir.</li>
+  <li><b>Ders videolarının konuşma metnini</b> (transkript) arar.</li>
+</ul>
+<p>Sarnıç yalnız arar ve gösterir. Videoları ve belgeleri hazırlayan program <b>Atölye</b>'dir. Atölye ayrı bir bilgisayarda çalışır. Atölye'yi Sarnıç'tan yönetirsiniz (bölüm 6).</p>
+
+<h2 id="kurulum">2. Kurulum</h2>
+<div class="bilgi"><b>Yönetici izni gerekmez.</b> Sarnıç yalnız sizin kullanıcı hesabınıza kurulur. Kurulum için BT birimine başvurmayın.</div>
+<ol>
+  <li>Atölye yöneticisinden Sarnıç'ın kurulum yolunu isteyin. Yol <code>\\sunucu\Sarnic\</code> gibi görünür.</li>
+  <li>Dosya Gezgini'nde bu klasörü açın.</li>
+  <li><code>Sarnic.application</code> dosyasına çift tıklayın.</li>
+  <li>Windows «Yayımcı doğrulanamıyor» uyarısı gösterirse <b>Yükle</b> düğmesine basın. Bu uyarı normaldir; Sarnıç imzasız yayınlanır.</li>
+  <li>Kurulum bitince Sarnıç kendiliğinden açılır. Sonraki açılışlarda Başlat menüsündeki «Sarnıç» kısayolunu kullanın.</li>
+</ol>
+<h3>İlk açılış</h3>
+<p>Sarnıç ders videolarının kök klasörünü bilmiyorsa size bir klasör seçtirir. Atölye yöneticisinin verdiği klasörü seçin. Seçiminiz bu bilgisayarda saklanır. Sonradan değiştirmek için «Kök Klasörü Değiştir» düğmesine basın.</p>
+
+<h2 id="arama">3. Arama</h2>
+<ol>
+  <li><b>Ara</b> kutusuna kelime yazın. Sarnıç yazarken arar.</li>
+  <li>Sonuçlar sekmelerde görünür: <b>Tümü</b>, <b>Dosyalar</b>, <b>Belgeler</b>, <b>Videolar</b>, <b>Dersler</b>. Sekme başlığındaki sayı sonuç sayısıdır.</li>
+  <li>Sonuç seçmek için ok tuşlarını kullanın. Açmak için <kbd>Enter</kbd> tuşuna basın ya da çift tıklayın.</li>
+</ol>
+<h3>Sonuca sağ tıklayınca</h3>
+<table>
+  <tr><th>Seçenek</th><th>Ne yapar</th></tr>
+  <tr><td>Aç</td><td>Dosyayı Sarnıç içinde açar.</td></tr>
+  <tr><td>Birlikte aç / Windows varsayılanı</td><td>Dosyayı başka bir programla açar.</td></tr>
+  <tr><td>Klasörünü aç</td><td>Dosyanın klasörünü Dosya Gezgini'nde gösterir.</td></tr>
+  <tr><td>Yolu kopyala</td><td>Dosyanın tam yolunu panoya koyar.</td></tr>
+  <tr><td>Belgede göster</td><td>Belgeyi bulunan sayfada açar.</td></tr>
+</table>
+<p>Alt çubukta <b>Dizin</b> satırı görünür. Bu satır arama listesinin ne zaman hazırlandığını söyler. Sarnıç listeyi her 60 saniyede kendiliğinden yeniler.</p>
+
+<h2 id="video">4. Video izleme</h2>
+<ol>
+  <li>«Videolar» ya da «Dersler» sekmesinde bir sonuç açın.</li>
+  <li>Sonuçta bir cümleye tıklayın. Video o cümlenin konuşulduğu saniyede başlar.</li>
+  <li>Sağdaki <b>Transkript</b> listesinden istediğiniz cümleye de tıklayabilirsiniz.</li>
+</ol>
+<table>
+  <tr><th>Tuş</th><th>İşlev (tek kameralı video)</th></tr>
+  <tr><td><kbd>Boşluk</kbd></td><td>Oynat / duraklat</td></tr>
+  <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>10 saniye geri / ileri</td></tr>
+  <tr><td><kbd>F11</kbd></td><td>Tam ekran aç</td></tr>
+  <tr><td><kbd>Esc</kbd></td><td>Tam ekrandan çık</td></tr>
+</table>
+<table>
+  <tr><th>Tuş</th><th>İşlev (çok kameralı ders)</th></tr>
+  <tr><td><kbd>G</kbd></td><td>Tüm kameraları ızgarada göster</td></tr>
+  <tr><td><kbd>O</kbd></td><td>Odak görünümüne geç</td></tr>
+  <tr><td><kbd>1</kbd> – <kbd>4</kbd></td><td>Seçilen kamerayı tek başına göster</td></tr>
+  <tr><td><kbd>F11</kbd> / <kbd>Esc</kbd></td><td>Tam ekran aç / çık</td></tr>
+</table>
+<ul>
+  <li><b>Otomatik kaydır</b> seçiliyse transkript videoyla birlikte ilerler.</li>
+  <li>Çok kameralı derslerde kameralar birlikte oynar.</li>
+  <li>Konuşma yabancı dildeyse <b>Özgün / Türkçe</b> düğmesiyle çeviriye geçin. Çeviri makine çevirisidir ve hata içerebilir. Kesin bilgi için özgün metne bakın.</li>
+  <li>«Video dosyası bulunamadı» uyarısı çıkarsa yalnız transkript görünür. Videonun klasörü değişmiş olabilir; Atölye yöneticisine bildirin.</li>
+</ul>
+
+<h2 id="belge">5. Belge açma ve düzenleme</h2>
+<h3>Belgeyi düzenleme</h3>
+<ol>
+  <li>«Belgeler» sekmesinde bir sonuca tıklayın. Belge bulunan sayfada açılır.</li>
+  <li>Belgeyi değiştirmek için <b>Düzenle</b> düğmesine basın. Belge WordCraft, GridCraft, DeckCraft, PdfCraft ya da PhotoCraft ile açılır. Bu programlar Sarnıç ile birlikte gelir; ayrıca kurmanız gerekmez.</li>
+  <li>Sarnıç «Özgün dosya düzenlenecek» sorusunu sorar. <b>Evet</b> düğmesine basın: belgenin kopyası açılır.</li>
+</ol>
+<div class="dikkat"><b>Dikkat:</b> <b>Hayır</b> düğmesine basarsanız arşivdeki özgün dosya açılır ve kaydettiğinizde özgün dosya değişir. Emin değilseniz <b>Evet</b> seçin. Kopyalar <code>Belgelerim\Sarnic</code> klasöründe durur.</div>
+<h3>Video transkriptini düzeltme</h3>
+<ol>
+  <li>Video penceresinde <b>Düzenle</b> düğmesine basın.</li>
+  <li>Sarnıç düzenleme parolasını sorar. Parolayı Atölye yöneticisi verir. Parola oturum boyunca bir kez sorulur. 5 yanlış denemeden sonra 30 saniye beklersiniz.</li>
+  <li>Düzeltmeyi yapıp <b>Kaydet</b> düğmesine basın. Yanlış yaptıysanız <b>Geri Al</b> düğmesini kullanın.</li>
+</ol>
+<div class="bilgi">Her düzeltme ayrı bir dosyadır ve düzeltmeyi kimin yaptığı kaydedilir. Özgün transkript silinmez. <b>CSV Dışa Aktar</b> düğmesi düzeltmeleri tabloya aktarır.</div>
+
+<h2 id="atolye">6. Atölye Yönetimi</h2>
+<p>Atölye; videoyu yazıya çevirir, belgeleri okur ve arama listesini hazırlar. Atölye'ye iş vermek için bu pencereyi kullanın. Atölye bilgisayarına gitmeniz gerekmez.</p>
+<h3>İş ekleme</h3>
+<ol>
+  <li>Sarnıç'ta <b>Atölye Yönetimi</b> düğmesine basın.</li>
+  <li>Pencerenin üstündeki durum satırına bakın. <b>Yeşil</b> nokta Atölye'nin hazır olduğunu gösterir. Sarı ya da kırmızı nokta için bölüm 8'e bakın.</li>
+  <li><b>İş türünü</b> seçin:
+    <ul>
+      <li><b>Video işle:</b> videodan konuşma metni çıkarır.</li>
+      <li><b>Belge işle:</b> belgeden metin çıkarır; taranmış sayfalara OCR (görüntüden yazı okuma) uygular.</li>
+      <li><b>Dizinle:</b> bir klasördeki dosyaları arama listesine ekler.</li>
+    </ul>
+  </li>
+  <li><b>Dosya…</b> ya da <b>Klasör…</b> düğmesiyle işlenecek yeri seçin.</li>
+  <li>İsterseniz <b>Çıktı klasörünü</b> seçin. Boş bırakırsanız sonuç kaynağın yanına yazılır.</li>
+  <li><b>Kuyruğa ekle</b> düğmesine basın.</li>
+</ol>
+<div class="dikkat"><b>Dikkat:</b> Atölye ayrı bir bilgisayardır. Dosyayı yalnız ağ paylaşımından (<code>\\sunucu\...</code>) seçin. <code>C:</code> gibi yerel diskteki dosyayı Atölye göremez; Sarnıç bu durumda sizi uyarır. Ağ sürücüsü harfi (<code>Z:</code>) seçerseniz Sarnıç yolu kendiliğinden <code>\\sunucu\...</code> biçimine çevirir.</div>
+<h3>İşi izleme</h3>
+<table>
+  <tr><th>Sütun</th><th>Anlamı</th></tr>
+  <tr><td>Durum</td><td>Bekliyor, Çalışıyor, Bitti, Hata, İptal</td></tr>
+  <tr><td>Yol</td><td>İşlenen dosya ya da klasör</td></tr>
+  <tr><td>Ekleyen</td><td>İşi veren Windows kullanıcısı</td></tr>
+  <tr><td>Son satır</td><td>Atölye'nin son bildirdiği adım. Hata varsa nedeni burada yazar.</td></tr>
+</table>
+<ul>
+  <li>Atölye aynı anda <b>tek iş</b> yapar. Diğer işler sırada bekler.</li>
+  <li>Uzun bir video dakikalar sürebilir. Pencereyi kapatabilirsiniz; iş Atölye'de sürer.</li>
+  <li>Sarnıç arama listesini her 60 saniyede yeniler. İş bitince sonuç listede görünmezse aynı klasör için bir «Dizinle» işi ekleyin.</li>
+</ul>
+<h3>İptal, yeniden deneme, temizlik</h3>
+<ul>
+  <li><b>Seçili işi iptal et:</b> bekleyen ya da çalışan işi durdurur.</li>
+  <li><b>Yeniden dene:</b> hata veren ya da iptal edilen işi yeniden sıraya koyar.</li>
+  <li><b>Kuyruğu temizle:</b> biten ve bekleyen <u>kayıtları</u> listeden siler. Kaynak ve çıktı dosyaları silinmez. Sarnıç <b>yönetim parolasını</b> bir kez sorar. Parolayı Atölye yöneticisi verir.</li>
+</ul>
+
+<h2 id="guncelleme">7. Güncelleme</h2>
+<ol>
+  <li>Sarnıç yeni sürümü kendiliğinden bulur. Bu sırada sizi bekletmez.</li>
+  <li>Alt çubuktaki <b>Yenilikler</b> düğmesi yeşil olur ve «Güncelleme var» yazar.</li>
+  <li>Düğmeye basın. Sarnıç yenilikleri gösterir ve onay ister.</li>
+  <li>Onaylayın. Sarnıç kapanır, yeni sürümü kurar ve yeniden açılır.</li>
+</ol>
+<div class="bilgi">Kaydedilmemiş bir düzeltmeniz varsa Sarnıç kapanmadan önce size sorar. «İptal» derseniz güncelleme başlamaz. Güncelleme için yönetici izni gerekmez.</div>
+
+<h2 id="sorun">8. Sorun giderme</h2>
+<table>
+  <tr><th>Belirti</th><th>Ne yapın</th></tr>
+  <tr><td>Kurulumda «yayımcı doğrulanamıyor» uyarısı</td><td>Normaldir. <b>Yükle</b> düğmesine basın.</td></tr>
+  <tr><td>Arama sonuç vermiyor, alt çubukta «Dizin hazır değil»</td><td>Ağ bağlantınızı denetleyin. Bir dakika bekleyin; Sarnıç listeyi yeniler. Sürerse Atölye yöneticisine bildirin.</td></tr>
+  <tr><td>Atölye Yönetimi: «Atölye servisi bulunamadı»</td><td>Atölye bilgisayarı kapalı olabilir ya da depo klasörü ayarı yanlış olabilir. Atölye yöneticisine bildirin.</td></tr>
+  <tr><td>Durum noktası sarı: «30 saniyedir yanıt vermiyor»</td><td>Atölye servisi durmuş olabilir. Atölye yöneticisine bildirin. Eklediğiniz işler kaybolmaz; servis açılınca sürer.</td></tr>
+  <tr><td>«Bu yol yalnız sizin bilgisayarınızdadır»</td><td>Dosyayı ağ paylaşımına koyun ve oradan seçin.</td></tr>
+  <tr><td>Transkript düzenleme parolası yanlış</td><td>Parolayı Atölye yöneticisinden yeniden isteyin. 5 yanlış denemeden sonra 30 saniye bekleyin.</td></tr>
+  <tr><td>Video açılmıyor</td><td>Videoyu Windows Medya Oynatıcı'yla açmayı deneyin. Açılmıyorsa Atölye yöneticisine bildirin.</td></tr>
+  <tr><td>Güncelleme sonrası Sarnıç açılmıyor</td><td>Bilgisayarı yeniden başlatın. Sürerse Atölye yöneticisine bildirin.</td></tr>
+</table>
+
+<h2 id="yonetici">9. Atölye yöneticisi için</h2>
+<p>Bu bölüm yalnız Atölye bilgisayarını kuran kişi içindir. Sarnıç kullanıcıları bu bölümü uygulamaz.</p>
+<ol>
+  <li>Atölye bilgisayarında paketi yerel diske açın (örnek: <code>D:\SarnicAtolye-Paketi</code>).</li>
+  <li>Servisi çalıştıracak hesapla oturum açın. Hesap depo klasörüne yazabilmeli ve kaynak klasörleri okuyabilmelidir.</li>
+  <li><code>BASLAT.bat</code> dosyasını açıp <b>S</b> seçin. Betik depo klasörünü sorar, yönetim parolasını (en az 12 karakter) kurar ve servisi başlatır.</li>
+  <li>Betik «SERVİS ÇALIŞIYOR» yazınca kurulum biter.</li>
+</ol>
+<ul>
+  <li>Sarnıç ayar dosyasındaki <code>dizin</code> değeri depo klasörüyle aynı olmalıdır. Sarnıç paketini yayınlarken <code>sarnic-ayar.props</code> içindeki <code>SarnicDizin</code> alanı bunu belirler.</li>
+  <li>Servis yalnız bu hesabın oturumu açıkken çalışır. Oturumu kapatmayın; ekranı kilitleyin. Uyku kipini kapatın.</li>
+  <li>Sarnıç, servise iki yoldan bağlanır. Güvenlik duvarında 8765 numaralı port açıksa ağ yolu kullanılır. Port kapalıysa Sarnıç depo klasörü üzerinden çalışır. İkinci yol yaklaşık 2 saniye gecikmelidir.</li>
+  <li>Atölye bilgisayarını değiştirirseniz kullanıcılar bir uyarı görür. Çözüm: kullanıcıda <code>%LOCALAPPDATA%\Sarnic\yonetim_guven.txt</code> dosyasını silin.</li>
+  <li>Sarnıç'ı kullanıcılar kurarken yönetici izni gerekmez. Yönetici izni yalnız Atölye bilgisayarındaki sürücü ve port işleri içindir.</li>
+</ul>
+
+</main>
+</div>
+</body>
+</html>
