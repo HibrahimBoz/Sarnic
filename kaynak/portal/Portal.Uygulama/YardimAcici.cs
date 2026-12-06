@@ -24,7 +24,7 @@ public static class YardimAcici
         {
             IletiGoster(
                 sahip,
-                "Yardım dosyası bulunamadı. Sarnıç'ı yeniden kurun ya da Atölye yöneticisine bildirin.",
+                "Yardım dosyası bulunamadı. Sarnıç'ı yeniden kurun ya da programı veren kişiye haber verin.",
                 "Yardım",
                 MessageBoxImage.Warning);
             return;
