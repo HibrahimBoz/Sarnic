@@ -2,7 +2,8 @@
 # .NET SDK ve Visual Studio pakete konmaz; kapalı ağda kurulu olmalıdır.
 param(
     [string]$Cikti = '',                       # varsayılan: dist\ic-ag
-    [string]$CalismaZamani = '8.0.32',         # 8.0.426 SDK'nın gömülü çalışma zamanı (releases.json)
+    [string]$CalismaZamani = '8.0.31',         # SAKA'nın iç ağda çalışan LocalPackages sürümü; paket bu sürüme sabitlenir
+    [string]$YedekCalismaZamani = '8.0.32',    # İç SDK sabitlemeyi yok sayarsa 8.0.426 SDK'nın gömülü sürümü (releases.json); yalnız LocalPackages'a konur
     [string]$WindowsSdkPaketi = '10.0.19041.57',
     [string]$ArtCraftOnbellek = '',            # varsayılan: _indir\artcraft
     [string]$SevenZip = 'C:\Program Files\7-Zip\7z.exe',
@@ -128,7 +129,9 @@ try {
         'Microsoft.NETCore.App.Runtime.win-x64', 'Microsoft.WindowsDesktop.App.Runtime.win-x64',
         'Microsoft.AspNetCore.App.Runtime.win-x64', 'Microsoft.NETCore.App.Host.win-x64',
         'Microsoft.NETCore.App.Crossgen2.win-x64', 'Microsoft.NET.ILLink.Tasks'
-    ) | ForEach-Object { "    <PackageDownload Include=`"$_`" Version=`"[$CalismaZamani]`" />" }
+    )
+    $surumler = @($CalismaZamani, $YedekCalismaZamani) | Where-Object { $_ } | Select-Object -Unique
+    $ekler = foreach ($ad in $ekler) { foreach ($sv in $surumler) { "    <PackageDownload Include=`"$ad`" Version=`"[$sv]`" />" } }
     $ekler += "    <PackageDownload Include=`"Microsoft.Windows.SDK.NET.Ref`" Version=`"[$WindowsSdkPaketi]`" />"
     $ekProje = Join-Path $gecici 'ek\ek.csproj'
     New-Item -ItemType Directory -Path (Split-Path $ekProje) -Force | Out-Null
@@ -168,7 +171,7 @@ try {
     Set-Metin (Join-Path $kok 'SURUMLER.txt') (@(
             "Kaynak commit: $commit",
             "Üretim: $(Get-Date -Format 'yyyy-MM-dd HH:mm')",
-            "Çalışma zamanı: $CalismaZamani",
+            "Çalışma zamanı: $CalismaZamani (yedek paketler: $YedekCalismaZamani)",
             "Windows SDK paketi: $WindowsSdkPaketi",
             "NuGet paketi: $paketSayisi",
             "Üretimde kullanılan SDK: $((& dotnet --version).Trim())",

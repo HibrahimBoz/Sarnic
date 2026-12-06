@@ -91,7 +91,7 @@ Paket Sarnıç (Visual Studio çözümü) içindir. Sarnıç Atölye (Python) pa
 ## 7. Sınama sonuçları ve açık riskler
 
 Ölçüldü (bu bilgisayar, Windows 11, VS 2026, SDK 10.0.401):
-- Boş NuGet önbelleği ve yalnız `LocalPackages` ile derleme 0 hata; ClickOnce yayını başarılı; çalışma zamanı 8.0.32.
+- Boş NuGet önbelleği ve yalnız `LocalPackages` ile derleme 0 hata; ClickOnce yayını başarılı; çalışma zamanı 8.0.32 (bu ölçüm sürüm 8.0.32 iken yapıldı). 2026-12-06: paket 8.0.31'e sabitlendi (SAKA'nın iç ağda çalışan sürümü); 8.0.32 paketleri yedek olarak `LocalPackages` içinde durur.
 - Yerel klasörden kurulum, 1.0.0.2 → 1.0.0.3 güncellemesi: düğme göründü, onaydan sonra uygulama kapandı, yeni sürüm kuruldu ve açıldı.
 - `UpdateEnabled=false` iken ClickOnce ortam değişkenleri dolu geldi; `.application` başlatmak güncellemeyi kurdu.
 - Beş ArtCraft uygulaması kurulu kopyadan açıldı. Sınama kurulumu kaldırıldı.
