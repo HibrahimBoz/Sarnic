@@ -69,7 +69,7 @@
                 <Button x:Name="EkleDugmesi" Grid.Row="1" Grid.Column="4" Content="Kuyruğa ekle" Padding="14,6"
                         Style="{StaticResource BirincilDugme}" Click="Ekle_Click"/>
                 <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4"
-                           Text="Dosya ya da klasörü Gözat düğmeleriyle seçin. Yol, Atölye bilgisayarının görebildiği ağ paylaşımında olmalıdır."
+                           Text="Dosya ya da klasörü düğmelerle seçin. Dosya ortak ağ klasöründe olmalıdır (\\sunucu\...)."
                            Foreground="{DynamicResource SolukMetinFircasi}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
             </Grid>
         </Border>

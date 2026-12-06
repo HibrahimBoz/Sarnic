@@ -389,7 +389,7 @@ public partial class YonetimPenceresi : Window
         ServisBilgisi? bilgi = YonetimBaglayici.BilgiOku(_dizinKlasoru);
         if (bilgi == null || string.IsNullOrEmpty(bilgi.Tuz) || bilgi.Iter <= 0)
         {
-            SonucMetni.Text = "Yönetim parolası henüz ayarlanmamış. Atölye yöneticisinden parola kurmasını isteyin.";
+            SonucMetni.Text = "Yönetim parolası henüz ayarlanmamış. Programı veren kişiye haber verin.";
             return false;
         }
         var pencere = new YonetimParolaPenceresi { Owner = this };

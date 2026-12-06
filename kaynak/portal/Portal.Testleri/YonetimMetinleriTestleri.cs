@@ -23,7 +23,7 @@ public sealed class YonetimMetinleriTestleri
 
         Assert.Equal(DurumSeviyesi.Uyari, seviye);
         Assert.Equal(
-            "Atölye 30 saniyedir yanıt vermiyor. Atölye bilgisayarının açık olduğunu ve servisin çalıştığını Atölye yöneticisinden öğrenin. Son bilinen: ATOLYE-01, çalışan 1, bekleyen 4.",
+            "Atölye 30 saniyedir yanıt vermiyor. Eklediğiniz işler kaybolmaz. Çok uzun sürerse programı veren kişiye haber verin. Son bilinen: ATOLYE-01, çalışan 1, bekleyen 4.",
             metin);
     }
 
@@ -68,9 +68,9 @@ public sealed class YonetimMetinleriTestleri
         string yetkiHatasi = YonetimMetinleri.BaglantiHatasi(new UnauthorizedAccessException("erişim engellendi"));
         string digerHata = YonetimMetinleri.BaglantiHatasi(new InvalidOperationException("özel detay"));
 
-        Assert.Equal("Atölye bilgisayarına ulaşılamadı. Ağ bağlantınızı ve Atölye bilgisayarının açık olduğunu denetleyin.", agHatasi);
+        Assert.Equal("Atölye'ye ulaşılamadı. Ağ bağlantınızı denetleyin. Sürerse programı veren kişiye haber verin.", agHatasi);
         Assert.Equal(agHatasi, zamanAsimi);
-        Assert.Equal("Depo klasörüne erişilemedi. Klasör iznini ya da ağ bağlantısını denetleyin.", dosyaHatasi);
+        Assert.Equal("Ortak klasöre erişilemedi. Ağ bağlantınızı denetleyin. Sürerse programı veren kişiye haber verin.", dosyaHatasi);
         Assert.Equal(dosyaHatasi, yetkiHatasi);
         Assert.Equal("Beklenmeyen hata: özel detay", digerHata);
     }
@@ -81,7 +81,7 @@ public sealed class YonetimMetinleriTestleri
         string metin = YonetimMetinleri.KomutHatasi(new HttpRequestException("bağlantı kesildi"));
 
         Assert.StartsWith("Komut gönderilemedi. ", metin);
-        Assert.Contains("Atölye bilgisayarına ulaşılamadı.", metin);
+        Assert.Contains("Atölye'ye ulaşılamadı.", metin);
     }
 
     [Fact]
