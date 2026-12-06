@@ -5,7 +5,8 @@
         Style="{StaticResource PortalPencere}"
         Title="Sarnıç — Arama" Width="1100" Height="720"
         MinWidth="800" MinHeight="500"
-        Loaded="Pencere_Loaded">
+        Loaded="Pencere_Loaded"
+        PreviewKeyDown="Pencere_PreviewKeyDown">
     <Window.Resources>
         <Style x:Key="DurumYeniliklerDugmesi" TargetType="{x:Type Button}">
             <Setter Property="Background" Value="Transparent"/>
@@ -84,6 +85,11 @@
 
         <!-- Arama Kutusu ve Kök Değiştirme -->
         <DockPanel Grid.Row="0" Margin="14,14,14,8">
+            <Button x:Name="YardimButonu" DockPanel.Dock="Right" Content="Yardım"
+                    Height="40" Margin="10,0,0,0" Padding="16,0"
+                    FontWeight="SemiBold"
+                    ToolTip="Yardım sayfasını açar (F1)"
+                    Click="YardimButonu_Click"/>
             <Button x:Name="YonetimButonu" DockPanel.Dock="Right" Content="Atölye Yönetimi"
                     Height="40" Margin="10,0,0,0" Padding="16,0"
                     FontWeight="SemiBold"

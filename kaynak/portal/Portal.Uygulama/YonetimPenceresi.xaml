@@ -4,7 +4,8 @@
         Style="{StaticResource PortalPencere}"
         Title="Sarnıç — Atölye Yönetimi"
         Width="1100" Height="680" MinWidth="820" MinHeight="460"
-        WindowStartupLocation="CenterOwner">
+        WindowStartupLocation="CenterOwner"
+        PreviewKeyDown="Pencere_PreviewKeyDown">
     <Grid Margin="14">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -13,8 +14,16 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <TextBlock x:Name="DurumMetni" Grid.Row="0" Text="Atölye servisine bağlanılıyor..."
-                   Foreground="{DynamicResource SolukMetinFircasi}" Margin="0,0,0,10" TextWrapping="Wrap"/>
+        <Grid Grid.Row="0" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Ellipse x:Name="DurumNoktasi" Grid.Column="0" Width="12" Height="12" Fill="#9AA0A8"
+                     VerticalAlignment="Top" Margin="0,3,8,0"/>
+            <TextBlock x:Name="DurumMetni" Grid.Column="1" Text="Atölye'ye bağlanılıyor..."
+                       Foreground="{DynamicResource SolukMetinFircasi}" TextWrapping="Wrap"/>
+        </Grid>
 
         <Border Grid.Row="1" Background="{DynamicResource YuzeyFircasi}" BorderBrush="{DynamicResource KenarlikFircasi}"
                 BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,10">
@@ -29,16 +38,39 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <TextBlock Grid.Column="1" Text="İş türü" Foreground="{DynamicResource SolukMetinFircasi}" Margin="0,0,8,3"/>
-                <TextBlock Grid.Column="2" Text="Sunucu yolu (dosya veya klasör)" Foreground="{DynamicResource SolukMetinFircasi}" Margin="0,0,8,3"/>
+                <TextBlock Grid.Column="2" Text="İşlenecek dosya ya da klasör" Foreground="{DynamicResource SolukMetinFircasi}" Margin="0,0,8,3"/>
                 <TextBlock Grid.Column="3" Text="Çıktı klasörü (boşsa kaynağın yanına)" Foreground="{DynamicResource SolukMetinFircasi}" Margin="0,0,8,3"/>
                 <ComboBox x:Name="TurKutusu" Grid.Row="1" Grid.Column="1" Margin="0,0,8,0" SelectedIndex="0"
                           SelectionChanged="TurKutusu_SelectionChanged"/>
-                <TextBox x:Name="YolKutusu" Grid.Row="1" Grid.Column="2" Margin="0,0,8,0" Padding="6,5"/>
-                <TextBox x:Name="CikisKutusu" Grid.Row="1" Grid.Column="3" Margin="0,0,8,0" Padding="6,5"/>
+                <Grid Grid.Row="1" Grid.Column="2" Margin="0,0,8,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="YolKutusu" Grid.Column="0" Padding="6,5"/>
+                    <Button x:Name="YolDosyaDugmesi" Grid.Column="1" Content="Dosya…" Padding="8,5" Margin="4,0,0,0"
+                            Click="YolDosya_Click"/>
+                    <Button x:Name="YolKlasorDugmesi" Grid.Column="2" Content="Klasör…" Padding="8,5" Margin="4,0,0,0"
+                            Click="YolKlasor_Click"/>
+                </Grid>
+                <Grid Grid.Row="1" Grid.Column="3" Margin="0,0,8,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="CikisKutusu" Grid.Column="0" Padding="6,5"/>
+                    <Button x:Name="CikisKlasorDugmesi" Grid.Column="1" Content="Klasör…" Padding="8,5" Margin="4,0,0,0"
+                            Click="CikisKlasor_Click"/>
+                </Grid>
                 <Button x:Name="EkleDugmesi" Grid.Row="1" Grid.Column="4" Content="Kuyruğa ekle" Padding="14,6"
                         Style="{StaticResource BirincilDugme}" Click="Ekle_Click"/>
+                <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4"
+                           Text="Dosya ya da klasörü Gözat düğmeleriyle seçin. Yol, Atölye bilgisayarının görebildiği ağ paylaşımında olmalıdır."
+                           Foreground="{DynamicResource SolukMetinFircasi}" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
             </Grid>
         </Border>
 
@@ -76,11 +108,14 @@
             </DataGrid.Columns>
         </DataGrid>
 
-        <DockPanel Grid.Row="3" Margin="0,10,0,0" LastChildFill="False">
+        <DockPanel Grid.Row="3" Margin="0,10,0,0">
             <Button x:Name="IptalDugmesi" Content="Seçili işi iptal et" Padding="14,6" Margin="0,0,8,0" IsEnabled="False" Click="Iptal_Click"/>
             <Button x:Name="TekrarDugmesi" Content="Yeniden dene" Padding="14,6" IsEnabled="False" Click="Tekrar_Click"/>
+            <Button x:Name="YardimDugmesi" DockPanel.Dock="Right" Content="Yardım" Padding="14,6" Margin="8,0,0,0"
+                    ToolTip="Yardım sayfasını açar (F1)" Click="Yardim_Click"/>
             <Button x:Name="TemizleDugmesi" DockPanel.Dock="Right" Content="Kuyruğu temizle" Padding="14,6" Click="Temizle_Click"/>
-            <TextBlock x:Name="SonucMetni" Margin="14,0" VerticalAlignment="Center" Foreground="{DynamicResource SolukMetinFircasi}"/>
+            <TextBlock x:Name="SonucMetni" Margin="14,0" VerticalAlignment="Center" TextWrapping="Wrap"
+                       Foreground="{DynamicResource SolukMetinFircasi}"/>
         </DockPanel>
     </Grid>
 </Window>
