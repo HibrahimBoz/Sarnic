@@ -131,7 +131,8 @@ try {
         'Microsoft.NETCore.App.Crossgen2.win-x64', 'Microsoft.NET.ILLink.Tasks'
     )
     $surumler = @($CalismaZamani, $YedekCalismaZamani) | Where-Object { $_ } | Select-Object -Unique
-    $ekler = foreach ($ad in $ekler) { foreach ($sv in $surumler) { "    <PackageDownload Include=`"$ad`" Version=`"[$sv]`" />" } }
+    $surumListesi = ($surumler | ForEach-Object { "[$_]" }) -join ';'   # aynı paketin birden çok sürümü ';' ile yazılır; yinelenen öğe yalnız ilkini indirir (NU1505)
+    $ekler = foreach ($ad in $ekler) { "    <PackageDownload Include=`"$ad`" Version=`"$surumListesi`" />" }
     $ekler += "    <PackageDownload Include=`"Microsoft.Windows.SDK.NET.Ref`" Version=`"[$WindowsSdkPaketi]`" />"
     $ekProje = Join-Path $gecici 'ek\ek.csproj'
     New-Item -ItemType Directory -Path (Split-Path $ekProje) -Force | Out-Null
