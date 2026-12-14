@@ -1,0 +1,34 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- KOYU TEMA -->
+    <!-- Renkler Sarnıç logosundan alınır: lacivert #0D2230, turkuaz #00BFA5 / #5CF2D6, krem #F4E8CF. -->
+    <!-- Bu dosyadaki anahtarlar arayüzde DynamicResource ile kullanılır; tema değişince her yer güncellenir. -->
+
+    <!-- Zeminler -->
+    <SolidColorBrush x:Key="ArkaPlanFircasi" Color="#0B1A24"/>
+    <SolidColorBrush x:Key="YuzeyFircasi" Color="#11232F"/>
+    <SolidColorBrush x:Key="Yuzey2Fircasi" Color="#172E3D"/>
+    <SolidColorBrush x:Key="KenarlikFircasi" Color="#24445A"/>
+    <!-- Başlık ve durum çubuğu zemini -->
+    <SolidColorBrush x:Key="BaslikCubuguFircasi" Color="#081520"/>
+    <!-- Metin -->
+    <SolidColorBrush x:Key="MetinFircasi" Color="#E9F1F3"/>
+    <SolidColorBrush x:Key="SolukMetinFircasi" Color="#93A9B5"/>
+    <!-- Vurgu (turkuaz) -->
+    <SolidColorBrush x:Key="VurguFircasi" Color="#5CF2D6"/>
+    <SolidColorBrush x:Key="VurguHoverFircasi" Color="#8AF6E2"/>
+    <SolidColorBrush x:Key="VurguBasiliFircasi" Color="#00BFA5"/>
+    <!-- Vurgu rengi üzerindeki metin ve işaretler -->
+    <SolidColorBrush x:Key="VurguUzeriMetinFircasi" Color="#0D2230"/>
+    <!-- Seçili satır -->
+    <SolidColorBrush x:Key="SeciliSatirFircasi" Color="#14424A"/>
+    <!-- Arama eşleşmesi vurgusu -->
+    <SolidColorBrush x:Key="EslesmeMetinFircasi" Color="#8AF6E2"/>
+    <SolidColorBrush x:Key="EslesmeArkaPlanFircasi" Color="#4D00BFA5"/>
+    <!-- Durum renkleri -->
+    <SolidColorBrush x:Key="HataFircasi" Color="#F06A6A"/>
+    <SolidColorBrush x:Key="UyariFircasi" Color="#F2C14E"/>
+    <SolidColorBrush x:Key="BasariFircasi" Color="#3FB950"/>
+
+</ResourceDictionary>

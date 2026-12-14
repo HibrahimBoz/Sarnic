@@ -5,14 +5,14 @@
              Loaded="KontrolCubugu_Loaded"
              Unloaded="KontrolCubugu_Unloaded">
     <UserControl.Resources>
-        <SolidColorBrush x:Key="ArkaPlanFircasi" Color="#16181C" />
-        <SolidColorBrush x:Key="YuzeyFircasi" Color="#1E2127" />
-        <SolidColorBrush x:Key="Yuzey2Fircasi" Color="#262A31" />
-        <SolidColorBrush x:Key="KenarlikFircasi" Color="#343942" />
-        <SolidColorBrush x:Key="MetinFircasi" Color="#E8EAED" />
-        <SolidColorBrush x:Key="SolukMetinFircasi" Color="#9AA0A8" />
-        <SolidColorBrush x:Key="VurguFircasi" Color="#FF8800" />
-        <SolidColorBrush x:Key="VurguHoverFircasi" Color="#FFA033" />
+        <SolidColorBrush x:Key="ArkaPlanFircasi" Color="#0B1A24" />
+        <SolidColorBrush x:Key="YuzeyFircasi" Color="#11232F" />
+        <SolidColorBrush x:Key="Yuzey2Fircasi" Color="#172E3D" />
+        <SolidColorBrush x:Key="KenarlikFircasi" Color="#24445A" />
+        <SolidColorBrush x:Key="MetinFircasi" Color="#E9F1F3" />
+        <SolidColorBrush x:Key="SolukMetinFircasi" Color="#93A9B5" />
+        <SolidColorBrush x:Key="VurguFircasi" Color="#5CF2D6" />
+        <SolidColorBrush x:Key="VurguHoverFircasi" Color="#8AF6E2" />
         <FontFamily x:Key="SimgeYaziTipi">Segoe MDL2 Assets</FontFamily>
 
         <Style x:Key="SimgeDugme" TargetType="{x:Type Button}">
@@ -82,7 +82,7 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="GecenSure" Grid.Column="0" VerticalAlignment="Center"
                            Foreground="{DynamicResource SolukMetinFircasi}" FontSize="11" Text="00:00" />
-                <Slider x:Name="AramaKaydiraci" Grid.Column="1" Style="{DynamicResource VlcSlider}"
+                <Slider x:Name="AramaKaydiraci" ToolTip="Videoda ileri veya geri gider" Grid.Column="1" Style="{DynamicResource VlcSlider}"
                         Minimum="0" Maximum="1" ValueChanged="AramaKaydiraci_DegerDegisti"
                         MouseMove="AramaKaydiraci_FareHareketi" />
                 <TextBlock x:Name="ToplamSure" Grid.Column="2" VerticalAlignment="Center"
@@ -106,7 +106,7 @@
                 <WrapPanel VerticalAlignment="Center" HorizontalAlignment="Right">
                     <Button x:Name="SesDugmesi" Style="{DynamicResource SimgeDugme}" Content="&#xE767;"
                             ToolTip="Sessiz" Click="Sessiz_Click" />
-                    <Slider x:Name="SesKaydiraci" Width="100" Minimum="0" Maximum="100"
+                    <Slider x:Name="SesKaydiraci" ToolTip="Ses düzeyi" Width="100" Minimum="0" Maximum="100"
                             Style="{DynamicResource VlcSlider}" ValueChanged="SesKaydiraci_DegerDegisti" />
                     <Button Style="{DynamicResource SimgeDugme}" Content="&#xE8D6;" ToolTip="Ses parçası"
                             Click="SesParcasi_Click" />

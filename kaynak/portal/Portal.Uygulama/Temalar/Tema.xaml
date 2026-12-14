@@ -2,20 +2,13 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <!-- ================================================================= -->
-    <!-- 1. ZORUNLU RENK VE FIRÇA KAYNAKLARI (VLC Koyu Modern Palet)      -->
+    <!-- 1. RENKLER: Renkler.Koyu.xaml varsayılan paletidir. Açık tema,     -->
+    <!--    TemaYoneticisi tarafından uygulama kaynaklarına eklenir.       -->
+    <!--    Fırçalara her yerde DynamicResource ile başvurulur.            -->
     <!-- ================================================================= -->
-    <SolidColorBrush x:Key="ArkaPlanFircasi" Color="#16181C"/>
-    <SolidColorBrush x:Key="YuzeyFircasi" Color="#1E2127"/>
-    <SolidColorBrush x:Key="Yuzey2Fircasi" Color="#262A31"/>
-    <SolidColorBrush x:Key="KenarlikFircasi" Color="#343942"/>
-    <SolidColorBrush x:Key="MetinFircasi" Color="#E8EAED"/>
-    <SolidColorBrush x:Key="SolukMetinFircasi" Color="#9AA0A8"/>
-    <SolidColorBrush x:Key="VurguFircasi" Color="#FF8800"/>
-    <SolidColorBrush x:Key="VurguHoverFircasi" Color="#FFA033"/>
-    <SolidColorBrush x:Key="VurguBasiliFircasi" Color="#D97000"/>
-    <SolidColorBrush x:Key="SeciliSatirFircasi" Color="#3A2A12"/>
-    <SolidColorBrush x:Key="HataFircasi" Color="#E5484D"/>
-    <SolidColorBrush x:Key="BasariFircasi" Color="#3FB950"/>
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/Sarnic;component/Temalar/Renkler.Koyu.xaml"/>
+    </ResourceDictionary.MergedDictionaries>
 
     <!-- Simge Yazı Tipi -->
     <FontFamily x:Key="SimgeYaziTipi">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
@@ -24,11 +17,11 @@
     <!-- 2. ÖZEL STİL ANAHTARLARI (SimgeDugme, BirincilDugme, Vlc...)       -->
     <!-- ================================================================= -->
 
-    <!-- Birincil Düğme: Turuncu dolgu, beyaz kontrastlı metin -->
+    <!-- Birincil Düğme: vurgu dolgu, kontrastlı metin -->
     <Style x:Key="BirincilDugme" TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="{StaticResource VurguFircasi}"/>
-        <Setter Property="Foreground" Value="#1A1205"/>
-        <Setter Property="BorderBrush" Value="{StaticResource VurguFircasi}"/>
+        <Setter Property="Background" Value="{DynamicResource VurguFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource VurguUzeriMetinFircasi}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource VurguFircasi}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Padding" Value="14,6"/>
@@ -45,17 +38,17 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource VurguHoverFircasi}"/>
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource VurguHoverFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource VurguHoverFircasi}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource VurguHoverFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource VurguBasiliFircasi}"/>
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource VurguBasiliFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource VurguBasiliFircasi}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource VurguBasiliFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Yuzey2Fircasi}"/>
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
-                            <Setter Property="Foreground" Value="{StaticResource SolukMetinFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -68,9 +61,9 @@
         <Setter Property="Width" Value="36"/>
         <Setter Property="Height" Value="36"/>
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="FontFamily" Value="{StaticResource SimgeYaziTipi}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource SimgeYaziTipi}"/>
         <Setter Property="FontSize" Value="14"/>
         <Setter Property="Padding" Value="0"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -82,15 +75,15 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Yuzey2Fircasi}"/>
-                            <Setter Property="Foreground" Value="{StaticResource VurguFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource VurguFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource KenarlikFircasi}"/>
-                            <Setter Property="Foreground" Value="{StaticResource VurguBasiliFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource KenarlikFircasi}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource VurguBasiliFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Foreground" Value="{StaticResource SolukMetinFircasi}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
                             <Setter Property="Opacity" Value="0.5"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -104,9 +97,9 @@
         <Setter Property="Width" Value="40"/>
         <Setter Property="Height" Value="40"/>
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="FontFamily" Value="{StaticResource SimgeYaziTipi}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource SimgeYaziTipi}"/>
         <Setter Property="FontSize" Value="16"/>
         <Setter Property="Padding" Value="0"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -118,15 +111,15 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Yuzey2Fircasi}"/>
-                            <Setter Property="Foreground" Value="{StaticResource VurguFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource VurguFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource YuzeyFircasi}"/>
-                            <Setter Property="Foreground" Value="{StaticResource VurguBasiliFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource YuzeyFircasi}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource VurguBasiliFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Foreground" Value="{StaticResource SolukMetinFircasi}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
                             <Setter Property="Opacity" Value="0.5"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -139,10 +132,10 @@
     <Style x:Key="VlcOynatDugmesi" TargetType="{x:Type Button}">
         <Setter Property="Width" Value="52"/>
         <Setter Property="Height" Value="52"/>
-        <Setter Property="Background" Value="{StaticResource VurguFircasi}"/>
-        <Setter Property="Foreground" Value="#1A1205"/>
+        <Setter Property="Background" Value="{DynamicResource VurguFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource VurguUzeriMetinFircasi}"/>
         <Setter Property="BorderThickness" Value="0"/>
-        <Setter Property="FontFamily" Value="{StaticResource SimgeYaziTipi}"/>
+        <Setter Property="FontFamily" Value="{DynamicResource SimgeYaziTipi}"/>
         <Setter Property="FontSize" Value="20"/>
         <Setter Property="FontWeight" Value="Bold"/>
         <Setter Property="Padding" Value="0"/>
@@ -155,10 +148,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource VurguHoverFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource VurguHoverFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource VurguBasiliFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource VurguBasiliFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.5"/>
@@ -178,19 +171,19 @@
                 <ControlTemplate TargetType="{x:Type Thumb}">
                     <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
                         <Ellipse x:Name="ThumbDaire" Width="12" Height="12"
-                                 Fill="{StaticResource VurguFircasi}"
+                                 Fill="{DynamicResource VurguFircasi}"
                                  Stroke="#FFFFFF" StrokeThickness="1.5"/>
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="ThumbDaire" Property="Width" Value="15"/>
                             <Setter TargetName="ThumbDaire" Property="Height" Value="15"/>
-                            <Setter TargetName="ThumbDaire" Property="Fill" Value="{StaticResource VurguHoverFircasi}"/>
+                            <Setter TargetName="ThumbDaire" Property="Fill" Value="{DynamicResource VurguHoverFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsDragging" Value="True">
                             <Setter TargetName="ThumbDaire" Property="Width" Value="15"/>
                             <Setter TargetName="ThumbDaire" Property="Height" Value="15"/>
-                            <Setter TargetName="ThumbDaire" Property="Fill" Value="{StaticResource VurguBasiliFircasi}"/>
+                            <Setter TargetName="ThumbDaire" Property="Fill" Value="{DynamicResource VurguBasiliFircasi}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -205,7 +198,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type RepeatButton}">
-                    <Border Height="4" Background="{StaticResource VurguFircasi}" CornerRadius="2"/>
+                    <Border Height="4" Background="{DynamicResource VurguFircasi}" CornerRadius="2"/>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -218,13 +211,13 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type RepeatButton}">
-                    <Border Height="4" Background="{StaticResource Yuzey2Fircasi}" CornerRadius="2"/>
+                    <Border Height="4" Background="{DynamicResource Yuzey2Fircasi}" CornerRadius="2"/>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
     </Style>
 
-    <!-- VLC Slider Stili: İnce iz 4px, dolu kısım turuncu, yuvarlak sürgü 12px -->
+    <!-- VLC Slider Stili: İnce iz 4px, dolu kısım vurgu rengi, yuvarlak sürgü 12px -->
     <Style x:Key="VlcSlider" TargetType="{x:Type Slider}">
         <Setter Property="Stylus.IsPressAndHoldEnabled" Value="False"/>
         <Setter Property="Background" Value="Transparent"/>
@@ -261,9 +254,12 @@
 
     <!-- Button -->
     <Style TargetType="{x:Type Button}">
-        <Setter Property="Background" Value="{StaticResource YuzeyFircasi}"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
+        <!-- Pasif düğmede de ipucu görünsün: neden pasif olduğunu ve ne işe yaradığını anlatır -->
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+        <Setter Property="ToolTipService.InitialShowDelay" Value="400"/>
+        <Setter Property="Background" Value="{DynamicResource YuzeyFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="10,5"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -279,16 +275,16 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource VurguFircasi}"/>
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Yuzey2Fircasi}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource VurguFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource VurguBasiliFircasi}"/>
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource KenarlikFircasi}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource VurguBasiliFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource KenarlikFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
-                            <Setter Property="Foreground" Value="{StaticResource SolukMetinFircasi}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
                             <Setter Property="Opacity" Value="0.5"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -311,9 +307,9 @@
                                     Margin="{TemplateBinding Padding}">
                             <TextBlock x:Name="Simge"
                                        Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
-                                       FontFamily="{StaticResource SimgeYaziTipi}" FontSize="14"
+                                       FontFamily="{DynamicResource SimgeYaziTipi}" FontSize="14"
                                        FontWeight="Normal"
-                                       Foreground="{StaticResource SolukMetinFircasi}"
+                                       Foreground="{DynamicResource SolukMetinFircasi}"
                                        VerticalAlignment="Center" Margin="0,0,8,0"/>
                             <ContentPresenter VerticalAlignment="Center"/>
                         </StackPanel>
@@ -323,20 +319,20 @@
                             <Setter TargetName="Simge" Property="Visibility" Value="Collapsed"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource VurguFircasi}"/>
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Yuzey2Fircasi}"/>
-                            <Setter TargetName="Simge" Property="Foreground" Value="{StaticResource VurguFircasi}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource VurguFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+                            <Setter TargetName="Simge" Property="Foreground" Value="{DynamicResource VurguFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource VurguBasiliFircasi}"/>
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource KenarlikFircasi}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource VurguBasiliFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource KenarlikFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource VurguFircasi}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource VurguFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
-                            <Setter Property="Foreground" Value="{StaticResource SolukMetinFircasi}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
                             <Setter Property="Opacity" Value="0.5"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -349,20 +345,20 @@
     <Style x:Key="BosDurumBasligi" TargetType="{x:Type TextBlock}">
         <Setter Property="FontSize" Value="18"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
         <Setter Property="TextAlignment" Value="Center"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
     <Style x:Key="BosDurumAciklamasi" TargetType="{x:Type TextBlock}">
         <Setter Property="FontSize" Value="13"/>
-        <Setter Property="Foreground" Value="{StaticResource SolukMetinFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
         <Setter Property="TextAlignment" Value="Center"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
         <Setter Property="LineHeight" Value="20"/>
     </Style>
     <Style x:Key="KisayolEtiketi" TargetType="{x:Type Border}">
-        <Setter Property="Background" Value="{StaticResource Yuzey2Fircasi}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
+        <Setter Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="4"/>
         <Setter Property="Padding" Value="6,1"/>
@@ -372,9 +368,9 @@
 
     <!-- Seçmeli düğme (Özgün / Türkçe): varsayılan düğme görünümü, seçiliyken vurgu rengi -->
     <Style x:Key="SecmeliDugme" TargetType="{x:Type ToggleButton}">
-        <Setter Property="Background" Value="{StaticResource YuzeyFircasi}"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
+        <Setter Property="Background" Value="{DynamicResource YuzeyFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="10,5"/>
         <Setter Property="Cursor" Value="Hand"/>
@@ -390,17 +386,17 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource VurguFircasi}"/>
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Yuzey2Fircasi}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource VurguFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource VurguFircasi}"/>
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Yuzey2Fircasi}"/>
-                            <Setter Property="Foreground" Value="{StaticResource VurguFircasi}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource VurguFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource VurguFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource VurguBasiliFircasi}"/>
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource KenarlikFircasi}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource VurguBasiliFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource KenarlikFircasi}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -410,12 +406,12 @@
 
     <!-- TextBox -->
     <Style TargetType="{x:Type TextBox}">
-        <Setter Property="Background" Value="{StaticResource YuzeyFircasi}"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
+        <Setter Property="Background" Value="{DynamicResource YuzeyFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CaretBrush" Value="{StaticResource VurguFircasi}"/>
-        <Setter Property="SelectionBrush" Value="{StaticResource VurguFircasi}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource VurguFircasi}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource VurguFircasi}"/>
         <Setter Property="Padding" Value="6,4"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Template">
@@ -429,10 +425,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource SolukMetinFircasi}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource SolukMetinFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsFocused" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource VurguFircasi}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource VurguFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.5"/>
@@ -445,12 +441,12 @@
 
     <!-- PasswordBox -->
     <Style TargetType="{x:Type PasswordBox}">
-        <Setter Property="Background" Value="{StaticResource YuzeyFircasi}"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
+        <Setter Property="Background" Value="{DynamicResource YuzeyFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CaretBrush" Value="{StaticResource VurguFircasi}"/>
-        <Setter Property="SelectionBrush" Value="{StaticResource VurguFircasi}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource VurguFircasi}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource VurguFircasi}"/>
         <Setter Property="Padding" Value="6,4"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="Template">
@@ -464,10 +460,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource SolukMetinFircasi}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource SolukMetinFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsFocused" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource VurguFircasi}"/>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource VurguFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
                             <Setter Property="Opacity" Value="0.5"/>
@@ -480,9 +476,9 @@
 
     <!-- CheckBox -->
     <Style TargetType="{x:Type CheckBox}">
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
-        <Setter Property="Background" Value="{StaticResource YuzeyFircasi}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+        <Setter Property="Background" Value="{DynamicResource YuzeyFircasi}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -497,7 +493,7 @@
                                     BorderThickness="{TemplateBinding BorderThickness}"
                                     CornerRadius="3">
                                 <Path x:Name="CheckMark" Data="M 3,7 L 6,11 L 13,3"
-                                      Stroke="#FFFFFF" StrokeThickness="2"
+                                      Stroke="{DynamicResource VurguUzeriMetinFircasi}" StrokeThickness="2"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                                       Visibility="Collapsed"/>
                             </Border>
@@ -506,11 +502,11 @@
                     </BulletDecorator>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="CheckBorder" Property="BorderBrush" Value="{StaticResource VurguFircasi}"/>
+                            <Setter TargetName="CheckBorder" Property="BorderBrush" Value="{DynamicResource VurguFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="CheckBorder" Property="Background" Value="{StaticResource VurguFircasi}"/>
-                            <Setter TargetName="CheckBorder" Property="BorderBrush" Value="{StaticResource VurguFircasi}"/>
+                            <Setter TargetName="CheckBorder" Property="Background" Value="{DynamicResource VurguFircasi}"/>
+                            <Setter TargetName="CheckBorder" Property="BorderBrush" Value="{DynamicResource VurguFircasi}"/>
                             <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
@@ -531,21 +527,21 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ToggleButton}">
-                    <Border x:Name="templateRoot" Background="{StaticResource YuzeyFircasi}"
-                            BorderBrush="{StaticResource KenarlikFircasi}"
+                    <Border x:Name="templateRoot" Background="{DynamicResource YuzeyFircasi}"
+                            BorderBrush="{DynamicResource KenarlikFircasi}"
                             BorderThickness="1" CornerRadius="4" SnapsToDevicePixels="True">
                         <Border x:Name="splitBorder" Width="20" HorizontalAlignment="Right" Margin="0" Background="Transparent">
                             <Path x:Name="arrow" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                  Data="M 0 0 L 4 4 L 8 0 Z" Fill="{StaticResource SolukMetinFircasi}"/>
+                                  Data="M 0 0 L 4 4 L 8 0 Z" Fill="{DynamicResource SolukMetinFircasi}"/>
                         </Border>
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="templateRoot" Property="BorderBrush" Value="{StaticResource VurguFircasi}"/>
-                            <Setter TargetName="arrow" Property="Fill" Value="{StaticResource VurguFircasi}"/>
+                            <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource VurguFircasi}"/>
+                            <Setter TargetName="arrow" Property="Fill" Value="{DynamicResource VurguFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                            <Setter TargetName="templateRoot" Property="BorderBrush" Value="{StaticResource VurguFircasi}"/>
+                            <Setter TargetName="templateRoot" Property="BorderBrush" Value="{DynamicResource VurguFircasi}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -555,9 +551,9 @@
 
     <!-- ComboBox -->
     <Style TargetType="{x:Type ComboBox}">
-        <Setter Property="Background" Value="{StaticResource YuzeyFircasi}"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
+        <Setter Property="Background" Value="{DynamicResource YuzeyFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
@@ -582,8 +578,8 @@
                                Placement="Bottom" PopupAnimation="Slide">
                             <Border x:Name="dropDownBorder" MaxHeight="{TemplateBinding MaxDropDownHeight}"
                                     MinWidth="{Binding ActualWidth, ElementName=toggleButton}"
-                                    Background="{StaticResource YuzeyFircasi}"
-                                    BorderBrush="{StaticResource KenarlikFircasi}"
+                                    Background="{DynamicResource YuzeyFircasi}"
+                                    BorderBrush="{DynamicResource KenarlikFircasi}"
                                     BorderThickness="1" CornerRadius="4" Margin="0,2,0,0">
                                 <ScrollViewer x:Name="DropDownScrollViewer">
                                     <ItemsPresenter x:Name="ItemsPresenter" KeyboardNavigation.DirectionalNavigation="Contained"/>
@@ -599,7 +595,7 @@
     <!-- ComboBoxItem -->
     <Style TargetType="{x:Type ComboBoxItem}">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
         <Setter Property="Padding" Value="8,5"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
@@ -611,12 +607,12 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Yuzey2Fircasi}"/>
-                            <Setter Property="Foreground" Value="{StaticResource VurguFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource VurguFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource SeciliSatirFircasi}"/>
-                            <Setter Property="Foreground" Value="{StaticResource VurguFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SeciliSatirFircasi}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource VurguFircasi}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -626,9 +622,9 @@
 
     <!-- ListBox -->
     <Style TargetType="{x:Type ListBox}">
-        <Setter Property="Background" Value="{StaticResource YuzeyFircasi}"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
+        <Setter Property="Background" Value="{DynamicResource YuzeyFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Auto"/>
         <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto"/>
@@ -637,7 +633,7 @@
     <!-- ListBoxItem -->
     <Style TargetType="{x:Type ListBoxItem}">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
         <Setter Property="Padding" Value="6,4"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
@@ -653,11 +649,11 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Yuzey2Fircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
                         </Trigger>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource SeciliSatirFircasi}"/>
-                            <Setter Property="Foreground" Value="{StaticResource VurguFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SeciliSatirFircasi}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource VurguFircasi}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -667,17 +663,17 @@
 
     <!-- ListView -->
     <Style TargetType="{x:Type ListView}">
-        <Setter Property="Background" Value="{StaticResource YuzeyFircasi}"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
+        <Setter Property="Background" Value="{DynamicResource YuzeyFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
         <Setter Property="BorderThickness" Value="1"/>
     </Style>
 
     <!-- GridViewColumnHeader -->
     <Style TargetType="{x:Type GridViewColumnHeader}">
-        <Setter Property="Background" Value="{StaticResource Yuzey2Fircasi}"/>
-        <Setter Property="Foreground" Value="{StaticResource SolukMetinFircasi}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
+        <Setter Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
         <Setter Property="BorderThickness" Value="0,0,1,1"/>
         <Setter Property="Padding" Value="8,6"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -699,48 +695,48 @@
 
     <!-- DataGrid -->
     <Style TargetType="{x:Type DataGrid}">
-        <Setter Property="Background" Value="{StaticResource YuzeyFircasi}"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
+        <Setter Property="Background" Value="{DynamicResource YuzeyFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="GridLinesVisibility" Value="Horizontal"/>
-        <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource KenarlikFircasi}"/>
+        <Setter Property="HorizontalGridLinesBrush" Value="{DynamicResource KenarlikFircasi}"/>
         <Setter Property="VerticalGridLinesBrush" Value="Transparent"/>
         <Setter Property="RowBackground" Value="Transparent"/>
-        <Setter Property="AlternatingRowBackground" Value="{StaticResource Yuzey2Fircasi}"/>
+        <Setter Property="AlternatingRowBackground" Value="{DynamicResource Yuzey2Fircasi}"/>
     </Style>
 
     <Style TargetType="{x:Type DataGridRow}">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{StaticResource Yuzey2Fircasi}"/>
+                <Setter Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
             </Trigger>
             <Trigger Property="IsSelected" Value="True">
-                <Setter Property="Background" Value="{StaticResource SeciliSatirFircasi}"/>
-                <Setter Property="Foreground" Value="{StaticResource VurguFircasi}"/>
+                <Setter Property="Background" Value="{DynamicResource SeciliSatirFircasi}"/>
+                <Setter Property="Foreground" Value="{DynamicResource VurguFircasi}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
 
     <Style TargetType="{x:Type DataGridCell}">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Padding" Value="6,4"/>
         <Style.Triggers>
             <Trigger Property="IsSelected" Value="True">
-                <Setter Property="Background" Value="{StaticResource SeciliSatirFircasi}"/>
-                <Setter Property="Foreground" Value="{StaticResource VurguFircasi}"/>
+                <Setter Property="Background" Value="{DynamicResource SeciliSatirFircasi}"/>
+                <Setter Property="Foreground" Value="{DynamicResource VurguFircasi}"/>
             </Trigger>
         </Style.Triggers>
     </Style>
 
     <Style TargetType="{x:Type DataGridColumnHeader}">
-        <Setter Property="Background" Value="{StaticResource Yuzey2Fircasi}"/>
-        <Setter Property="Foreground" Value="{StaticResource SolukMetinFircasi}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
+        <Setter Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
         <Setter Property="BorderThickness" Value="0,0,1,1"/>
         <Setter Property="Padding" Value="8,6"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
@@ -753,13 +749,13 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type Thumb}">
-                    <Border x:Name="Bd" Background="{StaticResource KenarlikFircasi}" CornerRadius="3"/>
+                    <Border x:Name="Bd" Background="{DynamicResource KenarlikFircasi}" CornerRadius="3"/>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource VurguFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource VurguFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsDragging" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource VurguBasiliFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource VurguBasiliFircasi}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -808,12 +804,13 @@
 
     <!-- ToolTip -->
     <Style TargetType="{x:Type ToolTip}">
-        <Setter Property="Background" Value="{StaticResource Yuzey2Fircasi}"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
+        <Setter Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="8,4"/>
         <Setter Property="FontSize" Value="12"/>
+        <Setter Property="MaxWidth" Value="340"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ToolTip}">
@@ -821,7 +818,13 @@
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
                             CornerRadius="4" Padding="{TemplateBinding Padding}">
-                        <ContentPresenter/>
+                        <ContentPresenter>
+                            <ContentPresenter.Resources>
+                                <Style TargetType="{x:Type TextBlock}">
+                                    <Setter Property="TextWrapping" Value="Wrap"/>
+                                </Style>
+                            </ContentPresenter.Resources>
+                        </ContentPresenter>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
@@ -830,9 +833,9 @@
 
     <!-- ContextMenu & Menu & MenuItem -->
     <Style TargetType="{x:Type ContextMenu}">
-        <Setter Property="Background" Value="{StaticResource YuzeyFircasi}"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
+        <Setter Property="Background" Value="{DynamicResource YuzeyFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="2"/>
         <Setter Property="Template">
@@ -850,13 +853,13 @@
     </Style>
 
     <Style TargetType="{x:Type Menu}">
-        <Setter Property="Background" Value="{StaticResource YuzeyFircasi}"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
+        <Setter Property="Background" Value="{DynamicResource YuzeyFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
     </Style>
 
     <Style TargetType="{x:Type MenuItem}">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
         <Setter Property="Padding" Value="8,5"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
@@ -876,7 +879,7 @@
                                                   VerticalAlignment="Center"
                                                   SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
                                 <TextBlock x:Name="CheckMark" Grid.Column="0" Text="&#xE73E;"
-                                           FontFamily="{StaticResource SimgeYaziTipi}" FontSize="12"
+                                           FontFamily="{DynamicResource SimgeYaziTipi}" FontSize="12"
                                            Margin="0,0,8,0" VerticalAlignment="Center" HorizontalAlignment="Center"
                                            Visibility="Collapsed"/>
                                 <ContentPresenter Grid.Column="1" ContentSource="Header" VerticalAlignment="Center"
@@ -884,10 +887,10 @@
                                                   SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
                                 <TextBlock x:Name="KisayolMetni" Grid.Column="2"
                                            Text="{TemplateBinding InputGestureText}"
-                                           Foreground="{StaticResource SolukMetinFircasi}"
+                                           Foreground="{DynamicResource SolukMetinFircasi}"
                                            Margin="16,0,0,0" VerticalAlignment="Center"/>
                                 <TextBlock x:Name="AltMenuOku" Grid.Column="3" Text="&#xE76C;"
-                                           FontFamily="{StaticResource SimgeYaziTipi}" FontSize="10"
+                                           FontFamily="{DynamicResource SimgeYaziTipi}" FontSize="10"
                                            Margin="12,0,0,0" VerticalAlignment="Center"
                                            Visibility="Collapsed"/>
                             </Grid>
@@ -895,10 +898,10 @@
                         <Popup x:Name="PART_Popup" AllowsTransparency="True" Focusable="False"
                                IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
                                Placement="Right">
-                            <Border Background="{StaticResource YuzeyFircasi}"
-                                    BorderBrush="{StaticResource KenarlikFircasi}"
+                            <Border Background="{DynamicResource YuzeyFircasi}"
+                                    BorderBrush="{DynamicResource KenarlikFircasi}"
                                     BorderThickness="1" CornerRadius="4" Padding="2"
-                                    TextElement.Foreground="{StaticResource MetinFircasi}">
+                                    TextElement.Foreground="{DynamicResource MetinFircasi}">
                                 <ScrollViewer CanContentScroll="True"
                                               HorizontalScrollBarVisibility="Disabled"
                                               VerticalScrollBarVisibility="Auto">
@@ -930,11 +933,11 @@
                             <Setter TargetName="PART_Popup" Property="Placement" Value="Bottom"/>
                         </Trigger>
                         <Trigger Property="IsHighlighted" Value="True">
-                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Yuzey2Fircasi}"/>
-                            <Setter TargetName="Bd" Property="TextElement.Foreground" Value="{StaticResource VurguFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+                            <Setter TargetName="Bd" Property="TextElement.Foreground" Value="{DynamicResource VurguFircasi}"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter TargetName="Bd" Property="TextElement.Foreground" Value="{StaticResource SolukMetinFircasi}"/>
+                            <Setter TargetName="Bd" Property="TextElement.Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
                             <Setter TargetName="Bd" Property="Opacity" Value="0.5"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
@@ -945,8 +948,8 @@
 
     <!-- ProgressBar -->
     <Style TargetType="{x:Type ProgressBar}">
-        <Setter Property="Background" Value="{StaticResource Yuzey2Fircasi}"/>
-        <Setter Property="Foreground" Value="{StaticResource VurguFircasi}"/>
+        <Setter Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource VurguFircasi}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Height" Value="4"/>
         <Setter Property="Template">
@@ -966,21 +969,21 @@
 
     <!-- StatusBar & StatusBarItem -->
     <Style TargetType="{x:Type StatusBar}">
-        <Setter Property="Background" Value="#101216"/>
-        <Setter Property="Foreground" Value="{StaticResource SolukMetinFircasi}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
+        <Setter Property="Background" Value="{DynamicResource BaslikCubuguFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
         <Setter Property="BorderThickness" Value="0,1,0,0"/>
         <Setter Property="Padding" Value="8,4"/>
     </Style>
 
     <Style TargetType="{x:Type StatusBarItem}">
-        <Setter Property="Foreground" Value="{StaticResource SolukMetinFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
     </Style>
 
     <!-- GridSplitter -->
     <Style TargetType="{x:Type GridSplitter}">
-        <Setter Property="Background" Value="{StaticResource KenarlikFircasi}"/>
+        <Setter Property="Background" Value="{DynamicResource KenarlikFircasi}"/>
     </Style>
 
 </ResourceDictionary>

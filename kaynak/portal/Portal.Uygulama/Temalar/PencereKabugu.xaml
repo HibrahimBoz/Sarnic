@@ -98,9 +98,9 @@
                                 <RowDefinition Height="*"/>
                             </Grid.RowDefinitions>
 
-                            <!-- Üst Özel Başlık Çubuğu (#101216 zemin, 1px alt kenarlık) -->
+                            <!-- Üst Özel Başlık Çubuğu (tema zemini, 1px alt kenarlık) -->
                             <Border x:Name="BaslikCubugu" Grid.Row="0"
-                                    Background="#101216"
+                                    Background="{DynamicResource BaslikCubuguFircasi}"
                                     BorderBrush="{DynamicResource KenarlikFircasi}"
                                     BorderThickness="0,0,0,1">
                                 <Grid>
@@ -132,21 +132,21 @@
                                                 ToolTip="Simge durumuna küçült"
                                                 Click="SimgeDurumunaAl_Click"
                                                 WindowChrome.IsHitTestVisibleInChrome="True">
-                                            <TextBlock Text="&#xE921;" FontFamily="{StaticResource SimgeYaziTipi}" FontSize="10"/>
+                                            <TextBlock Text="&#xE921;" FontFamily="{DynamicResource SimgeYaziTipi}" FontSize="10"/>
                                         </Button>
                                         <Button x:Name="BuyutDugmesi"
                                                 Style="{StaticResource PencereBaslikDugmesi}"
                                                 ToolTip="Ekranı kapla"
                                                 Click="BuyutGeriYukle_Click"
                                                 WindowChrome.IsHitTestVisibleInChrome="True">
-                                            <TextBlock x:Name="BuyutDugmesiSimge" Text="&#xE922;" FontFamily="{StaticResource SimgeYaziTipi}" FontSize="10"/>
+                                            <TextBlock x:Name="BuyutDugmesiSimge" Text="&#xE922;" FontFamily="{DynamicResource SimgeYaziTipi}" FontSize="10"/>
                                         </Button>
                                         <Button x:Name="KapatDugmesi"
                                                 Style="{StaticResource PencereKapatDugmesi}"
                                                 ToolTip="Kapat"
                                                 Click="Kapat_Click"
                                                 WindowChrome.IsHitTestVisibleInChrome="True">
-                                            <TextBlock Text="&#xE8BB;" FontFamily="{StaticResource SimgeYaziTipi}" FontSize="10"/>
+                                            <TextBlock Text="&#xE8BB;" FontFamily="{DynamicResource SimgeYaziTipi}" FontSize="10"/>
                                         </Button>
                                     </StackPanel>
                                 </Grid>

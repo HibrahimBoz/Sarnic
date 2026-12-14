@@ -112,7 +112,7 @@ public partial class ParolaPenceresi : Window
             string kilitMesaji = $"Çok fazla hatalı deneme yapıldı. Lütfen {sayac.KalanBeklemeSaniyesi()} saniye bekleyin.";
             if (sahip != null)
             {
-                MessageBox.Show(
+                Ileti.Goster(
                     sahip,
                     kilitMesaji,
                     "Bekleyin",
@@ -122,7 +122,7 @@ public partial class ParolaPenceresi : Window
             }
             else
             {
-                MessageBox.Show(
+                Ileti.Goster(
                     kilitMesaji,
                     "Bekleyin",
                     MessageBoxButton.OK,

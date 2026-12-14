@@ -85,6 +85,12 @@
 
         <!-- Arama Kutusu ve Kök Değiştirme -->
         <DockPanel Grid.Row="0" Margin="14,14,14,8">
+            <Button x:Name="TemaDugmesi" DockPanel.Dock="Right"
+                    Style="{StaticResource SimgeDugme}" Content="&#xE706;"
+                    Width="40" Height="40" Margin="8,0,0,0" FontSize="16"
+                    ToolTip="Açık temaya geç"
+                    AutomationProperties.Name="Temayı değiştir"
+                    Click="TemaDugmesi_Click"/>
             <Button x:Name="YardimButonu" DockPanel.Dock="Right" Content="Yardım"
                     Style="{StaticResource SimgeliDugme}" Tag="&#xE897;"
                     Height="40" Margin="8,0,0,0" Padding="14,0"
@@ -124,7 +130,7 @@
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="&#xE11A;"
-                               FontFamily="{StaticResource SimgeYaziTipi}"
+                               FontFamily="{DynamicResource SimgeYaziTipi}"
                                FontSize="16" Foreground="{DynamicResource SolukMetinFircasi}"
                                VerticalAlignment="Center" Margin="12,0,8,0"/>
                     <TextBox x:Name="AramaKutusu" Grid.Column="1"
@@ -170,10 +176,20 @@
             </Border>
         </DockPanel>
 
-        <!-- İlerleme Göstergesi -->
-        <ProgressBar x:Name="IlerlemeCubugu" Grid.Row="1" Height="3" Margin="14,0,14,6"
-                     Minimum="0" Maximum="100" Value="0"
-                     Visibility="Collapsed"/>
+        <!-- İlerleme Göstergesi ve dizin hazırlanırken açıklama -->
+        <StackPanel Grid.Row="1" Margin="14,0,14,6">
+            <ProgressBar x:Name="IlerlemeCubugu" Height="3"
+                         Minimum="0" Maximum="100" Value="0"
+                         Visibility="Collapsed"/>
+            <TextBlock x:Name="IndekslemeAciklamasi" Margin="2,6,0,0" FontSize="12" TextWrapping="Wrap"
+                       Foreground="{DynamicResource SolukMetinFircasi}"
+                       Visibility="{Binding Visibility, ElementName=IlerlemeCubugu}">
+                <Run Text="&#xE895;" FontFamily="{DynamicResource SimgeYaziTipi}" Foreground="{DynamicResource VurguFircasi}"/>
+                <Run Text=" Dizin hazırlanıyor"/>
+                <Run Text="{Binding Value, ElementName=IlerlemeCubugu, Mode=OneWay, StringFormat=(%{0:0})}"/>
+                <Run Text=". Bu sırada bazı sonuçlar henüz görünmeyebilir; arama yapmaya devam edebilirsiniz."/>
+            </TextBlock>
+        </StackPanel>
 
         <!-- Ana Sekmeler: Tümü / Dosyalar / Belgeler / Videolar -->
         <TabControl x:Name="AnaSekmeler" Grid.Row="2" Margin="14,0,14,8"
@@ -253,7 +269,7 @@
                         <!-- Boş durum: arama yokken karşılama, sonuç yokken yönlendirme (metni kod günceller) -->
                         <StackPanel x:Name="TumuBosDurum" HorizontalAlignment="Center" MaxWidth="520" Margin="0,64,0,24">
                             <TextBlock x:Name="TumuBosDurumSimge" Text="&#xE721;" HorizontalAlignment="Center"
-                                       FontFamily="{StaticResource SimgeYaziTipi}" FontSize="40"
+                                       FontFamily="{DynamicResource SimgeYaziTipi}" FontSize="40"
                                        Foreground="{DynamicResource KenarlikFircasi}" Margin="0,0,0,16"/>
                             <TextBlock x:Name="TumuBosDurumBaslik" Style="{StaticResource BosDurumBasligi}"
                                        Text="Aramaya başlayın"/>
@@ -276,7 +292,7 @@
                             <StackPanel>
                                 <DockPanel Margin="0,0,0,8">
                                     <TextBlock Text="Dosyalar" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource MetinFircasi}" VerticalAlignment="Center"/>
-                                    <Button x:Name="TumuDosyalarDugmesi" Content="Tümünü göster (0)" DockPanel.Dock="Right"
+                                    <Button x:Name="TumuDosyalarDugmesi" ToolTip="Dosyalar sekmesine geçer (Ctrl+2)" Content="Tümünü göster (0)" DockPanel.Dock="Right"
                                             Padding="10,4" Click="TumuDosyalarDugmesi_Click" HorizontalAlignment="Right"/>
                                 </DockPanel>
                                 <ListBox x:Name="TumuDosyalarListesi"
@@ -313,7 +329,7 @@
                             <StackPanel>
                                 <DockPanel Margin="0,0,0,8">
                                     <TextBlock Text="Belgeler" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource MetinFircasi}" VerticalAlignment="Center"/>
-                                    <Button x:Name="TumuBelgelerDugmesi" Content="Tümünü göster (0)" DockPanel.Dock="Right"
+                                    <Button x:Name="TumuBelgelerDugmesi" ToolTip="Belgeler sekmesine geçer (Ctrl+3)" Content="Tümünü göster (0)" DockPanel.Dock="Right"
                                             Padding="10,4" Click="TumuBelgelerDugmesi_Click" HorizontalAlignment="Right"/>
                                 </DockPanel>
                                 <ListBox x:Name="TumuBelgelerListesi"
@@ -355,7 +371,7 @@
                             <StackPanel>
                                 <DockPanel Margin="0,0,0,8">
                                     <TextBlock Text="Videolar" FontWeight="SemiBold" FontSize="14" Foreground="{DynamicResource MetinFircasi}" VerticalAlignment="Center"/>
-                                    <Button x:Name="TumuVideolarDugmesi" Content="Tümünü göster (0)" DockPanel.Dock="Right"
+                                    <Button x:Name="TumuVideolarDugmesi" ToolTip="Videolar sekmesine geçer (Ctrl+4)" Content="Tümünü göster (0)" DockPanel.Dock="Right"
                                             Padding="10,4" Click="TumuVideolarDugmesi_Click" HorizontalAlignment="Right"/>
                                 </DockPanel>
                                 <ListBox x:Name="TumuVideolarListesi"
@@ -531,7 +547,7 @@
                                                 <Border DockPanel.Dock="Right" Background="{DynamicResource VurguFircasi}"
                                                         CornerRadius="3" Padding="6,2" Margin="6,0,0,0"
                                                         Visibility="{Binding Items[0].DersRozetiGorunurluk}">
-                                                    <TextBlock Text="Ders" Foreground="#1A1205" FontSize="11" FontWeight="Bold"/>
+                                                    <TextBlock Text="Ders" Foreground="{DynamicResource VurguUzeriMetinFircasi}" FontSize="11" FontWeight="Bold"/>
                                                 </Border>
                                                 <TextBlock Text="{Binding Items[0].Ad}" FontWeight="Bold" Foreground="{DynamicResource MetinFircasi}" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{Binding Items[0].Klasor, StringFormat='  —  {0}'}" Foreground="{DynamicResource SolukMetinFircasi}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
@@ -752,15 +768,18 @@
             </StatusBarItem>
             <Separator Background="{DynamicResource KenarlikFircasi}" Margin="8,0"/>
             <StatusBarItem>
-                <TextBlock x:Name="DurumKok" Text="Kök: -"/>
+                <TextBlock x:Name="DurumKok" Text="Kök: -" MaxWidth="340" TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
             </StatusBarItem>
             <Separator Background="{DynamicResource KenarlikFircasi}" Margin="8,0"/>
             <StatusBarItem>
-                <TextBlock x:Name="DurumDizin" Text="Dizin: Bekleniyor..."/>
+                <TextBlock x:Name="DurumDizin" Text="Dizin: Bekleniyor..." MaxWidth="360" TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
             </StatusBarItem>
             <Separator Background="{DynamicResource KenarlikFircasi}" Margin="8,0"/>
             <StatusBarItem>
-                <TextBlock x:Name="DurumBilgisi" Text="Hazır"/>
+                <TextBlock x:Name="DurumBilgisi" Text="Hazır" TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
             </StatusBarItem>
         </StatusBar>
     </Grid>

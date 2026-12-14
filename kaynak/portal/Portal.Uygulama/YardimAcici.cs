@@ -62,11 +62,11 @@ public static class YardimAcici
     {
         if (sahip != null && new WindowInteropHelper(sahip).Handle != IntPtr.Zero)
         {
-            MessageBox.Show(sahip, metin, baslik, MessageBoxButton.OK, simge);
+            Ileti.Goster(sahip, metin, baslik, MessageBoxButton.OK, simge);
         }
         else
         {
-            MessageBox.Show(metin, baslik, MessageBoxButton.OK, simge);
+            Ileti.Goster(metin, baslik, MessageBoxButton.OK, simge);
         }
     }
 }

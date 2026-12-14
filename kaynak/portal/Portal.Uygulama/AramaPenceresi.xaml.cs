@@ -95,6 +95,8 @@ public partial class AramaPenceresi : Window
         DurumKok.Text = $"Kök: {_kokKlasor}";
         DurumBilgisi.Text = "Hazır";
         SurumNotuHazirla();
+        TemaDugmesiniGuncelle();
+        Temalar.TemaYoneticisi.Degisti += TemaYoneticisi_Degisti;
 
         _aramaZamanlayici = new DispatcherTimer
         {
@@ -170,7 +172,7 @@ public partial class AramaPenceresi : Window
         if (_dizinKaynagi == null)
         {
             DurumDizin.Text = "Dizin: Yok";
-            DurumDizin.Foreground = (Brush)FindResource("SolukMetinFircasi");
+            DurumDizin.SetResourceReference(ForegroundProperty, "SolukMetinFircasi");
             return;
         }
 
@@ -180,14 +182,14 @@ public partial class AramaPenceresi : Window
                 ? _dizinKaynagi.YayinZamani.Value.ToString("dd.MM.yyyy HH:mm")
                 : "-";
             DurumDizin.Text = $"Dizin: {_dizinKaynagi.Ileti} — {yayin}";
-            DurumDizin.Foreground = (Brush)FindResource("SolukMetinFircasi");
+            DurumDizin.SetResourceReference(ForegroundProperty, "SolukMetinFircasi");
         }
         else
         {
             DurumDizin.Text = string.IsNullOrWhiteSpace(_dizinKaynagi.Ileti)
                 ? "Dizin hazır değil"
                 : _dizinKaynagi.Ileti;
-            DurumDizin.Foreground = (Brush)FindResource("HataFircasi");
+            DurumDizin.SetResourceReference(ForegroundProperty, "HataFircasi");
         }
     }
 
@@ -370,6 +372,26 @@ public partial class AramaPenceresi : Window
         AramaKutusu.Focus();
     }
 
+    private void TemaDugmesi_Click(object sender, RoutedEventArgs e)
+    {
+        Temalar.TemaYoneticisi.DegistirVeKaydet();
+    }
+
+    private void TemaYoneticisi_Degisti(object? sender, EventArgs e)
+    {
+        TemaDugmesiniGuncelle();
+    }
+
+    /// <summary>
+    /// Tema düğmesi, tıklanınca geçilecek temayı gösterir: koyu temada güneş, açık temada ay.
+    /// </summary>
+    private void TemaDugmesiniGuncelle()
+    {
+        bool acik = Temalar.TemaYoneticisi.AcikMi;
+        TemaDugmesi.Content = acik ? "\uE708" : "\uE706";
+        TemaDugmesi.ToolTip = acik ? "Koyu temaya geç" : "Açık temaya geç";
+    }
+
     private async void KokDegistirButonu_Click(object sender, RoutedEventArgs e)
     {
         var dialog = new OpenFolderDialog
@@ -392,7 +414,7 @@ public partial class AramaPenceresi : Window
     {
         if (string.IsNullOrWhiteSpace(yeniKok) || !KokYapilandirma.KokErisilebilirMi(yeniKok))
         {
-            MessageBox.Show(
+            Ileti.Goster(
                 this,
                 $"Kök klasöre erişilemiyor: {yeniKok}",
                 "Kök Klasör Hatası",
@@ -408,7 +430,7 @@ public partial class AramaPenceresi : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(
+            Ileti.Goster(
                 this,
                 $"Ayar kaydedilemedi:\n{ex.Message}",
                 "Hata",
@@ -1259,7 +1281,7 @@ public partial class AramaPenceresi : Window
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Klasör açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+                Ileti.Goster(this, "Klasör açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }
@@ -1291,11 +1313,11 @@ public partial class AramaPenceresi : Window
     {
         if (!File.Exists(dosyaYolu))
         {
-            MessageBox.Show(this, "Dosya bulunamadı:\n" + dosyaYolu, "Hata", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Ileti.Goster(this, "Dosya bulunamadı:\n" + dosyaYolu, "Hata", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
-        var sonuc = MessageBox.Show(
+        var sonuc = Ileti.Goster(
             this,
             "Arşivdeki özgün dosyayı açıyorsunuz. Kaydederseniz arşivdeki dosya değişir.\n\nEvet: kopyada düzenle (önerilen)\nHayır: özgün dosyayı düzenle\nİptal: vazgeç",
             "Özgün dosya düzenlenecek",
@@ -1317,7 +1339,7 @@ public partial class AramaPenceresi : Window
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Kopya hazırlanamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+                Ileti.Goster(this, "Kopya hazırlanamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
         }
@@ -1328,7 +1350,7 @@ public partial class AramaPenceresi : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Uygulama başlatılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+            Ileti.Goster(this, "Uygulama başlatılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -1336,7 +1358,7 @@ public partial class AramaPenceresi : Window
     {
         if (!File.Exists(duzenlenebilirYol))
         {
-            MessageBox.Show(this, "Düzenlenebilir kopya dosyası bulunamadı:\n" + duzenlenebilirYol, "Hata", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Ileti.Goster(this, "Düzenlenebilir kopya dosyası bulunamadı:\n" + duzenlenebilirYol, "Hata", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -1347,7 +1369,7 @@ public partial class AramaPenceresi : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Kopya hazırlanamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+            Ileti.Goster(this, "Kopya hazırlanamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
             return;
         }
 
@@ -1357,7 +1379,7 @@ public partial class AramaPenceresi : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Uygulama başlatılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+            Ileti.Goster(this, "Uygulama başlatılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -1379,7 +1401,7 @@ public partial class AramaPenceresi : Window
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Klasör açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+                Ileti.Goster(this, "Klasör açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }
@@ -1415,7 +1437,7 @@ public partial class AramaPenceresi : Window
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Belge açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+                Ileti.Goster(this, "Belge açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
     }
@@ -1424,7 +1446,7 @@ public partial class AramaPenceresi : Window
     {
         if (string.IsNullOrWhiteSpace(yol))
         {
-            MessageBox.Show(this, "Dosya bulunamadı:\n" + yol, "Hata", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Ileti.Goster(this, "Dosya bulunamadı:\n" + yol, "Hata", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -1438,14 +1460,14 @@ public partial class AramaPenceresi : Window
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Klasör açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+                Ileti.Goster(this, "Klasör açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
             }
             return;
         }
 
         if (!File.Exists(yol))
         {
-            MessageBox.Show(this, "Dosya bulunamadı:\n" + yol, "Hata", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Ileti.Goster(this, "Dosya bulunamadı:\n" + yol, "Hata", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -1455,7 +1477,7 @@ public partial class AramaPenceresi : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Dosya açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+            Ileti.Goster(this, "Dosya açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -1501,7 +1523,7 @@ public partial class AramaPenceresi : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Belge açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+            Ileti.Goster(this, "Belge açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -1835,7 +1857,7 @@ public partial class AramaPenceresi : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Ders açılırken hata oluştu:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+            Ileti.Goster(this, "Ders açılırken hata oluştu:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -1950,6 +1972,7 @@ public partial class AramaPenceresi : Window
     protected override void OnClosed(EventArgs e)
     {
         base.OnClosed(e);
+        Temalar.TemaYoneticisi.Degisti -= TemaYoneticisi_Degisti;
         _dizinZamanlayici.Stop();
         GuncellemeDongusunuDurdur();
         SurenAramayiIptalEt();
@@ -2113,10 +2136,11 @@ public static class VurguYardimcisi
             {
                 var run = new Run(metin.Substring(duzgunBas, son - duzgunBas))
                 {
-                    FontWeight = FontWeights.Bold,
-                    Foreground = new SolidColorBrush(Color.FromRgb(255, 180, 50)),
-                    Background = new SolidColorBrush(Color.FromArgb(90, 255, 136, 0))
+                    FontWeight = FontWeights.Bold
                 };
+                // Eşleşme renkleri temadan gelir; tema değişince vurgu da güncellenir.
+                run.SetResourceReference(TextElement.ForegroundProperty, "EslesmeMetinFircasi");
+                run.SetResourceReference(TextElement.BackgroundProperty, "EslesmeArkaPlanFircasi");
                 tb.Inlines.Add(run);
                 mevcut = son;
             }
