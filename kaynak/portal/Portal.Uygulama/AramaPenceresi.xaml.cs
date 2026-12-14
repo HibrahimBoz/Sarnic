@@ -193,6 +193,8 @@ public partial class AramaPenceresi : Window
 
     private async void Pencere_Loaded(object sender, RoutedEventArgs e)
     {
+        // Pencere açılır açılmaz yazmaya başlanabilsin.
+        AramaKutusu.Focus();
         GuncellemeDongusunuBaslat();
         await IndeksleAsync();
     }
@@ -307,7 +309,65 @@ public partial class AramaPenceresi : Window
         {
             YardimAcici.Ac(this);
             e.Handled = true;
+            return;
         }
+
+        if (Keyboard.Modifiers == ModifierKeys.Control)
+        {
+            switch (e.Key)
+            {
+                case Key.F:
+                case Key.L:
+                    AramaKutusunaOdaklan();
+                    e.Handled = true;
+                    return;
+            }
+
+            TabItem? sekme = e.Key switch
+            {
+                Key.D1 or Key.NumPad1 => TabTumu,
+                Key.D2 or Key.NumPad2 => TabDosyalar,
+                Key.D3 or Key.NumPad3 => TabBelgeler,
+                Key.D4 or Key.NumPad4 => TabVideolar,
+                _ => null
+            };
+            if (sekme != null)
+            {
+                AnaSekmeler.SelectedItem = sekme;
+                e.Handled = true;
+            }
+            return;
+        }
+
+        if (e.Key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None)
+        {
+            if (AramaKutusu.IsKeyboardFocusWithin)
+            {
+                if (!string.IsNullOrEmpty(AramaKutusu.Text))
+                {
+                    AramaKutusu.Clear();
+                    e.Handled = true;
+                }
+            }
+            else if (AnaSekmeler.IsKeyboardFocusWithin)
+            {
+                // Sonuç listesinden tek tuşla aramaya dönülür.
+                AramaKutusunaOdaklan();
+                e.Handled = true;
+            }
+        }
+    }
+
+    private void AramaKutusunaOdaklan()
+    {
+        AramaKutusu.Focus();
+        AramaKutusu.SelectAll();
+    }
+
+    private void AramaTemizleDugmesi_Click(object sender, RoutedEventArgs e)
+    {
+        AramaKutusu.Clear();
+        AramaKutusu.Focus();
     }
 
     private async void KokDegistirButonu_Click(object sender, RoutedEventArgs e)
@@ -426,6 +486,10 @@ public partial class AramaPenceresi : Window
 
     private void AramaKutusu_TextChanged(object sender, TextChangedEventArgs e)
     {
+        bool bos = string.IsNullOrEmpty(AramaKutusu.Text);
+        AramaKisayolIpucu.Visibility = bos ? Visibility.Visible : Visibility.Collapsed;
+        AramaTemizleDugmesi.Visibility = bos ? Visibility.Collapsed : Visibility.Visible;
+
         _metinDegisimNesli++;
         _aramaZamanlayici.Stop();
         _aramaZamanlayici.Start();
@@ -588,6 +652,55 @@ public partial class AramaPenceresi : Window
         TumuDosyalarDugmesi.Content = $"Tümünü göster ({dSayisi})";
         TumuBelgelerDugmesi.Content = $"Tümünü göster ({bSayisi})";
         TumuVideolarDugmesi.Content = $"Tümünü göster ({vSayisi})";
+
+        TumuBosDurumunuGuncelle(dSayisi, bSayisi, vSayisi);
+    }
+
+    /// <summary>
+    /// Tümü sekmesinde boş grupları gizler; hiç sonuç yoksa karşılama ya da
+    /// "sonuç yok" yönlendirmesini gösterir.
+    /// </summary>
+    private void TumuBosDurumunuGuncelle(int dSayisi, int bSayisi, int vSayisi)
+    {
+        TumuDosyalarKarti.Visibility = dSayisi > 0 ? Visibility.Visible : Visibility.Collapsed;
+        TumuBelgelerKarti.Visibility = bSayisi > 0 ? Visibility.Visible : Visibility.Collapsed;
+        TumuVideolarKarti.Visibility = vSayisi > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        if (dSayisi + bSayisi + vSayisi > 0)
+        {
+            TumuBosDurum.Visibility = Visibility.Collapsed;
+            return;
+        }
+
+        TumuBosDurum.Visibility = Visibility.Visible;
+
+        if (string.IsNullOrWhiteSpace(_sonAramaSorgusu))
+        {
+            TumuBosDurumSimge.Text = "\uE721";
+            TumuBosDurumBaslik.Text = "Aramaya başlayın";
+            TumuBosDurumAciklama.Text = "Tek sorgu dosya adlarında, belge sayfalarında ve video konuşmalarında birlikte aranır.";
+            TumuBosDurumKisayollar.Visibility = Visibility.Visible;
+            return;
+        }
+
+        TumuBosDurumSimge.Text = _sonAramaHataVar ? "\uE783" : "\uE721";
+        TumuBosDurumKisayollar.Visibility = Visibility.Collapsed;
+
+        if (_sonAramaHataVar)
+        {
+            TumuBosDurumBaslik.Text = "Arama tamamlanamadı";
+            TumuBosDurumAciklama.Text = "Dizinin bir kısmına ulaşılamadı. Ayrıntı alttaki durum çubuğunda.";
+        }
+        else if (_indekslemeCts != null)
+        {
+            TumuBosDurumBaslik.Text = $"“{_sonAramaSorgusu}” için henüz sonuç yok";
+            TumuBosDurumAciklama.Text = "Dizin hâlâ hazırlanıyor. Hazırlık bitince aramayı yeniden deneyin.";
+        }
+        else
+        {
+            TumuBosDurumBaslik.Text = $"“{_sonAramaSorgusu}” için sonuç bulunamadı";
+            TumuBosDurumAciklama.Text = "Daha kısa ya da farklı bir sözcük deneyin.";
+        }
     }
 
     private void TumuDosyalarDugmesi_Click(object sender, RoutedEventArgs e)

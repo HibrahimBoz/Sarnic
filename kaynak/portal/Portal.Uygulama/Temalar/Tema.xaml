@@ -297,6 +297,79 @@
         </Setter>
     </Style>
 
+    <!-- Simgeli düğme: varsayılan düğme görünümü, solda Tag ile verilen Segoe Fluent simgesi.
+         Content metin olarak kalır; simge yalnız görsel ektir. -->
+    <Style x:Key="SimgeliDugme" TargetType="{x:Type Button}" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type Button}">
+                    <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="6" SnapsToDevicePixels="True">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    Margin="{TemplateBinding Padding}">
+                            <TextBlock x:Name="Simge"
+                                       Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                       FontFamily="{StaticResource SimgeYaziTipi}" FontSize="14"
+                                       FontWeight="Normal"
+                                       Foreground="{StaticResource SolukMetinFircasi}"
+                                       VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Tag" Value="{x:Null}">
+                            <Setter TargetName="Simge" Property="Visibility" Value="Collapsed"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource VurguFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource Yuzey2Fircasi}"/>
+                            <Setter TargetName="Simge" Property="Foreground" Value="{StaticResource VurguFircasi}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource VurguBasiliFircasi}"/>
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource KenarlikFircasi}"/>
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource VurguFircasi}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
+                            <Setter Property="Foreground" Value="{StaticResource SolukMetinFircasi}"/>
+                            <Setter Property="Opacity" Value="0.5"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Yazı ölçeği: boş durum metinleri ve kısayol etiketleri -->
+    <Style x:Key="BosDurumBasligi" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="18"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Foreground" Value="{StaticResource MetinFircasi}"/>
+        <Setter Property="TextAlignment" Value="Center"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+    <Style x:Key="BosDurumAciklamasi" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="{StaticResource SolukMetinFircasi}"/>
+        <Setter Property="TextAlignment" Value="Center"/>
+        <Setter Property="TextWrapping" Value="Wrap"/>
+        <Setter Property="LineHeight" Value="20"/>
+    </Style>
+    <Style x:Key="KisayolEtiketi" TargetType="{x:Type Border}">
+        <Setter Property="Background" Value="{StaticResource Yuzey2Fircasi}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource KenarlikFircasi}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="4"/>
+        <Setter Property="Padding" Value="6,1"/>
+        <Setter Property="Margin" Value="3,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
     <!-- Seçmeli düğme (Özgün / Türkçe): varsayılan düğme görünümü, seçiliyken vurgu rengi -->
     <Style x:Key="SecmeliDugme" TargetType="{x:Type ToggleButton}">
         <Setter Property="Background" Value="{StaticResource YuzeyFircasi}"/>
