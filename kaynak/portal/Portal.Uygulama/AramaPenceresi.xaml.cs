@@ -289,6 +289,9 @@ public partial class AramaPenceresi : Window
         {
             if (ReferenceEquals(_indekslemeCts, cts))
             {
+                _indekslemeCts = null;
+                _indekslemeGorevi = null;
+                cts.Dispose();
                 IlerlemeCubugu.Visibility = Visibility.Collapsed;
             }
         }
@@ -1319,7 +1322,7 @@ public partial class AramaPenceresi : Window
 
         var sonuc = Ileti.Goster(
             this,
-            "Arşivdeki özgün dosyayı açıyorsunuz. Kaydederseniz arşivdeki dosya değişir.\n\nEvet: kopyada düzenle (önerilen)\nHayır: özgün dosyayı düzenle\nİptal: vazgeç",
+            "Arşivdeki özgün dosyayı açıyorsunuz. Kaydederseniz arşivdeki dosya değişir.\n\nEvet: kopyada düzenle (önerilen)\nHayır: özgün dosyayı düzenle\nVazgeç: işlemi iptal et",
             "Özgün dosya düzenlenecek",
             MessageBoxButton.YesNoCancel,
             MessageBoxImage.Question,

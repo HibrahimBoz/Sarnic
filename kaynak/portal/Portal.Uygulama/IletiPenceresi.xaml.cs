@@ -13,7 +13,6 @@ namespace Portal.Uygulama;
 public partial class IletiPenceresi : Window
 {
     private readonly MessageBoxButton _dugmeler;
-    private readonly string _baslik;
     private readonly string _metin;
 
     /// <summary>Kullanıcının seçtiği yanıt; pencere başka yoldan kapanırsa güvenli varsayılan.</summary>
@@ -24,7 +23,6 @@ public partial class IletiPenceresi : Window
     {
         InitializeComponent();
         _dugmeler = dugmeler;
-        _baslik = baslik;
         _metin = metin;
 
         Title = string.IsNullOrWhiteSpace(baslik) ? UrunAdi.Etkin : baslik;
@@ -139,7 +137,7 @@ public partial class IletiPenceresi : Window
         {
             try
             {
-                Clipboard.SetText($"{_baslik}\r\n\r\n{_metin}");
+                Clipboard.SetText($"{Title}\r\n\r\n{_metin}");
             }
             catch
             {

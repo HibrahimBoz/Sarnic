@@ -19,6 +19,8 @@
 
     <!-- Birincil Düğme: vurgu dolgu, kontrastlı metin -->
     <Style x:Key="BirincilDugme" TargetType="{x:Type Button}">
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+        <Setter Property="ToolTipService.InitialShowDelay" Value="400"/>
         <Setter Property="Background" Value="{DynamicResource VurguFircasi}"/>
         <Setter Property="Foreground" Value="{DynamicResource VurguUzeriMetinFircasi}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource VurguFircasi}"/>
@@ -58,6 +60,8 @@
 
     <!-- Simge Düğmesi: Şeffaf zemin, 36x36, hover'da Yuzey2Fircasi -->
     <Style x:Key="SimgeDugme" TargetType="{x:Type Button}">
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+        <Setter Property="ToolTipService.InitialShowDelay" Value="400"/>
         <Setter Property="Width" Value="36"/>
         <Setter Property="Height" Value="36"/>
         <Setter Property="Background" Value="Transparent"/>
@@ -94,6 +98,8 @@
 
     <!-- VLC Düğmesi: Şeffaf zemin, 40x40, simge MetinFircasi, hover VurguFircasi, yuvarlak zemin Yuzey2Fircasi -->
     <Style x:Key="VlcDugme" TargetType="{x:Type Button}">
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+        <Setter Property="ToolTipService.InitialShowDelay" Value="400"/>
         <Setter Property="Width" Value="40"/>
         <Setter Property="Height" Value="40"/>
         <Setter Property="Background" Value="Transparent"/>
@@ -130,6 +136,8 @@
 
     <!-- VLC Oynat Düğmesi: 52x52 daire, VurguFircasi dolgulu, kontrastlı simge -->
     <Style x:Key="VlcOynatDugmesi" TargetType="{x:Type Button}">
+        <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+        <Setter Property="ToolTipService.InitialShowDelay" Value="400"/>
         <Setter Property="Width" Value="52"/>
         <Setter Property="Height" Value="52"/>
         <Setter Property="Background" Value="{DynamicResource VurguFircasi}"/>
