@@ -239,7 +239,7 @@ public partial class DuzenlemePaneli : UserControl
     /// </summary>
     public static MessageBoxResult GecisOnayiSor(Window sahip)
     {
-        return MessageBox.Show(
+        return Ileti.Goster(
             sahip,
             "Bu segmentte kaydedilmemiş değişiklikler var.\n\nEvet: Kaydet\nHayır: Değişiklikleri at\nİptal: Düzenlemeye dön",
             "Kaydedilmemiş değişiklikler",
@@ -333,8 +333,8 @@ public partial class DuzenlemePaneli : UserControl
             const string mesaj = "Geri Al yazdığınız kaydedilmemiş metni siler. Devam edilsin mi?";
             const string baslik = "Kaydedilmemiş değişiklikler";
             MessageBoxResult karar = sahip != null
-                ? MessageBox.Show(sahip, mesaj, baslik, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No)
-                : MessageBox.Show(mesaj, baslik, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
+                ? Ileti.Goster(sahip, mesaj, baslik, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No)
+                : Ileti.Goster(mesaj, baslik, MessageBoxButton.YesNo, MessageBoxImage.Warning, MessageBoxResult.No);
             if (karar != MessageBoxResult.Yes)
             {
                 return;

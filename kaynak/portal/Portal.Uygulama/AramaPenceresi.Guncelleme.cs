@@ -143,7 +143,7 @@ public partial class AramaPenceresi
         if (_surumNotuYeni)
         {
             YeniliklerDugmesi.Content = "Yenilikler •";
-            YeniliklerDugmesi.Foreground = (Brush)FindResource("VurguFircasi");
+            YeniliklerDugmesi.SetResourceReference(ForegroundProperty, "VurguFircasi");
             YeniliklerDugmesi.FontWeight = FontWeights.SemiBold;
         }
         else
@@ -174,7 +174,7 @@ public partial class AramaPenceresi
                 return;
             }
 
-            var cevap = MessageBox.Show(
+            var cevap = Ileti.Goster(
                 this,
                 $"Yeni sürüm hazır: v{bulunan.Surum}\n\nUygulama kapatılıp güncelleme başlatılsın mı?",
                 "Güncelleme",
@@ -201,7 +201,7 @@ public partial class AramaPenceresi
 
             if (taze is null)
             {
-                MessageBox.Show(
+                Ileti.Goster(
                     this,
                     "Güncelleme konumuna erişilemiyor.",
                     "Güncelleme",
@@ -239,7 +239,7 @@ public partial class AramaPenceresi
             metin = "Sürüm notları bulunamadı.";
         }
 
-        MessageBox.Show(
+        Ileti.Goster(
             this,
             metin,
             "Yenilikler",
@@ -296,7 +296,7 @@ public partial class AramaPenceresi
         }
         catch (Exception ex)
         {
-            MessageBox.Show(
+            Ileti.Goster(
                 $"Güncelleme başlatılamadı:\n{ex.Message}\n\nGüncelleme dosyası:\n{manifest}",
                 "Güncelleme",
                 MessageBoxButton.OK,

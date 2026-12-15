@@ -295,7 +295,7 @@ public partial class YonetimPenceresi : Window
         }
         else if (tur is YolTuru.YerelDisk or YolTuru.Gecersiz)
         {
-            MessageBox.Show(
+            Ileti.Goster(
                 this,
                 aciklama ?? "Seçilen yol kullanılamıyor.",
                 "Geçersiz Yol",
@@ -365,7 +365,7 @@ public partial class YonetimPenceresi : Window
 
     private async void Temizle_Click(object sender, RoutedEventArgs e)
     {
-        if (MessageBox.Show(this, "Bekleyen ve biten kayıtlar kuyruktan silinir. Çalışan iş devam eder. Kaynak ve çıktı dosyaları silinmez.\n\nDevam edilsin mi?",
+        if (Ileti.Goster(this, "Bekleyen ve biten kayıtlar kuyruktan silinir. Çalışan iş devam eder. Kaynak ve çıktı dosyaları silinmez.\n\nDevam edilsin mi?",
                 "Kuyruğu temizle", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
         {
             return;

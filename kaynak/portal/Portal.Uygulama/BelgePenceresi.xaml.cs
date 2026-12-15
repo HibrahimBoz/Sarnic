@@ -480,10 +480,11 @@ public partial class BelgePenceresi : Window
             {
                 var run = new Run(metin.Substring(duzgunBas, son - duzgunBas))
                 {
-                    FontWeight = FontWeights.Bold,
-                    Foreground = new SolidColorBrush(Color.FromRgb(255, 180, 50)),
-                    Background = new SolidColorBrush(Color.FromArgb(90, 255, 136, 0))
+                    FontWeight = FontWeights.Bold
                 };
+                // Eşleşme renkleri temadan gelir; tema değişince vurgu da güncellenir.
+                run.SetResourceReference(TextElement.ForegroundProperty, "EslesmeMetinFircasi");
+                run.SetResourceReference(TextElement.BackgroundProperty, "EslesmeArkaPlanFircasi");
                 SayfaMetniBlok.Inlines.Add(run);
                 mevcut = son;
             }
@@ -773,16 +774,16 @@ public partial class BelgePenceresi : Window
             }
             catch (Exception ex)
             {
-                MessageBox.Show(this, "Kopya hazırlanamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+                Ileti.Goster(this, "Kopya hazırlanamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
                 return;
             }
         }
         else
         {
             // ÖZGÜN arşiv dosyası: Soru penceresi
-            var sonuc = MessageBox.Show(
+            var sonuc = Ileti.Goster(
                 this,
-                "Arşivdeki özgün dosyayı açıyorsunuz. Kaydederseniz arşivdeki dosya değişir.\n\nEvet: kopyada düzenle (önerilen)\nHayır: özgün dosyayı düzenle\nİptal: vazgeç",
+                "Arşivdeki özgün dosyayı açıyorsunuz. Kaydederseniz arşivdeki dosya değişir.\n\nEvet: kopyada düzenle (önerilen)\nHayır: özgün dosyayı düzenle\nVazgeç: işlemi iptal et",
                 "Özgün dosya düzenlenecek",
                 MessageBoxButton.YesNoCancel,
                 MessageBoxImage.Question,
@@ -801,7 +802,7 @@ public partial class BelgePenceresi : Window
                 }
                 catch (Exception ex)
                 {
-                    MessageBox.Show(this, "Kopya hazırlanamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+                    Ileti.Goster(this, "Kopya hazırlanamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
                     return;
                 }
             }
@@ -813,7 +814,7 @@ public partial class BelgePenceresi : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Uygulama başlatılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+            Ileti.Goster(this, "Uygulama başlatılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -821,7 +822,7 @@ public partial class BelgePenceresi : Window
     {
         if (_dosya == null || string.IsNullOrWhiteSpace(_dosya.Yol) || !File.Exists(_dosya.Yol))
         {
-            MessageBox.Show(this, "Özgün dosya bulunamadı.", "Hata", MessageBoxButton.OK, MessageBoxImage.Warning);
+            Ileti.Goster(this, "Özgün dosya bulunamadı.", "Hata", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 
@@ -831,7 +832,7 @@ public partial class BelgePenceresi : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Dosya açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+            Ileti.Goster(this, "Dosya açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -845,7 +846,7 @@ public partial class BelgePenceresi : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Klasör açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
+            Ileti.Goster(this, "Klasör açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 

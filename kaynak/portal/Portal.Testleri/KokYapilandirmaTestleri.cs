@@ -531,4 +531,50 @@ public class KokYapilandirmaTestleri : IDisposable
         KokYapilandirma.Kaydet(@"C:\Dersler\Yeni", _kullaniciAyarYolu);
         Assert.Equal("1.0.0.0", KokYapilandirma.SonGorulenSurumOku(_kullaniciAyarYolu));
     }
+
+    [Fact]
+    public void Tema_DosyaYoksa_KoyuDoner()
+    {
+        Assert.Equal(KokYapilandirma.TemaKoyu, KokYapilandirma.TemaOku(_kullaniciAyarYolu));
+    }
+
+    [Fact]
+    public void Tema_KaydedilirVeOkunur_DigerAlanlarKorunur()
+    {
+        const string baslangicJson = """
+            {
+              "kok": "C:\\Dersler\\Arsiv",
+              "ceviri_goster": true,
+              "son_gorulen_surum": "1.2.3.4",
+              "bilinmeyen_metin": "korunmali"
+            }
+            """;
+        File.WriteAllText(_kullaniciAyarYolu, baslangicJson, Encoding.UTF8);
+
+        KokYapilandirma.TemaKaydet(KokYapilandirma.TemaAcik, _kullaniciAyarYolu);
+
+        Assert.Equal(KokYapilandirma.TemaAcik, KokYapilandirma.TemaOku(_kullaniciAyarYolu));
+        Assert.Equal(@"C:\Dersler\Arsiv", KokYapilandirma.KullaniciKokuOku(_kullaniciAyarYolu));
+        Assert.True(KokYapilandirma.CeviriGosterOku(_kullaniciAyarYolu));
+        Assert.Equal("1.2.3.4", KokYapilandirma.SonGorulenSurumOku(_kullaniciAyarYolu));
+
+        using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(_kullaniciAyarYolu, Encoding.UTF8));
+        Assert.Equal("acik", doc.RootElement.GetProperty("tema").GetString());
+        Assert.Equal("korunmali", doc.RootElement.GetProperty("bilinmeyen_metin").GetString());
+
+        // Başka bir alan kaydedilince tema korunmalı
+        KokYapilandirma.CeviriGosterKaydet(false, _kullaniciAyarYolu);
+        Assert.Equal(KokYapilandirma.TemaAcik, KokYapilandirma.TemaOku(_kullaniciAyarYolu));
+    }
+
+    [Theory]
+    [InlineData("ACIK", "acik")]
+    [InlineData(" acik ", "acik")]
+    [InlineData("mor", "koyu")]
+    [InlineData("", "koyu")]
+    [InlineData(null, "koyu")]
+    public void TemaAdiniDuzelt_TaninmayanKoyuOlur(string? girdi, string beklenen)
+    {
+        Assert.Equal(beklenen, KokYapilandirma.TemaAdiniDuzelt(girdi));
+    }
 }

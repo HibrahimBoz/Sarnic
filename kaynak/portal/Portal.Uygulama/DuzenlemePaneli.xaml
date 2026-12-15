@@ -34,13 +34,13 @@
             <DockPanel Grid.Row="2" Margin="0,0,0,8" LastChildFill="False">
                 <TextBlock x:Name="DurumMetni" DockPanel.Dock="Left"
                            Foreground="{DynamicResource BasariFircasi}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="150"/>
-                <Button x:Name="KaydetDugmesi" Style="{StaticResource BirincilDugme}" Content="Kaydet" DockPanel.Dock="Right"
+                <Button x:Name="KaydetDugmesi" ToolTip="Seçili segmentteki düzeltmeyi kaydeder" Style="{StaticResource BirincilDugme}" Content="Kaydet" DockPanel.Dock="Right"
                         Padding="14,5" Margin="6,0,0,0" FontWeight="SemiBold"
                         Click="Kaydet_Click"/>
-                <Button x:Name="GeriAlDugmesi" Content="Geri Al" DockPanel.Dock="Right"
+                <Button x:Name="GeriAlDugmesi" ToolTip="Seçili segmentin son düzeltmesini geri alır" Content="Geri Al" DockPanel.Dock="Right"
                         Padding="10,5" Margin="6,0,0,0"
                         Click="GeriAl_Click"/>
-                <Button x:Name="CsvAktarDugmesi" Content="CSV Dışa Aktar" DockPanel.Dock="Right"
+                <Button x:Name="CsvAktarDugmesi" ToolTip="Bu dersin düzeltme geçmişini CSV dosyası olarak kaydeder" Content="CSV Dışa Aktar" DockPanel.Dock="Right"
                         Padding="10,5" Margin="6,0,0,0"
                         Click="CsvAktar_Click"/>
             </DockPanel>

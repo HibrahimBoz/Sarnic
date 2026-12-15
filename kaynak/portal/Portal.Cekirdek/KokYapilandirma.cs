@@ -273,6 +273,47 @@ public class KokYapilandirma
         AyarVerisiYaz(ayar, hedefYol);
     }
 
+    /// <summary>Koyu arayüz teması (varsayılan).</summary>
+    public const string TemaKoyu = "koyu";
+
+    /// <summary>Açık arayüz teması.</summary>
+    public const string TemaAcik = "acik";
+
+    /// <summary>
+    /// Kullanıcı ayar dosyasından arayüz temasını okur.
+    /// Dosya yoksa, alan yoksa veya değer tanınmıyorsa koyu tema döner.
+    /// </summary>
+    public static string TemaOku(string? kullaniciAyarYolu = null)
+    {
+        var ayar = KullaniciAyarVerisiOku(kullaniciAyarYolu);
+        return TemaAdiniDuzelt(ayar.Tema);
+    }
+
+    /// <summary>
+    /// Kullanıcı ayar dosyasına arayüz temasını atomik olarak kaydeder.
+    /// Diğer ayar alanlarını ve bilinmeyen JSON alanlarını korur.
+    /// </summary>
+    public static void TemaKaydet(string tema, string? kullaniciAyarYolu = null)
+    {
+        string hedefYol = string.IsNullOrWhiteSpace(kullaniciAyarYolu)
+            ? VarsayilanKullaniciAyarYolu
+            : kullaniciAyarYolu;
+
+        var ayar = KullaniciAyarVerisiOku(kullaniciAyarYolu);
+        ayar.Tema = TemaAdiniDuzelt(tema);
+        AyarVerisiYaz(ayar, hedefYol);
+    }
+
+    /// <summary>
+    /// Tema adını bilinen iki değerden birine çevirir; tanınmayan her değer koyu temadır.
+    /// </summary>
+    public static string TemaAdiniDuzelt(string? tema)
+    {
+        return string.Equals(tema?.Trim(), TemaAcik, StringComparison.OrdinalIgnoreCase)
+            ? TemaAcik
+            : TemaKoyu;
+    }
+
     /// <summary>
     /// Kullanıcı ayar dosyasından son görülen sürüm bilgisini okur.
     /// Dosya yoksa veya JSON bozuksa null döner.
@@ -497,6 +538,10 @@ public class KokYapilandirma
         [JsonPropertyName("son_gorulen_surum")]
         [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
         public string? SonGorulenSurum { get; set; }
+
+        [JsonPropertyName("tema")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? Tema { get; set; }
 
         [JsonExtensionData]
         public Dictionary<string, JsonElement>? EkVeriler { get; set; }

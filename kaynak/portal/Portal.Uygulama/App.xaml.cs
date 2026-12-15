@@ -38,6 +38,9 @@ public partial class App : Application
         // Yakalanmamış istisnalar için genel dinleyiciler
         SetupHataYakali();
 
+        // Kayıtlı açık/koyu temayı pencereler açılmadan uygula
+        Temalar.TemaYoneticisi.KayitliTemayiUygula();
+
         // LibVLCSharp Core.Initialize() uygulama başında bir kez
         try
         {
@@ -54,7 +57,7 @@ public partial class App : Application
             e.Args,
             uyariVeDegistirSor: erisilemeyenYol =>
             {
-                var cevap = MessageBox.Show(
+                var cevap = Ileti.Goster(
                     $"Kök klasöre erişilemiyor: {erisilemeyenYol}\n\nKlasörü değiştirmek ister misiniz?",
                     "Kök Klasör Hatası",
                     MessageBoxButton.YesNo,

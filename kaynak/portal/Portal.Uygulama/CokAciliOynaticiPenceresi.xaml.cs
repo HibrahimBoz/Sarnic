@@ -1210,7 +1210,7 @@ public partial class CokAciliOynaticiPenceresi : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            MessageBox.Show(this, "Ofsetler dışa aktarılamadı: " + ex.Message, "Dışa aktarma hatası",
+            Ileti.Goster(this, "Ofsetler dışa aktarılamadı: " + ex.Message, "Dışa aktarma hatası",
                 MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }

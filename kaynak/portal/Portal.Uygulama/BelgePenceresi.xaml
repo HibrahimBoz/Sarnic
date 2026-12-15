@@ -33,7 +33,7 @@
                     <Separator Style="{x:Null}" Width="1" Height="20" Background="{DynamicResource KenarlikFircasi}" Margin="0,0,12,0"/>
 
                     <TextBlock Text="Yakınlaştır:" VerticalAlignment="Center" Foreground="{DynamicResource SolukMetinFircasi}" Margin="0,0,6,0"/>
-                    <Slider x:Name="YakinlastirmaKaydiraci" Width="100" Minimum="50" Maximum="300" Value="100"
+                    <Slider x:Name="YakinlastirmaKaydiraci" ToolTip="Sayfayı yakınlaştırır veya uzaklaştırır" Width="100" Minimum="50" Maximum="300" Value="100"
                             SmallChange="10" LargeChange="25" VerticalAlignment="Center"
                             ValueChanged="YakinlastirmaKaydiraci_ValueChanged"/>
                     <TextBlock x:Name="YakinlastirmaMetni" Text="%100" Width="42" VerticalAlignment="Center"
@@ -55,11 +55,11 @@
 
                     <Separator Style="{x:Null}" Width="1" Height="20" Background="{DynamicResource KenarlikFircasi}" Margin="0,0,12,0"/>
 
-                    <Button x:Name="DuzenleDugmesi" Content="Düzenle" Padding="10,4" Margin="0,0,6,0"
+                    <Button x:Name="DuzenleDugmesi" ToolTip="Metin düzeltme moduna geçer; parola ister" Content="Düzenle" Padding="10,4" Margin="0,0,6,0"
                             Visibility="Collapsed" Click="DuzenleDugmesi_Click"/>
-                    <Button x:Name="AsliniAcDugmesi" Content="Aslını aç" Padding="10,4" Margin="0,0,6,0"
+                    <Button x:Name="AsliniAcDugmesi" ToolTip="Belgeyi kendi uygulamasında açar" Content="Aslını aç" Padding="10,4" Margin="0,0,6,0"
                             Click="AsliniAcDugmesi_Click"/>
-                    <Button x:Name="KlasorunuAcDugmesi" Content="Klasörünü aç" Padding="10,4"
+                    <Button x:Name="KlasorunuAcDugmesi" ToolTip="Belgenin bulunduğu klasörü Dosya Gezgini’nde açar" Content="Klasörünü aç" Padding="10,4"
                             Click="KlasorunuAcDugmesi_Click"/>
                 </StackPanel>
             </DockPanel>
@@ -107,7 +107,7 @@
                     </Border>
 
                     <StackPanel x:Name="CeviriPaneli" DockPanel.Dock="Top" Margin="0,0,0,8" Visibility="Collapsed">
-                        <ToggleButton x:Name="CeviriGecisDugmesi" Style="{StaticResource SecmeliDugme}" Content="Özgün / Türkçe" Padding="8,3"
+                        <ToggleButton x:Name="CeviriGecisDugmesi" ToolTip="Özgün metin ile Türkçe çeviri arasında geçiş yapar" Style="{StaticResource SecmeliDugme}" Content="Özgün / Türkçe" Padding="8,3"
                                       HorizontalAlignment="Left" Click="CeviriGecisDugmesi_Click"/>
                         <TextBlock x:Name="CeviriUyariMetni" Margin="0,6,0,0"
                                    Text="Makine çevirisi. Hata içerebilir. Kesin bilgi için özgün metne bakın."

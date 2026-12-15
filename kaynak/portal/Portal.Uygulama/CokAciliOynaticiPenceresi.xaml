@@ -26,12 +26,12 @@
             <Button Content="&#xE8A5;" Style="{StaticResource SimgeDugme}" ToolTip="Tek görünüm"
                     Click="Tek_Click" Margin="0,0,14,4"/>
             <TextBlock Text="Ses:" VerticalAlignment="Center" Margin="0,0,5,4" Foreground="{DynamicResource SolukMetinFircasi}"/>
-            <ComboBox x:Name="SesKanaliSecici" Width="130" Margin="0,0,12,4"
+            <ComboBox x:Name="SesKanaliSecici" ToolTip="Sesi duyulacak kamera açısını seçer" Width="130" Margin="0,0,12,4"
                       Foreground="{DynamicResource MetinFircasi}"
                       Background="{DynamicResource YuzeyFircasi}"
                       SelectionChanged="SesKanaliSecici_SelectionChanged"/>
-            <Button Content="Elle hizala" Click="ElleHizala_Click" Margin="0,0,6,4" Padding="10,5"/>
-            <Button Content="Ofsetleri dışa aktar" Click="OfsetDisaAktar_Click" Margin="0,0,6,4" Padding="10,5"/>
+            <Button Content="Elle hizala" ToolTip="Kamera açıları arasındaki zaman farkını elle düzeltir" Click="ElleHizala_Click" Margin="0,0,6,4" Padding="10,5"/>
+            <Button Content="Ofsetleri dışa aktar" ToolTip="Elle yapılan zaman düzeltmelerini JSON dosyasına kaydeder" Click="OfsetDisaAktar_Click" Margin="0,0,6,4" Padding="10,5"/>
             <Button x:Name="TamEkranDugmesi" Content="Tam ekran" ToolTip="Tam ekran (F11)"
                     Click="TamEkran_Click" Margin="0,0,6,4" Padding="10,5"/>
         </WrapPanel>
@@ -47,9 +47,9 @@
             <DockPanel Grid.Column="2" LastChildFill="True" Margin="8,0,0,0">
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
                     <TextBlock Text="Transkript" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource MetinFircasi}"/>
-                    <Button x:Name="DuzenleDugmesi" DockPanel.Dock="Right" Content="Düzenle"
+                    <Button x:Name="DuzenleDugmesi" ToolTip="Konuşma metni düzeltme moduna geçer; parola ister" DockPanel.Dock="Right" Content="Düzenle"
                             Padding="10,4" Click="Duzenle_Click" HorizontalAlignment="Right"/>
-                    <ToggleButton x:Name="CeviriGecisDugmesi" Style="{StaticResource SecmeliDugme}" Content="Özgün / Türkçe" DockPanel.Dock="Right"
+                    <ToggleButton x:Name="CeviriGecisDugmesi" ToolTip="Özgün konuşma ile Türkçe çeviri arasında geçiş yapar" Style="{StaticResource SecmeliDugme}" Content="Özgün / Türkçe" DockPanel.Dock="Right"
                                   Padding="8,3" Margin="0,0,8,0" Click="CeviriGecisDugmesi_Click"
                                   Visibility="Collapsed" HorizontalAlignment="Right"/>
                 </DockPanel>
@@ -84,7 +84,7 @@
             <TextBlock x:Name="ZamanMetni" DockPanel.Dock="Right" Text="00:00 / 00:00"
                        VerticalAlignment="Center" Margin="10,0,0,0" Foreground="{DynamicResource SolukMetinFircasi}"
                        FontFamily="Consolas, monospace"/>
-            <Slider x:Name="ZamanKaydiraci" Style="{StaticResource VlcSlider}" Minimum="0" Maximum="1" Value="0"
+            <Slider x:Name="ZamanKaydiraci" ToolTip="Videoda ileri veya geri gider" Style="{StaticResource VlcSlider}" Minimum="0" Maximum="1" Value="0"
                     SmallChange="1" LargeChange="10"/>
         </DockPanel>
     </Grid>
