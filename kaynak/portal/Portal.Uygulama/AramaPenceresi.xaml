@@ -85,6 +85,12 @@
 
         <!-- Arama Kutusu ve Kök Değiştirme -->
         <DockPanel Grid.Row="0" Margin="14,14,14,8">
+            <Button x:Name="AyarlarDugmesi" DockPanel.Dock="Right"
+                    Style="{StaticResource SimgeDugme}" Content="&#xE115;"
+                    Width="40" Height="40" Margin="8,0,0,0" FontSize="16"
+                    ToolTip="Ayarlar: tema, çeviri ve klasörler (Ctrl+,)"
+                    AutomationProperties.Name="Ayarlar"
+                    Click="AyarlarDugmesi_Click"/>
             <Button x:Name="TemaDugmesi" DockPanel.Dock="Right"
                     Style="{StaticResource SimgeDugme}" Content="&#xE706;"
                     Width="40" Height="40" Margin="8,0,0,0" FontSize="16"
@@ -295,7 +301,7 @@
                                     <Button x:Name="TumuDosyalarDugmesi" ToolTip="Dosyalar sekmesine geçer (Ctrl+2)" Content="Tümünü göster (0)" DockPanel.Dock="Right"
                                             Padding="10,4" Click="TumuDosyalarDugmesi_Click" HorizontalAlignment="Right"/>
                                 </DockPanel>
-                                <ListBox x:Name="TumuDosyalarListesi"
+                                <ListBox x:Name="TumuDosyalarListesi" AutomationProperties.Name="Dosya sonuçları önizlemesi"
                                          Style="{StaticResource TumuOnizlemeListesiStili}"
                                          SelectionChanged="TumuOnizlemeListesi_SelectionChanged"
                                          PreviewKeyDown="TumuOnizlemeListesi_PreviewKeyDown">
@@ -313,7 +319,10 @@
                                                     </Style>
                                                 </Border.Style>
                                                 <DockPanel>
+                                                    <TextBlock Text="{Binding TurSimgesi}" ToolTip="{Binding TurAciklamasi}" DockPanel.Dock="Left" Style="{StaticResource TurSimgesiStili}"/>
                                                     <TextBlock Text="{Binding BoyutMetni}" DockPanel.Dock="Right" Foreground="{DynamicResource SolukMetinFircasi}" FontFamily="Consolas, monospace" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{Binding KisaTarih}" DockPanel.Dock="Right" Foreground="{DynamicResource SolukMetinFircasi}" FontFamily="Consolas, monospace" Margin="10,0,0,0" VerticalAlignment="Center"
+                                                               ToolTip="{Binding DegismeMetni, StringFormat='Son değişiklik: {0}'}"/>
                                                     <TextBlock Text="{Binding Ad}" FontWeight="Medium" Foreground="{DynamicResource MetinFircasi}" TextTrimming="CharacterEllipsis"/>
                                                     <TextBlock Text="{Binding Klasor, StringFormat='  —  {0}'}" Foreground="{DynamicResource SolukMetinFircasi}" FontSize="12" TextTrimming="CharacterEllipsis"/>
                                                 </DockPanel>
@@ -332,7 +341,7 @@
                                     <Button x:Name="TumuBelgelerDugmesi" ToolTip="Belgeler sekmesine geçer (Ctrl+3)" Content="Tümünü göster (0)" DockPanel.Dock="Right"
                                             Padding="10,4" Click="TumuBelgelerDugmesi_Click" HorizontalAlignment="Right"/>
                                 </DockPanel>
-                                <ListBox x:Name="TumuBelgelerListesi"
+                                <ListBox x:Name="TumuBelgelerListesi" AutomationProperties.Name="Belge sonuçları önizlemesi"
                                          Style="{StaticResource TumuOnizlemeListesiStili}"
                                          SelectionChanged="TumuOnizlemeListesi_SelectionChanged"
                                          PreviewKeyDown="TumuOnizlemeListesi_PreviewKeyDown">
@@ -351,6 +360,7 @@
                                                 </Border.Style>
                                                 <StackPanel>
                                                     <DockPanel Margin="0,0,0,2">
+                                                        <TextBlock Text="{Binding TurSimgesi}" ToolTip="{Binding TurAciklamasi}" Style="{StaticResource TurSimgesiStili}"/>
                                                         <TextBlock Text="{Binding Ad}" FontWeight="SemiBold" Foreground="{DynamicResource VurguFircasi}" TextTrimming="CharacterEllipsis"/>
                                                         <TextBlock Text="{Binding Etiket, StringFormat='  ({0})'}" Foreground="{DynamicResource SolukMetinFircasi}"/>
                                                     </DockPanel>
@@ -374,7 +384,7 @@
                                     <Button x:Name="TumuVideolarDugmesi" ToolTip="Videolar sekmesine geçer (Ctrl+4)" Content="Tümünü göster (0)" DockPanel.Dock="Right"
                                             Padding="10,4" Click="TumuVideolarDugmesi_Click" HorizontalAlignment="Right"/>
                                 </DockPanel>
-                                <ListBox x:Name="TumuVideolarListesi"
+                                <ListBox x:Name="TumuVideolarListesi" AutomationProperties.Name="Video sonuçları önizlemesi"
                                          Style="{StaticResource TumuOnizlemeListesiStili}"
                                          SelectionChanged="TumuOnizlemeListesi_SelectionChanged"
                                          PreviewKeyDown="TumuOnizlemeListesi_PreviewKeyDown">
@@ -393,6 +403,7 @@
                                                 </Border.Style>
                                                 <DockPanel>
                                                     <TextBlock Text="{Binding ZamanMetni}" DockPanel.Dock="Right" Foreground="{DynamicResource SolukMetinFircasi}" FontFamily="Consolas, monospace" Margin="10,0,0,0" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="&#xE714;" DockPanel.Dock="Left" Style="{StaticResource TurSimgesiStili}"/>
                                                     <TextBlock Text="{Binding DersAd}" FontWeight="Medium" Foreground="{DynamicResource VurguFircasi}" Width="160" TextTrimming="CharacterEllipsis" Margin="0,0,10,0"/>
                                                     <StackPanel>
                                                         <TextBlock local:VurguYardimcisi.VurguBilgisi="{Binding}" Foreground="{DynamicResource MetinFircasi}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
@@ -417,7 +428,7 @@
                     <TextBlock x:Name="SekmeDosyalarBaslik" Text="Dosyalar (0)"/>
                 </TabItem.Header>
                 <DockPanel Margin="0,8,0,0">
-                    <ListView x:Name="DosyaListesi" SelectionMode="Single"
+                    <ListView x:Name="DosyaListesi" AutomationProperties.Name="Dosya sonuçları" SelectionMode="Single"
                               VirtualizingPanel.IsVirtualizing="True"
                               VirtualizingPanel.VirtualizationMode="Recycling"
                               ScrollViewer.IsDeferredScrollingEnabled="True"
@@ -442,6 +453,7 @@
                         </ListView.Resources>
                         <ListView.ItemContainerStyle>
                             <Style TargetType="ListViewItem">
+                                <Setter Property="FocusVisualStyle" Value="{StaticResource SatirOdakCercevesi}"/>
                                 <Setter Property="Padding" Value="4,6"/>
                                 <Setter Property="Margin" Value="0,1"/>
                                 <Setter Property="Background" Value="Transparent"/>
@@ -476,7 +488,10 @@
                                 <GridViewColumn Header="Ad" Width="260">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="{Binding Ad}" Foreground="{DynamicResource MetinFircasi}" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                                            <DockPanel>
+                                                <TextBlock Text="{Binding TurSimgesi}" ToolTip="{Binding TurAciklamasi}" Style="{StaticResource TurSimgesiStili}"/>
+                                                <TextBlock Text="{Binding Ad}" Foreground="{DynamicResource MetinFircasi}" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                                            </DockPanel>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
@@ -501,10 +516,10 @@
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
-                                <GridViewColumn Header="Tür" Width="80">
+                                <GridViewColumn Header="Tür" Width="130">
                                     <GridViewColumn.CellTemplate>
                                         <DataTemplate>
-                                            <TextBlock Text="{Binding Tur}" Foreground="{DynamicResource SolukMetinFircasi}"/>
+                                            <TextBlock Text="{Binding TurAciklamasi}" Foreground="{DynamicResource SolukMetinFircasi}" TextTrimming="CharacterEllipsis"/>
                                         </DataTemplate>
                                     </GridViewColumn.CellTemplate>
                                 </GridViewColumn>
@@ -520,7 +535,7 @@
                     <TextBlock x:Name="SekmeBelgelerBaslik" Text="Belgeler (0)"/>
                 </TabItem.Header>
                 <DockPanel Margin="0,8,0,0">
-                    <ListView x:Name="BelgeListesi" SelectionMode="Single"
+                    <ListView x:Name="BelgeListesi" AutomationProperties.Name="Belge sonuçları" SelectionMode="Single"
                               PreviewMouseRightButtonDown="BelgeListesi_PreviewMouseRightButtonDown"
                               MouseDoubleClick="BelgeListesi_MouseDoubleClick"
                               KeyDown="BelgeListesi_KeyDown">
@@ -549,6 +564,7 @@
                                                         Visibility="{Binding Items[0].DersRozetiGorunurluk}">
                                                     <TextBlock Text="Ders" Foreground="{DynamicResource VurguUzeriMetinFircasi}" FontSize="11" FontWeight="Bold"/>
                                                 </Border>
+                                                <TextBlock Text="{Binding Items[0].TurSimgesi}" ToolTip="{Binding Items[0].TurAciklamasi}" Style="{StaticResource TurSimgesiStili}"/>
                                                 <TextBlock Text="{Binding Items[0].Ad}" FontWeight="Bold" Foreground="{DynamicResource MetinFircasi}" VerticalAlignment="Center"/>
                                                 <TextBlock Text="{Binding Items[0].Klasor, StringFormat='  —  {0}'}" Foreground="{DynamicResource SolukMetinFircasi}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
                                             </DockPanel>
@@ -559,6 +575,7 @@
                         </ListView.GroupStyle>
                         <ListView.ItemContainerStyle>
                             <Style TargetType="ListViewItem">
+                                <Setter Property="FocusVisualStyle" Value="{StaticResource SatirOdakCercevesi}"/>
                                 <Setter Property="Padding" Value="8,6"/>
                                 <Setter Property="Margin" Value="0,1"/>
                                 <Setter Property="Background" Value="Transparent"/>
@@ -629,11 +646,12 @@
                     <DockPanel Grid.Column="0">
                         <TextBlock x:Name="DersListesiBaslik" DockPanel.Dock="Top" Text="Dersler (0)"
                                    FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource SolukMetinFircasi}" Margin="0,0,0,6"/>
-                        <ListBox x:Name="DersListesi"
+                        <ListBox x:Name="DersListesi" AutomationProperties.Name="Dersler"
                                  MouseDoubleClick="DersListesi_MouseDoubleClick"
                                  KeyDown="DersListesi_KeyDown">
                             <ListBox.ItemContainerStyle>
                                 <Style TargetType="ListBoxItem">
+                                    <Setter Property="FocusVisualStyle" Value="{StaticResource SatirOdakCercevesi}"/>
                                     <Setter Property="Padding" Value="8,6"/>
                                     <Setter Property="Margin" Value="2,1"/>
                                     <Setter Property="Background" Value="Transparent"/>
@@ -679,11 +697,12 @@
                             <TextBlock x:Name="SonucSayisiMetni" DockPanel.Dock="Left" Text="Arama Sonuçları"
                                        FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource SolukMetinFircasi}"/>
                         </DockPanel>
-                        <ListView x:Name="SonucListesi" SelectionMode="Single"
+                        <ListView x:Name="SonucListesi" AutomationProperties.Name="Video sonuçları" SelectionMode="Single"
                                   MouseDoubleClick="SonucListesi_MouseDoubleClick"
                                   KeyDown="SonucListesi_KeyDown">
                             <ListView.ItemContainerStyle>
                                 <Style TargetType="ListViewItem">
+                                    <Setter Property="FocusVisualStyle" Value="{StaticResource SatirOdakCercevesi}"/>
                                     <Setter Property="Padding" Value="4,6"/>
                                     <Setter Property="Margin" Value="0,1"/>
                                     <Setter Property="Background" Value="Transparent"/>
@@ -760,26 +779,41 @@
                         Click="YeniliklerDugmesi_Click"/>
             </StatusBarItem>
             <StatusBarItem>
-                <TextBlock x:Name="DurumDersSayisi" Text="Ders: 0"/>
+                <StackPanel Orientation="Horizontal" ToolTip="Bulunan ders sayısı">
+                    <TextBlock Text="&#xE8F1;" Style="{StaticResource DurumSimgesi}"/>
+                    <TextBlock x:Name="DurumDersSayisi" Text="Ders: 0"/>
+                </StackPanel>
             </StatusBarItem>
             <Separator Background="{DynamicResource KenarlikFircasi}" Margin="8,0"/>
             <StatusBarItem>
-                <TextBlock x:Name="DurumKullanici" Text="Kullanıcı: -"/>
+                <StackPanel Orientation="Horizontal" ToolTip="Oturumdaki kullanıcı">
+                    <TextBlock Text="&#xE77B;" Style="{StaticResource DurumSimgesi}"/>
+                    <TextBlock x:Name="DurumKullanici" Text="Kullanıcı: -"/>
+                </StackPanel>
             </StatusBarItem>
             <Separator Background="{DynamicResource KenarlikFircasi}" Margin="8,0"/>
             <StatusBarItem>
-                <TextBlock x:Name="DurumKok" Text="Kök: -" MaxWidth="340" TextTrimming="CharacterEllipsis"
+                <StackPanel Orientation="Horizontal" ToolTip="Aranan ana klasör">
+                    <TextBlock Text="&#xE8B7;" Style="{StaticResource DurumSimgesi}"/>
+                    <TextBlock x:Name="DurumKok" Text="Kök: -" MaxWidth="340" TextTrimming="CharacterEllipsis"
                            ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                </StackPanel>
             </StatusBarItem>
             <Separator Background="{DynamicResource KenarlikFircasi}" Margin="8,0"/>
             <StatusBarItem>
-                <TextBlock x:Name="DurumDizin" Text="Dizin: Bekleniyor..." MaxWidth="360" TextTrimming="CharacterEllipsis"
+                <StackPanel Orientation="Horizontal" ToolTip="Dosya ve belge dizininin durumu">
+                    <TextBlock Text="&#xE721;" Style="{StaticResource DurumSimgesi}"/>
+                    <TextBlock x:Name="DurumDizin" Text="Dizin: Bekleniyor..." MaxWidth="360" TextTrimming="CharacterEllipsis"
                            ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                </StackPanel>
             </StatusBarItem>
             <Separator Background="{DynamicResource KenarlikFircasi}" Margin="8,0"/>
             <StatusBarItem>
-                <TextBlock x:Name="DurumBilgisi" Text="Hazır" TextTrimming="CharacterEllipsis"
+                <DockPanel ToolTip="İşlem durumu">
+                    <TextBlock Text="&#xE946;" DockPanel.Dock="Left" Style="{StaticResource DurumSimgesi}"/>
+                    <TextBlock x:Name="DurumBilgisi" Text="Hazır" TextTrimming="CharacterEllipsis"
                            ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                </DockPanel>
             </StatusBarItem>
         </StatusBar>
     </Grid>

@@ -15,15 +15,15 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
         <WrapPanel Grid.Row="0" Margin="0,0,0,8" VerticalAlignment="Center">
-            <Button Content="&#xE80A;" Style="{StaticResource SimgeDugme}" ToolTip="Izgara 2×2"
+            <Button Content="&#xE80A;" Style="{StaticResource SimgeDugme}" ToolTip="Izgara 2×2" AutomationProperties.Name="Izgara 2×2"
                     Click="Izgara_Click" Margin="0,0,6,4"/>
-            <Button Content="&#xE8A9;" Style="{StaticResource SimgeDugme}" ToolTip="Izgara 1×3"
+            <Button Content="&#xE8A9;" Style="{StaticResource SimgeDugme}" ToolTip="Izgara 1×3" AutomationProperties.Name="Izgara 1×3"
                     Click="UcIzgara_Click" Margin="0,0,6,4"/>
-            <Button Content="&#xE9E9;" Style="{StaticResource SimgeDugme}" ToolTip="Izgara 1×2"
+            <Button Content="&#xE9E9;" Style="{StaticResource SimgeDugme}" ToolTip="Izgara 1×2" AutomationProperties.Name="Izgara 1×2"
                     Click="IkiIzgara_Click" Margin="0,0,6,4"/>
-            <Button Content="&#xE734;" Style="{StaticResource SimgeDugme}" ToolTip="Odak görünümü"
+            <Button Content="&#xE734;" Style="{StaticResource SimgeDugme}" ToolTip="Odak görünümü" AutomationProperties.Name="Odak görünümü"
                     Click="Odak_Click" Margin="0,0,6,4"/>
-            <Button Content="&#xE8A5;" Style="{StaticResource SimgeDugme}" ToolTip="Tek görünüm"
+            <Button Content="&#xE8A5;" Style="{StaticResource SimgeDugme}" ToolTip="Tek görünüm" AutomationProperties.Name="Tek görünüm"
                     Click="Tek_Click" Margin="0,0,14,4"/>
             <TextBlock Text="Ses:" VerticalAlignment="Center" Margin="0,0,5,4" Foreground="{DynamicResource SolukMetinFircasi}"/>
             <ComboBox x:Name="SesKanaliSecici" ToolTip="Sesi duyulacak kamera açısını seçer" Width="130" Margin="0,0,12,4"
@@ -79,7 +79,7 @@
 
         <DockPanel Grid.Row="2" Margin="0,8,0,0">
             <Button x:Name="OynatDurdurDugmesi" Style="{StaticResource VlcOynatDugmesi}" DockPanel.Dock="Left"
-                    Content="&#xE768;" ToolTip="Oynat / Duraklat" Click="OynatDurdur_Click"
+                    Content="&#xE768;" ToolTip="Oynat / Duraklat" AutomationProperties.Name="Oynat / Duraklat" Click="OynatDurdur_Click"
                     Margin="0,0,10,0"/>
             <TextBlock x:Name="ZamanMetni" DockPanel.Dock="Right" Text="00:00 / 00:00"
                        VerticalAlignment="Center" Margin="10,0,0,0" Foreground="{DynamicResource SolukMetinFircasi}"

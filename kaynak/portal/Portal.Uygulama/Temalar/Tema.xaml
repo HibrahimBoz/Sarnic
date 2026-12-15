@@ -13,12 +13,60 @@
     <!-- Simge Yazı Tipi -->
     <FontFamily x:Key="SimgeYaziTipi">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 
+    <!-- Klavye odak çerçevesi: Tab ile gezerken hangi denetimin seçili olduğunu
+         vurgu renginde gösterir. Fareyle tıklamada görünmez. -->
+    <Style x:Key="OdakCercevesi">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="-3" RadiusX="7" RadiusY="7"
+                               Stroke="{DynamicResource VurguFircasi}" StrokeThickness="2"
+                               SnapsToDevicePixels="True"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Liste satırları için içe çizilen odak çerçevesi (kaydırma alanında kırpılmasın) -->
+    <Style x:Key="SatirOdakCercevesi">
+        <Setter Property="Control.Template">
+            <Setter.Value>
+                <ControlTemplate>
+                    <Rectangle Margin="1" RadiusX="4" RadiusY="4"
+                               Stroke="{DynamicResource VurguFircasi}" StrokeThickness="1.5"
+                               SnapsToDevicePixels="True"/>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Durum çubuğundaki alan simgeleri -->
+    <Style x:Key="DurumSimgesi" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontFamily" Value="{DynamicResource SimgeYaziTipi}"/>
+        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
+        <Setter Property="Margin" Value="0,0,6,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <!-- Sonuç satırlarındaki dosya türü simgesi -->
+    <Style x:Key="TurSimgesiStili" TargetType="{x:Type TextBlock}">
+        <Setter Property="FontFamily" Value="{DynamicResource SimgeYaziTipi}"/>
+        <Setter Property="FontSize" Value="14"/>
+        <Setter Property="Foreground" Value="{DynamicResource VurguFircasi}"/>
+        <Setter Property="Width" Value="18"/>
+        <Setter Property="Margin" Value="0,0,8,0"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="TextAlignment" Value="Center"/>
+    </Style>
+
     <!-- ================================================================= -->
     <!-- 2. ÖZEL STİL ANAHTARLARI (SimgeDugme, BirincilDugme, Vlc...)       -->
     <!-- ================================================================= -->
 
     <!-- Birincil Düğme: vurgu dolgu, kontrastlı metin -->
     <Style x:Key="BirincilDugme" TargetType="{x:Type Button}">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCercevesi}"/>
         <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
         <Setter Property="ToolTipService.InitialShowDelay" Value="400"/>
         <Setter Property="Background" Value="{DynamicResource VurguFircasi}"/>
@@ -60,6 +108,7 @@
 
     <!-- Simge Düğmesi: Şeffaf zemin, 36x36, hover'da Yuzey2Fircasi -->
     <Style x:Key="SimgeDugme" TargetType="{x:Type Button}">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCercevesi}"/>
         <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
         <Setter Property="ToolTipService.InitialShowDelay" Value="400"/>
         <Setter Property="Width" Value="36"/>
@@ -98,6 +147,7 @@
 
     <!-- VLC Düğmesi: Şeffaf zemin, 40x40, simge MetinFircasi, hover VurguFircasi, yuvarlak zemin Yuzey2Fircasi -->
     <Style x:Key="VlcDugme" TargetType="{x:Type Button}">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCercevesi}"/>
         <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
         <Setter Property="ToolTipService.InitialShowDelay" Value="400"/>
         <Setter Property="Width" Value="40"/>
@@ -136,6 +186,7 @@
 
     <!-- VLC Oynat Düğmesi: 52x52 daire, VurguFircasi dolgulu, kontrastlı simge -->
     <Style x:Key="VlcOynatDugmesi" TargetType="{x:Type Button}">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCercevesi}"/>
         <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
         <Setter Property="ToolTipService.InitialShowDelay" Value="400"/>
         <Setter Property="Width" Value="52"/>
@@ -262,6 +313,7 @@
 
     <!-- Button -->
     <Style TargetType="{x:Type Button}">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCercevesi}"/>
         <!-- Pasif düğmede de ipucu görünsün: neden pasif olduğunu ve ne işe yaradığını anlatır -->
         <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
         <Setter Property="ToolTipService.InitialShowDelay" Value="400"/>
@@ -376,6 +428,7 @@
 
     <!-- Seçmeli düğme (Özgün / Türkçe): varsayılan düğme görünümü, seçiliyken vurgu rengi -->
     <Style x:Key="SecmeliDugme" TargetType="{x:Type ToggleButton}">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCercevesi}"/>
         <Setter Property="Background" Value="{DynamicResource YuzeyFircasi}"/>
         <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
@@ -484,6 +537,7 @@
 
     <!-- CheckBox -->
     <Style TargetType="{x:Type CheckBox}">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCercevesi}"/>
         <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
         <Setter Property="Background" Value="{DynamicResource YuzeyFircasi}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
@@ -559,6 +613,7 @@
 
     <!-- ComboBox -->
     <Style TargetType="{x:Type ComboBox}">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCercevesi}"/>
         <Setter Property="Background" Value="{DynamicResource YuzeyFircasi}"/>
         <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
         <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
@@ -640,6 +695,7 @@
 
     <!-- ListBoxItem -->
     <Style TargetType="{x:Type ListBoxItem}">
+        <Setter Property="FocusVisualStyle" Value="{StaticResource SatirOdakCercevesi}"/>
         <Setter Property="Background" Value="Transparent"/>
         <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
         <Setter Property="Padding" Value="6,4"/>
