@@ -129,21 +129,21 @@
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Stretch">
                                         <Button x:Name="SimgeDurumunaAlDugmesi"
                                                 Style="{StaticResource PencereBaslikDugmesi}"
-                                                ToolTip="Simge durumuna küçült"
+                                                ToolTip="Simge durumuna küçült" AutomationProperties.Name="Simge durumuna küçült"
                                                 Click="SimgeDurumunaAl_Click"
                                                 WindowChrome.IsHitTestVisibleInChrome="True">
                                             <TextBlock Text="&#xE921;" FontFamily="{DynamicResource SimgeYaziTipi}" FontSize="10"/>
                                         </Button>
                                         <Button x:Name="BuyutDugmesi"
                                                 Style="{StaticResource PencereBaslikDugmesi}"
-                                                ToolTip="Ekranı kapla"
+                                                ToolTip="Ekranı kapla" AutomationProperties.Name="Ekranı kapla"
                                                 Click="BuyutGeriYukle_Click"
                                                 WindowChrome.IsHitTestVisibleInChrome="True">
                                             <TextBlock x:Name="BuyutDugmesiSimge" Text="&#xE922;" FontFamily="{DynamicResource SimgeYaziTipi}" FontSize="10"/>
                                         </Button>
                                         <Button x:Name="KapatDugmesi"
                                                 Style="{StaticResource PencereKapatDugmesi}"
-                                                ToolTip="Kapat"
+                                                ToolTip="Kapat" AutomationProperties.Name="Kapat"
                                                 Click="Kapat_Click"
                                                 WindowChrome.IsHitTestVisibleInChrome="True">
                                             <TextBlock Text="&#xE8BB;" FontFamily="{DynamicResource SimgeYaziTipi}" FontSize="10"/>

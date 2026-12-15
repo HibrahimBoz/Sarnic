@@ -326,6 +326,10 @@ public partial class AramaPenceresi : Window
                     AramaKutusunaOdaklan();
                     e.Handled = true;
                     return;
+                case Key.OemComma:
+                    AyarlariAc();
+                    e.Handled = true;
+                    return;
             }
 
             TabItem? sekme = e.Key switch
@@ -397,6 +401,15 @@ public partial class AramaPenceresi : Window
 
     private async void KokDegistirButonu_Click(object sender, RoutedEventArgs e)
     {
+        await KokSecVeDegistirAsync(this);
+    }
+
+    /// <summary>
+    /// Klasör seçtirir ve kökü değiştirir. Kök değiştiyse yeni yolu, vazgeçildiyse ya da
+    /// kök değiştirilemediyse null döner.
+    /// </summary>
+    private async Task<string?> KokSecVeDegistirAsync(Window sahip)
+    {
         var dialog = new OpenFolderDialog
         {
             Title = "Ders videoları kök klasörünü seçin",
@@ -404,10 +417,31 @@ public partial class AramaPenceresi : Window
             InitialDirectory = Directory.Exists(_kokKlasor) ? _kokKlasor : string.Empty
         };
 
-        if (dialog.ShowDialog(this) == true && !string.IsNullOrWhiteSpace(dialog.FolderName))
+        if (dialog.ShowDialog(sahip) != true || string.IsNullOrWhiteSpace(dialog.FolderName))
         {
-            await KokDegistirAsync(dialog.FolderName);
+            return null;
         }
+
+        await KokDegistirAsync(dialog.FolderName);
+        // KokDegistirAsync yalnız başarılı olunca kökü günceller.
+        return string.Equals(_kokKlasor, dialog.FolderName, StringComparison.Ordinal) ? _kokKlasor : null;
+    }
+
+    private void AyarlarDugmesi_Click(object sender, RoutedEventArgs e)
+    {
+        AyarlariAc();
+    }
+
+    private void AyarlariAc()
+    {
+        var pencere = new AyarlarPenceresi(
+            _kokKlasor,
+            () => _dizinKaynagi?.DizinKlasoru ?? DizinAyari.Coz(_kokKlasor),
+            () => KokSecVeDegistirAsync(OwnedWindows.OfType<AyarlarPenceresi>().FirstOrDefault() ?? (Window)this))
+        {
+            Owner = this
+        };
+        pencere.ShowDialog();
     }
 
     /// <summary>
@@ -2015,6 +2049,10 @@ public sealed class DosyaGorunumu(DosyaSonucu sonuc)
     public DateTime Degisme => Sonuc.Degisme;
     public string DegismeMetni => Sonuc.Degisme.ToString("dd.MM.yyyy HH:mm");
     public string Tur => Sonuc.Tur;
+    public DosyaTuruGrubu TurGrubu => DosyaTuru.Belirle(Sonuc.Uzanti, Sonuc.Tur);
+    public string TurSimgesi => DosyaTuru.Simge(TurGrubu);
+    public string TurAciklamasi => DosyaTuru.Aciklama(TurGrubu, Sonuc.Uzanti);
+    public string KisaTarih => Sonuc.Degisme.ToString("dd.MM.yyyy");
     public string Durum => Sonuc.Durum;
     public int? SayfaSayisi => Sonuc.SayfaSayisi;
     public string? Ders => Sonuc.Ders;
@@ -2047,6 +2085,8 @@ public sealed class BelgeSonucGorunumu(IcerikSonucu sonuc)
     public (int Bas, int Uzunluk)[] Vurgular => Sonuc.Vurgular;
     public string? Ders => Sonuc.Ders;
     public string? Sha => Sonuc.Sha;
+    public string TurSimgesi => DosyaTuru.Simge(DosyaTuru.Belirle(Path.GetExtension(Sonuc.Yol)));
+    public string TurAciklamasi => DosyaTuru.Aciklama(DosyaTuru.Belirle(Path.GetExtension(Sonuc.Yol)), Path.GetExtension(Sonuc.Yol));
 
     public Visibility DersRozetiGorunurluk => !string.IsNullOrWhiteSpace(Ders) ? Visibility.Visible : Visibility.Collapsed;
     public Visibility CeviriRozetiGorunurluk => Sonuc.CevirideEslesti ? Visibility.Visible : Visibility.Collapsed;

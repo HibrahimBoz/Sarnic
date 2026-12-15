@@ -235,6 +235,84 @@ public sealed class ArayuzCilasiTestleri(WpfOturumuFixture oturum)
         });
     }
 
+    [Fact]
+    public void Tema_OdakCercevesi_KlavyeyleGezilenStillerdeTanimli()
+    {
+        oturum.StaCalistir(() =>
+        {
+            var odak = (Style)Application.Current.FindResource("OdakCercevesi");
+            var satirOdak = (Style)Application.Current.FindResource("SatirOdakCercevesi");
+
+            var varsayilan = new Button { Style = (Style)Application.Current.FindResource(typeof(Button)) };
+            Assert.Same(odak, varsayilan.FocusVisualStyle);
+
+            string[] stilAnahtarlari = ["BirincilDugme", "SimgeDugme", "SimgeliDugme", "VlcDugme", "VlcOynatDugmesi"];
+            foreach (string anahtar in stilAnahtarlari)
+            {
+                var dugme = new Button { Style = (Style)Application.Current.FindResource(anahtar) };
+                Assert.Same(odak, dugme.FocusVisualStyle);
+            }
+
+            var satir = new ListBoxItem { Style = (Style)Application.Current.FindResource(typeof(ListBoxItem)) };
+            Assert.Same(satirOdak, satir.FocusVisualStyle);
+        });
+    }
+
+    [Fact]
+    public void DosyaGorunumu_TurSimgesiVeAciklamasi_UzantiyaGoreGelir()
+    {
+        var pdf = new DosyaGorunumu(new Portal.Cekirdek.Dizin.DosyaSonucu(
+            1, @"C:\ornek\rapor.pdf", "rapor.pdf", @"C:\ornek", "pdf", 2048,
+            new DateTime(2026, 12, 15, 9, 30, 0), "belge", "tamam", 3, null, null));
+        Assert.Equal("\uEA90", pdf.TurSimgesi);
+        Assert.Equal("PDF belgesi", pdf.TurAciklamasi);
+        Assert.Equal("15.12.2026", pdf.KisaTarih);
+
+        var tablo = new DosyaGorunumu(new Portal.Cekirdek.Dizin.DosyaSonucu(
+            2, @"C:\ornek\liste.xlsx", "liste.xlsx", @"C:\ornek", "xlsx", 10,
+            DateTime.Now, "belge", "tamam", null, null, null));
+        Assert.Equal("XLSX tablosu", tablo.TurAciklamasi);
+    }
+
+    [Fact]
+    public void AyarlarPenceresi_TemaSecimiEtkinTemayiIzler_YollarVeSurumGorunur()
+    {
+        oturum.StaCalistir(() =>
+        {
+            TemaYoneticisi.Uygula(KokYapilandirma.TemaKoyu);
+            string kok = Path.Combine(Path.GetTempPath(), "SarnicAyarTesti_" + Guid.NewGuid().ToString("N"));
+            string dizin = Path.Combine(kok, "_sarnic");
+            try
+            {
+                var pencere = new AyarlarPenceresi(kok, () => dizin, () => Task.FromResult<string?>(null));
+                pencere.Show();
+                DispatcherPompa.OlaylariIsle();
+
+                Assert.Equal(kok, pencere.KokYoluKutusu.Text);
+                Assert.Equal(dizin, pencere.DizinYoluKutusu.Text);
+                Assert.StartsWith(UrunAdi.Etkin, pencere.SurumMetni.Text);
+                Assert.Contains("sürüm", pencere.SurumMetni.Text);
+                Assert.True(pencere.KoyuTemaDugmesi.IsChecked);
+                Assert.False(pencere.AcikTemaDugmesi.IsChecked);
+
+                // Tema başka yerden değişse de seçim düğmeleri izlemeli (dosyaya yazmadan dene)
+                TemaYoneticisi.Uygula(KokYapilandirma.TemaAcik);
+                DispatcherPompa.OlaylariIsle();
+                Assert.True(pencere.AcikTemaDugmesi.IsChecked);
+                Assert.False(pencere.KoyuTemaDugmesi.IsChecked);
+
+                // Esc pencereyi kapatır
+                GirdiYardimcisi.TusaBas(pencere, pencere, Key.Escape);
+                DispatcherPompa.OlaylariIsle();
+                Assert.False(pencere.IsVisible);
+            }
+            finally
+            {
+                TemaYoneticisi.Uygula(KokYapilandirma.TemaKoyu);
+            }
+        });
+    }
+
     private static Color FircaRengi(string anahtar)
     {
         var firca = Assert.IsType<SolidColorBrush>(Application.Current.FindResource(anahtar));

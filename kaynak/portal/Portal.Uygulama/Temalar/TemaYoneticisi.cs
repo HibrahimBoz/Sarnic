@@ -82,11 +82,19 @@ public static class TemaYoneticisi
     /// </summary>
     public static void DegistirVeKaydet()
     {
-        string yeni = AcikMi ? KokYapilandirma.TemaKoyu : KokYapilandirma.TemaAcik;
-        Uygula(yeni);
+        SecVeKaydet(AcikMi ? KokYapilandirma.TemaKoyu : KokYapilandirma.TemaAcik);
+    }
+
+    /// <summary>
+    /// Verilen temayı uygular ve kullanici.json dosyasına yazar (Ayarlar penceresi kullanır).
+    /// </summary>
+    public static void SecVeKaydet(string tema)
+    {
+        tema = KokYapilandirma.TemaAdiniDuzelt(tema);
+        Uygula(tema);
         try
         {
-            KokYapilandirma.TemaKaydet(yeni);
+            KokYapilandirma.TemaKaydet(tema);
         }
         catch
         {

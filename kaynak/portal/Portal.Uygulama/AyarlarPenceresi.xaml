@@ -1,0 +1,123 @@
+<Window x:Class="Portal.Uygulama.AyarlarPenceresi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource PortalDiyalog}"
+        Title="Ayarlar"
+        Width="560"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        PreviewKeyDown="Pencere_PreviewKeyDown">
+    <Window.Resources>
+        <Style x:Key="BolumBasligi" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <Style x:Key="BolumAciklamasi" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,0,0,8"/>
+        </Style>
+        <Style x:Key="YolMetni" TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="FontFamily" Value="Consolas, monospace"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Height" Value="32"/>
+        </Style>
+        <Style x:Key="Bolum" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{DynamicResource YuzeyFircasi}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="6"/>
+            <Setter Property="Padding" Value="14,12"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="20,16,20,16">
+
+        <!-- Görünüm -->
+        <Border Style="{StaticResource Bolum}">
+            <StackPanel>
+                <TextBlock Text="Görünüm" Style="{StaticResource BolumBasligi}"/>
+                <TextBlock Text="Seçim hemen uygulanır ve bir sonraki açılışta da kullanılır."
+                           Style="{StaticResource BolumAciklamasi}"/>
+                <StackPanel Orientation="Horizontal">
+                    <ToggleButton x:Name="KoyuTemaDugmesi" Style="{StaticResource SecmeliDugme}"
+                                  Width="120" Height="34" Margin="0,0,8,0"
+                                  AutomationProperties.Name="Koyu tema"
+                                  Click="KoyuTemaDugmesi_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE708;" FontFamily="{DynamicResource SimgeYaziTipi}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Koyu" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ToggleButton>
+                    <ToggleButton x:Name="AcikTemaDugmesi" Style="{StaticResource SecmeliDugme}"
+                                  Width="120" Height="34"
+                                  AutomationProperties.Name="Açık tema"
+                                  Click="AcikTemaDugmesi_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE706;" FontFamily="{DynamicResource SimgeYaziTipi}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Açık" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </ToggleButton>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Çeviri -->
+        <Border Style="{StaticResource Bolum}">
+            <StackPanel>
+                <TextBlock Text="Çeviri" Style="{StaticResource BolumBasligi}"/>
+                <CheckBox x:Name="CeviriKutusu"
+                          Content="Belge ve videoları Türkçe çeviriyle aç"
+                          ToolTip="Çevirisi olan belge ve videolar açılırken Türkçe metin gösterilir. Pencerede istediğiniz an özgün metne dönebilirsiniz."
+                          Click="CeviriKutusu_Click"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Klasörler -->
+        <Border Style="{StaticResource Bolum}">
+            <StackPanel>
+                <TextBlock Text="Kök klasör" Style="{StaticResource BolumBasligi}"/>
+                <TextBlock Text="Dersler ve belgeler bu klasörde aranır. Değiştirince dizin yeniden oluşturulur."
+                           Style="{StaticResource BolumAciklamasi}"/>
+                <DockPanel Margin="0,0,0,14">
+                    <Button x:Name="KokDegistirDugmesi" DockPanel.Dock="Right"
+                            Style="{StaticResource SimgeliDugme}" Tag="&#xE8DA;"
+                            Content="Değiştir…" Height="32" Padding="12,0" Margin="8,0,0,0"
+                            ToolTip="Başka bir kök klasör seçer"
+                            Click="KokDegistirDugmesi_Click"/>
+                    <TextBox x:Name="KokYoluKutusu" Style="{StaticResource YolMetni}"
+                             AutomationProperties.Name="Kök klasör yolu"/>
+                </DockPanel>
+
+                <TextBlock Text="Dizin klasörü" Style="{StaticResource BolumBasligi}"/>
+                <TextBlock Text="Dosya ve belge dizini burada tutulur. Yerini paket ayarı belirler."
+                           Style="{StaticResource BolumAciklamasi}"/>
+                <DockPanel>
+                    <Button x:Name="DizinAcDugmesi" DockPanel.Dock="Right"
+                            Style="{StaticResource SimgeliDugme}" Tag="&#xE838;"
+                            Content="Klasörü aç" Height="32" Padding="12,0" Margin="8,0,0,0"
+                            ToolTip="Dizin klasörünü Dosya Gezgini'nde açar"
+                            Click="DizinAcDugmesi_Click"/>
+                    <TextBox x:Name="DizinYoluKutusu" Style="{StaticResource YolMetni}"
+                             AutomationProperties.Name="Dizin klasörü yolu"/>
+                </DockPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Alt çubuk: sürüm bilgisi ve Kapat -->
+        <DockPanel Margin="0,4,0,0">
+            <Button x:Name="KapatDugmesi" DockPanel.Dock="Right" Style="{StaticResource BirincilDugme}"
+                    Content="Kapat" MinWidth="96" Height="34" IsDefault="True" IsCancel="True"
+                    Click="KapatDugmesi_Click"/>
+            <TextBlock x:Name="SurumMetni" VerticalAlignment="Center" FontSize="11.5"
+                       Foreground="{DynamicResource SolukMetinFircasi}" TextWrapping="Wrap"/>
+        </DockPanel>
+    </StackPanel>
+</Window>
