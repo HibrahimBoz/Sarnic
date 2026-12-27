@@ -1,48 +1,367 @@
-<!-- Tasarım fikri: Sarnıç kemer mimarisini işleme gücünü simgeleyen dişli çark ve havuza akan yapılandırılmış veri şeritleriyle birleştirerek transkript, OCR ve çeviri atölyesini simgeler. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
-  <!-- Arka Plan: Koyu Petrol / Lacivert Yuvarlatılmış Kare -->
-  <rect width="256" height="256" rx="48" fill="#0D2230"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <filter id="tonozAtolyeShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#0E0602" flood-opacity="0.54"/>
+    </filter>
+    <filter id="tonozAtolyeBeam" x="-35%" y="-25%" width="170%" height="150%">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+    <filter id="tonozAtolyeGlow" x="-45%" y="-45%" width="190%" height="190%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
 
-  <!-- Su Altı Sütun Yansımaları -->
-  <rect x="62" y="184" width="16" height="28" rx="2" fill="#1B4255"/>
-  <rect x="178" y="184" width="16" height="28" rx="2" fill="#1B4255"/>
+    <!-- Warm weathered sandstone & bronze arch portal -->
+    <linearGradient id="taStoneOuter" x1="12%" y1="4%" x2="88%" y2="96%">
+      <stop offset="0%" stop-color="#8C6E52"/>
+      <stop offset="22%" stop-color="#59412E"/>
+      <stop offset="56%" stop-color="#35251A"/>
+      <stop offset="86%" stop-color="#1E140E"/>
+      <stop offset="100%" stop-color="#453021"/>
+    </linearGradient>
+    <linearGradient id="taStoneRim" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#EAD0AE" stop-opacity="0.88"/>
+      <stop offset="32%" stop-color="#A6825E" stop-opacity="0.5"/>
+      <stop offset="72%" stop-color="#1A0F08" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#8B633F" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="taSillTop" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#9A724B"/>
+      <stop offset="50%" stop-color="#61422A"/>
+      <stop offset="100%" stop-color="#301E12"/>
+    </linearGradient>
+    <linearGradient id="taSillFront" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2A1A10"/>
+      <stop offset="35%" stop-color="#523724"/>
+      <stop offset="65%" stop-color="#472F1E"/>
+      <stop offset="100%" stop-color="#20130B"/>
+    </linearGradient>
+    <linearGradient id="taReveal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1A0C06"/>
+      <stop offset="55%" stop-color="#321A0E"/>
+      <stop offset="100%" stop-color="#150904"/>
+    </linearGradient>
 
-  <!-- Yapılandırılmış Veri Şeritleri / Dizinleme Blokları (İşlenen Havuz) -->
-  <!-- 1. Seviye: Aktif İşleme ve Segmentasyon Şeridi -->
-  <rect x="44" y="179" width="46" height="10" rx="5" fill="#00BFA5"/>
-  <rect x="98" y="179" width="60" height="10" rx="5" fill="#5CF2D6"/>
-  <rect x="166" y="179" width="46" height="10" rx="5" fill="#00BFA5"/>
+    <!-- Warm terracotta-brick Basilica Cistern interior -->
+    <radialGradient id="taHallBg" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#66381A"/>
+      <stop offset="40%" stop-color="#361B0C"/>
+      <stop offset="78%" stop-color="#1B0C05"/>
+      <stop offset="100%" stop-color="#0C0502"/>
+    </radialGradient>
+    <radialGradient id="taVaultDome" cx="50%" cy="36%" r="60%">
+      <stop offset="0%" stop-color="#BA6334"/>
+      <stop offset="52%" stop-color="#6E3016"/>
+      <stop offset="100%" stop-color="#341409"/>
+    </radialGradient>
+    <linearGradient id="taVaultFront" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#E89458"/>
+      <stop offset="48%" stop-color="#AE532B"/>
+      <stop offset="100%" stop-color="#5E2712"/>
+    </linearGradient>
+    <linearGradient id="taVaultMid" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#C6703E"/>
+      <stop offset="55%" stop-color="#7B371B"/>
+      <stop offset="100%" stop-color="#3D190B"/>
+    </linearGradient>
+    <linearGradient id="taVaultFar" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#8F4B26"/>
+      <stop offset="100%" stop-color="#2E1308"/>
+    </linearGradient>
 
-  <!-- 2. Seviye: Transkript ve OCR Metin Satırları -->
-  <rect x="62" y="202" width="60" height="8" rx="4" fill="#00BFA5"/>
-  <rect x="134" y="202" width="60" height="8" rx="4" fill="#00BFA5"/>
+    <!-- Warm honey-limestone columns -->
+    <linearGradient id="taColLeft" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4C2D18"/>
+      <stop offset="28%" stop-color="#9A693E"/>
+      <stop offset="68%" stop-color="#EFCE9A"/>
+      <stop offset="88%" stop-color="#FFF3D4"/>
+      <stop offset="100%" stop-color="#C9925B"/>
+    </linearGradient>
+    <linearGradient id="taColRight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#C9925B"/>
+      <stop offset="12%" stop-color="#FFF3D4"/>
+      <stop offset="32%" stop-color="#EFCE9A"/>
+      <stop offset="72%" stop-color="#9A693E"/>
+      <stop offset="100%" stop-color="#4C2D18"/>
+    </linearGradient>
+    <linearGradient id="taColMidL" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#361E0F"/>
+      <stop offset="55%" stop-color="#875833"/>
+      <stop offset="90%" stop-color="#E0AE73"/>
+      <stop offset="100%" stop-color="#9B683B"/>
+    </linearGradient>
+    <linearGradient id="taColMidR" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9B683B"/>
+      <stop offset="10%" stop-color="#E0AE73"/>
+      <stop offset="45%" stop-color="#875833"/>
+      <stop offset="100%" stop-color="#361E0F"/>
+    </linearGradient>
+    <linearGradient id="taColFar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2C170B"/>
+      <stop offset="50%" stop-color="#764928"/>
+      <stop offset="100%" stop-color="#2C170B"/>
+    </linearGradient>
 
-  <!-- 3. Seviye: Dizinlenmiş Veri Tabanı Tabanı -->
-  <rect x="92" y="222" width="72" height="8" rx="4" fill="#1B4255"/>
+    <!-- Warm sun-gold oculus beam, lantern uplights & molten amber water -->
+    <linearGradient id="taBeamGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#FFF7D6" stop-opacity="0.9"/>
+      <stop offset="30%" stop-color="#FFCA6A" stop-opacity="0.44"/>
+      <stop offset="74%" stop-color="#E88825" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#C46212" stop-opacity="0.04"/>
+    </linearGradient>
+    <radialGradient id="taLanternGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF8D4" stop-opacity="1"/>
+      <stop offset="38%" stop-color="#FFB940" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="#E06D10" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="taWaterBase" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#2E1609"/>
+      <stop offset="28%" stop-color="#47230D"/>
+      <stop offset="68%" stop-color="#291307"/>
+      <stop offset="100%" stop-color="#170A03"/>
+    </linearGradient>
+    <radialGradient id="taWaterPool" cx="50%" cy="54%" r="54%">
+      <stop offset="0%" stop-color="#FFF3BC" stop-opacity="0.94"/>
+      <stop offset="26%" stop-color="#FFAE3C" stop-opacity="0.68"/>
+      <stop offset="62%" stop-color="#B85610" stop-opacity="0.36"/>
+      <stop offset="100%" stop-color="#381606" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="taColRefl" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#F7C77A" stop-opacity="0.64"/>
+      <stop offset="100%" stop-color="#7D3B10" stop-opacity="0.16"/>
+    </linearGradient>
 
-  <!-- Sarnıç Taş Kemer ve Sütunları (Sıcak Açık Bej) -->
-  <path d="M 58 180 L 58 110 A 70 70 0 0 1 198 110 L 198 180 L 174 180 L 174 110 A 46 46 0 0 0 82 110 L 82 180 Z" fill="#F4E8CF"/>
-  <!-- Sütun Başlıkları (İmpost / Başlık Blokları) -->
-  <rect x="50" y="104" width="38" height="12" rx="3" fill="#F4E8CF"/>
-  <rect x="168" y="104" width="38" height="12" rx="3" fill="#F4E8CF"/>
-  <!-- Sütun Kaideleri -->
-  <rect x="52" y="172" width="34" height="10" rx="2" fill="#F4E8CF"/>
-  <rect x="170" y="172" width="34" height="10" rx="2" fill="#F4E8CF"/>
+    <clipPath id="taPortalClip">
+      <path d="M 194,868 L 194,486 A 318,318 0 0 1 830,486 L 830,868 Z"/>
+    </clipPath>
+  </defs>
 
-  <!-- Kemere ve Havuza Akan Dikey Veri Akışı / İşleme Hatları -->
-  <line x1="114" y1="154" x2="114" y2="172" stroke="#00BFA5" stroke-width="8" stroke-linecap="round"/>
-  <line x1="128" y1="154" x2="128" y2="172" stroke="#5CF2D6" stroke-width="8" stroke-linecap="round"/>
-  <line x1="142" y1="154" x2="142" y2="172" stroke="#00BFA5" stroke-width="8" stroke-linecap="round"/>
+  <!-- 1. MONUMENTAL WARM STONE-BRONZE ARCH PORTAL -->
+  <g filter="url(#tonozAtolyeShadow)">
+    <path d="M 104,894 L 104,486 A 408,408 0 0 1 920,486 L 920,894 Z" fill="url(#taStoneOuter)"/>
 
-  <!-- Atölye İşleme Motoru: 6 Dişli Çark -->
-  <g fill="#5CF2D6">
-    <rect x="118" y="76" width="20" height="76" rx="3"/>
-    <rect x="118" y="76" width="20" height="76" rx="3" transform="rotate(60 128 114)"/>
-    <rect x="118" y="76" width="20" height="76" rx="3" transform="rotate(120 128 114)"/>
-    <circle cx="128" cy="114" r="26"/>
+    <g stroke="#24140B" stroke-width="2.8" opacity="0.74">
+      <line x1="822.1" y1="385.3" x2="900.0" y2="359.9"/>
+      <line x1="775.7" y1="294.4" x2="842.1" y2="246.2"/>
+      <line x1="703.6" y1="222.3" x2="751.8" y2="155.9"/>
+      <line x1="612.7" y1="175.9" x2="638.1" y2="98.0"/>
+      <line x1="411.3" y1="175.9" x2="385.9" y2="98.0"/>
+      <line x1="320.4" y1="222.3" x2="272.2" y2="155.9"/>
+      <line x1="248.3" y1="294.4" x2="181.9" y2="246.2"/>
+      <line x1="201.9" y1="385.3" x2="124.0" y2="359.9"/>
+      <line x1="104" y1="564" x2="186" y2="564"/>
+      <line x1="104" y1="646" x2="186" y2="646"/>
+      <line x1="104" y1="728" x2="186" y2="728"/>
+      <line x1="104" y1="810" x2="186" y2="810"/>
+      <line x1="838" y1="564" x2="920" y2="564"/>
+      <line x1="838" y1="646" x2="920" y2="646"/>
+      <line x1="838" y1="728" x2="920" y2="728"/>
+      <line x1="838" y1="810" x2="920" y2="810"/>
+    </g>
+
+    <path d="M 106,892 L 106,486 A 406,406 0 0 1 918,486 L 918,892"
+          fill="none" stroke="url(#taStoneRim)" stroke-width="4"/>
+
+    <!-- Projecting central keystone crown -->
+    <path d="M 455,82 Q 512,68 569,82 L 557,164 Q 512,158 467,164 Z" fill="#826042" stroke="#26160C" stroke-width="2.5"/>
+    <path d="M 461,84 Q 512,72 563,84" fill="none" stroke="#F6E2C4" stroke-width="3" opacity="0.9"/>
+
+    <!-- Springline impost moldings -->
+    <path d="M 90,474 L 194,474 L 194,492 L 186,502 L 102,502 L 90,490 Z" fill="#6F5138" stroke="#221209" stroke-width="2"/>
+    <line x1="94" y1="477" x2="191" y2="477" stroke="#E8C9A2" stroke-width="2.5" opacity="0.78"/>
+    <path d="M 830,474 L 934,474 L 934,490 L 922,502 L 838,502 L 830,492 Z" fill="#5D412C" stroke="#221209" stroke-width="2"/>
+    <line x1="833" y1="477" x2="930" y2="477" stroke="#D1AE85" stroke-width="2.5" opacity="0.64"/>
+
+    <path d="M 184,872 L 184,486 A 328,328 0 0 1 840,486 L 840,872 Z" fill="url(#taReveal)"/>
+
+    <!-- Projecting stone sill -->
+    <path d="M 120,868 L 904,868 L 938,902 L 86,902 Z" fill="url(#taSillTop)"/>
+    <path d="M 86,902 L 938,902 L 938,936 Q 938,948 926,948 L 98,948 Q 86,948 86,936 Z" fill="url(#taSillFront)"/>
+    <g stroke="#221208" stroke-width="2.4" opacity="0.72">
+      <line x1="364" y1="868" x2="346" y2="902"/>
+      <line x1="346" y1="902" x2="346" y2="948"/>
+      <line x1="660" y1="868" x2="678" y2="902"/>
+      <line x1="678" y1="902" x2="678" y2="948"/>
+    </g>
+    <line x1="92" y1="903" x2="932" y2="903" stroke="#D9AE7F" stroke-width="2.5" opacity="0.62"/>
+    <line x1="124" y1="869" x2="900" y2="869" stroke="#FFBC52" stroke-width="2.2" opacity="0.52"/>
   </g>
-  <!-- Çark Merkez Yuvası (İç Boşluk) -->
-  <circle cx="128" cy="114" r="13" fill="#0D2230"/>
-  <!-- Çark Göbek Vurgusu -->
-  <circle cx="128" cy="114" r="5" fill="#1B4255"/>
+
+  <!-- 2. WARM TERRACOTTA-VAULTED WORKSHOP CISTERN HALL (true VP=512,562) -->
+  <g clip-path="url(#taPortalClip)">
+    <rect x="194" y="164" width="636" height="708" fill="url(#taHallBg)"/>
+
+    <!-- 2A. MOLTEN GOLDEN WATER FLOOR & MIRRORED REFLECTIONS (drawn BEFORE columns) -->
+    <rect x="194" y="636" width="636" height="234" fill="url(#taWaterBase)"/>
+    <rect x="194" y="628" width="636" height="24" fill="#2A1308" opacity="0.76"/>
+    <ellipse cx="512" cy="762" rx="272" ry="92" fill="url(#taWaterPool)"/>
+
+    <!-- Reflections of Tier 3 & Tier 2 columns -->
+    <g opacity="0.34">
+      <rect x="407" y="692" width="28" height="96" fill="url(#taColFar)"/>
+      <rect x="589" y="692" width="28" height="96" fill="url(#taColFar)"/>
+    </g>
+    <g opacity="0.48">
+      <rect x="348" y="725" width="40" height="143" fill="url(#taColMidL)"/>
+      <rect x="636" y="725" width="40" height="143" fill="url(#taColMidR)"/>
+    </g>
+    <!-- Vertical golden reflection streaks of Tier 2 lantern uplights -->
+    <rect x="380" y="725" width="12" height="92" rx="6" fill="#FFBF4C" opacity="0.52" filter="url(#tonozAtolyeGlow)"/>
+    <rect x="632" y="725" width="12" height="92" rx="6" fill="#FFBF4C" opacity="0.52" filter="url(#tonozAtolyeGlow)"/>
+
+    <!-- Reflections of Foreground Hero Columns (strictly aligned x=250..314 and 710..774, below y=779) -->
+    <g opacity="0.68">
+      <path d="M 250,779 L 314,779 C 318,804 310,828 316,868 L 248,868 C 254,828 246,804 250,779 Z" fill="url(#taColRefl)"/>
+      <path d="M 710,779 L 774,779 C 778,804 770,828 776,868 L 708,868 C 714,828 706,804 710,779 Z" fill="url(#taColRefl)"/>
+    </g>
+
+    <!-- Shimmering amber water ripples -->
+    <g stroke-linecap="round">
+      <line x1="432" y1="712" x2="592" y2="712" stroke="#FFE69E" stroke-width="2.8" opacity="0.56"/>
+      <line x1="406" y1="738" x2="618" y2="738" stroke="#FFF2C6" stroke-width="3.6" opacity="0.76"/>
+      <line x1="380" y1="764" x2="644" y2="764" stroke="#FFF8DC" stroke-width="4.4" opacity="0.88"/>
+      <line x1="402" y1="790" x2="622" y2="790" stroke="#FFD070" stroke-width="3.6" opacity="0.74"/>
+      <line x1="364" y1="816" x2="660" y2="816" stroke="#F0A235" stroke-width="3.2" opacity="0.58"/>
+      <line x1="416" y1="842" x2="608" y2="842" stroke="#CC751C" stroke-width="2.6" opacity="0.44"/>
+      <line x1="226" y1="806" x2="338" y2="806" stroke="#1E0C04" stroke-width="4" opacity="0.68"/>
+      <line x1="222" y1="838" x2="342" y2="838" stroke="#1E0C04" stroke-width="5" opacity="0.74"/>
+      <line x1="686" y1="806" x2="798" y2="806" stroke="#1E0C04" stroke-width="4" opacity="0.68"/>
+      <line x1="682" y1="838" x2="802" y2="838" stroke="#1E0C04" stroke-width="5" opacity="0.74"/>
+    </g>
+
+    <!-- 2B. TIER 4 DEEPEST COLONNADE -->
+    <g opacity="0.58">
+      <path d="M 460,524 A 52,52 0 0 1 564,524 L 552,524 A 40,40 0 0 0 472,524 Z" fill="#70361A"/>
+      <rect x="456" y="524" width="18" height="141" fill="#4B2512"/>
+      <rect x="550" y="524" width="18" height="141" fill="#4B2512"/>
+    </g>
+
+    <!-- 2C. TIER 3 FAR-MID COLONNADE + WARM LANTERN UPLIGHTS -->
+    <g opacity="0.88">
+      <path d="M 366,492 Q 394,452 421,488 L 421,504 Q 396,472 366,512 Z" fill="#592612"/>
+      <path d="M 658,492 Q 630,452 603,488 L 603,504 Q 628,472 658,512 Z" fill="#592612"/>
+      <path d="M 416,488 A 96,96 0 0 1 608,488 L 592,488 A 80,80 0 0 0 432,488 Z" fill="url(#taVaultFar)"/>
+      <rect x="407" y="508" width="28" height="176" fill="url(#taColFar)"/>
+      <polygon points="399,488 443,488 436,508 406,508" fill="#82502B"/>
+      <rect x="399" y="681" width="44" height="11" rx="2" fill="#6E4122"/>
+
+      <rect x="589" y="508" width="28" height="176" fill="url(#taColFar)"/>
+      <polygon points="581,488 625,488 618,508 588,508" fill="#82502B"/>
+      <rect x="581" y="681" width="44" height="11" rx="2" fill="#6E4122"/>
+      <!-- Tier 3 warm workshop uplights -->
+      <ellipse cx="434" cy="680" rx="18" ry="24" fill="url(#taLanternGlow)" opacity="0.86"/>
+      <ellipse cx="590" cy="680" rx="18" ry="24" fill="url(#taLanternGlow)" opacity="0.86"/>
+      <ellipse cx="434" cy="682" rx="5.5" ry="8" fill="#FFF8D4"/>
+      <ellipse cx="590" cy="682" rx="5.5" ry="8" fill="#FFF8D4"/>
+    </g>
+
+    <!-- 2D. TIER 2 MIDGROUND TERRACOTTA VAULT, CEILING DOME & COLUMNS -->
+    <g>
+      <path d="M 194,456 Q 278,382 368,445 L 368,472 Q 282,418 194,492 Z" fill="#5C2814"/>
+      <path d="M 830,456 Q 746,382 656,445 L 656,472 Q 742,418 830,492 Z" fill="#5C2814"/>
+      <!-- Terracotta brick vault dome between Tier 1 & Tier 2 -->
+      <path d="M 276,376 A 236,236 0 0 1 748,376 L 662,445 A 150,150 0 0 0 362,445 Z" fill="url(#taVaultDome)"/>
+      <path d="M 332,330 A 188,188 0 0 1 692,330" fill="none" stroke="#3B1509" stroke-width="2.2" opacity="0.58"/>
+      <path d="M 352,374 A 168,168 0 0 1 672,374" fill="none" stroke="#3B1509" stroke-width="2.2" opacity="0.52"/>
+
+      <path d="M 362,445 A 150,150 0 0 1 662,445 L 640,445 A 128,128 0 0 0 384,445 Z" fill="url(#taVaultMid)"/>
+      <path d="M 384,445 A 128,128 0 0 1 640,445" fill="none" stroke="#F4B272" stroke-width="2.2" opacity="0.62"/>
+
+      <rect x="348" y="484" width="40" height="230" fill="url(#taColMidL)"/>
+      <path d="M 334,454 L 402,454 L 390,484 L 346,484 Z" fill="url(#taColMidL)"/>
+      <rect x="330" y="445" width="76" height="10" rx="2" fill="#AD7645"/>
+      <rect x="338" y="712" width="60" height="13" rx="2" fill="#82522B"/>
+      <line x1="334" y1="725" x2="402" y2="725" stroke="#FFCE73" stroke-width="2.5" opacity="0.75"/>
+
+      <rect x="636" y="484" width="40" height="230" fill="url(#taColMidR)"/>
+      <path d="M 622,454 L 690,454 L 678,484 L 634,484 Z" fill="url(#taColMidR)"/>
+      <rect x="618" y="445" width="76" height="10" rx="2" fill="#AD7645"/>
+      <rect x="626" y="712" width="60" height="13" rx="2" fill="#82522B"/>
+      <line x1="622" y1="725" x2="690" y2="725" stroke="#FFCE73" stroke-width="2.5" opacity="0.75"/>
+
+      <!-- Tier 2 warm lantern uplights (Atölye workshop signature!) -->
+      <ellipse cx="386" cy="708" rx="28" ry="36" fill="url(#taLanternGlow)" opacity="0.94"/>
+      <ellipse cx="638" cy="708" rx="28" ry="36" fill="url(#taLanternGlow)" opacity="0.94"/>
+      <ellipse cx="386" cy="712" rx="8" ry="12" fill="#FFF9DC"/>
+      <ellipse cx="638" cy="712" rx="8" ry="12" fill="#FFF9DC"/>
+    </g>
+
+    <!-- 2E. EMBEDDED WARM SUN-GOLD OCULUS IN TERRACOTTA DOME & VOLUMETRIC BEAM -->
+    <g filter="url(#tonozAtolyeBeam)">
+      <polygon points="456,244 568,244 654,762 370,762" fill="url(#taBeamGrad)"/>
+      <polygon points="480,244 544,244 592,760 432,760" fill="url(#taBeamGrad)" opacity="0.82"/>
+    </g>
+    <ellipse cx="512" cy="244" rx="62" ry="24" fill="#723519" stroke="#2D1207" stroke-width="3"/>
+    <ellipse cx="512" cy="242" rx="53" ry="18" fill="#FFD678" filter="url(#tonozAtolyeGlow)"/>
+    <ellipse cx="512" cy="242" rx="50" ry="16" fill="#FFFBEB"/>
+
+    <!-- 2F. TIER 1 FOREGROUND TERRACOTTA BRICK VAULT ARCH & SIDE RIBS -->
+    <path d="M 194,394 Q 216,374 246,376 L 246,406 Q 218,408 194,432 Z" fill="#6E3018"/>
+    <path d="M 830,394 Q 808,374 778,376 L 778,406 Q 806,408 830,432 Z" fill="#6E3018"/>
+    <path d="M 300,376 A 212,212 0 0 1 724,376 L 700,376 A 188,188 0 0 0 324,376 Z" fill="url(#taVaultFront)"/>
+    <!-- Fine radial Byzantine terracotta brick courses around center (512,376) -->
+    <g stroke="#341208" stroke-width="2.2" opacity="0.7">
+      <line x1="326.9" y1="343.4" x2="303.2" y2="339.2"/>
+      <line x1="335.3" y1="311.7" x2="312.8" y2="303.5"/>
+      <line x1="349.2" y1="282.0" x2="328.4" y2="270.0"/>
+      <line x1="368.0" y1="255.2" x2="349.6" y2="239.7"/>
+      <line x1="391.2" y1="232.0" x2="375.7" y2="213.6"/>
+      <line x1="418.0" y1="213.2" x2="406.0" y2="192.4"/>
+      <line x1="447.7" y1="199.3" x2="439.5" y2="176.8"/>
+      <line x1="479.4" y1="190.9" x2="475.2" y2="167.2"/>
+      <line x1="544.6" y1="190.9" x2="548.8" y2="167.2"/>
+      <line x1="576.3" y1="199.3" x2="584.5" y2="176.8"/>
+      <line x1="606.0" y1="213.2" x2="618.0" y2="192.4"/>
+      <line x1="632.8" y1="232.0" x2="648.3" y2="213.6"/>
+      <line x1="656.0" y1="255.2" x2="674.4" y2="239.7"/>
+      <line x1="674.8" y1="282.0" x2="695.6" y2="270.0"/>
+      <line x1="688.7" y1="311.7" x2="711.2" y2="303.5"/>
+      <line x1="697.1" y1="343.4" x2="720.8" y2="339.2"/>
+    </g>
+    <path d="M 324,376 A 188,188 0 0 1 700,376" fill="none" stroke="#FAC688" stroke-width="2.8" opacity="0.78"/>
+
+    <!-- 2G. TIER 1 HERO FOREGROUND WARM LIMESTONE COLUMNS -->
+    <g>
+      <path d="M 230,763 L 334,763 L 338,779 L 226,779 Z" fill="url(#taColLeft)" stroke="#381D0D" stroke-width="1.8"/>
+      <rect x="238" y="750" width="88" height="14" rx="5" fill="url(#taColLeft)"/>
+      <rect x="250" y="440" width="64" height="312" fill="url(#taColLeft)"/>
+      <g stroke="#5C3419" stroke-width="2" opacity="0.34">
+        <line x1="263" y1="448" x2="263" y2="750"/>
+        <line x1="278" y1="446" x2="278" y2="750"/>
+        <line x1="293" y1="446" x2="293" y2="750"/>
+        <line x1="305" y1="448" x2="305" y2="750"/>
+      </g>
+      <line x1="310" y1="442" x2="310" y2="750" stroke="#FFF7DF" stroke-width="3" opacity="0.88"/>
+      <rect x="244" y="430" width="76" height="11" rx="5" fill="url(#taColLeft)"/>
+      <path d="M 232,390 L 332,390 C 326,410 319,422 316,430 L 248,430 C 245,422 238,410 232,390 Z" fill="url(#taColLeft)"/>
+      <circle cx="240" cy="402" r="7.5" fill="#B57E4C" stroke="#42220E" stroke-width="2"/>
+      <circle cx="324" cy="402" r="7.5" fill="#FCE7C2" stroke="#522B12" stroke-width="2"/>
+      <path d="M 282,402 C 292,408 295,418 293,430 L 271,430 C 269,418 272,408 282,402 Z" fill="#F5D9A8" opacity="0.8"/>
+      <rect x="224" y="376" width="116" height="15" rx="3" fill="url(#taColLeft)"/>
+      <line x1="229" y1="379" x2="335" y2="379" stroke="#FFF9E6" stroke-width="2.4" opacity="0.88"/>
+      <path d="M 220,779 Q 282,788 344,779" fill="none" stroke="#FFDA80" stroke-width="3.4" opacity="0.9"/>
+    </g>
+
+    <g>
+      <path d="M 690,763 L 794,763 L 798,779 L 686,779 Z" fill="url(#taColRight)" stroke="#381D0D" stroke-width="1.8"/>
+      <rect x="698" y="750" width="88" height="14" rx="5" fill="url(#taColRight)"/>
+      <rect x="710" y="440" width="64" height="312" fill="url(#taColRight)"/>
+      <g stroke="#5C3419" stroke-width="2" opacity="0.34">
+        <line x1="719" y1="448" x2="719" y2="750"/>
+        <line x1="731" y1="446" x2="731" y2="750"/>
+        <line x1="746" y1="446" x2="746" y2="750"/>
+        <line x1="761" y1="448" x2="761" y2="750"/>
+      </g>
+      <line x1="714" y1="442" x2="714" y2="750" stroke="#FFF7DF" stroke-width="3" opacity="0.88"/>
+      <rect x="704" y="430" width="76" height="11" rx="5" fill="url(#taColRight)"/>
+      <path d="M 692,390 L 792,390 C 786,410 779,422 776,430 L 708,430 C 705,422 698,410 692,390 Z" fill="url(#taColRight)"/>
+      <circle cx="700" cy="402" r="7.5" fill="#FCE7C2" stroke="#522B12" stroke-width="2"/>
+      <circle cx="784" cy="402" r="7.5" fill="#B57E4C" stroke="#42220E" stroke-width="2"/>
+      <path d="M 742,402 C 752,408 755,418 753,430 L 731,430 C 729,418 732,408 742,402 Z" fill="#F5D9A8" opacity="0.8"/>
+      <rect x="684" y="376" width="116" height="15" rx="3" fill="url(#taColRight)"/>
+      <line x1="689" y1="379" x2="795" y2="379" stroke="#FFF9E6" stroke-width="2.4" opacity="0.88"/>
+      <path d="M 680,779 Q 742,788 804,779" fill="none" stroke="#FFDA80" stroke-width="3.4" opacity="0.9"/>
+    </g>
+
+    <path d="M 194,868 L 194,486 A 318,318 0 0 1 830,486 L 830,868" fill="none" stroke="#160903" stroke-width="14" opacity="0.6"/>
+  </g>
 </svg>

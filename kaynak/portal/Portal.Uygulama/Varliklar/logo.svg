@@ -1,14 +1,365 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Sarnıç">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FB923C"/>
-      <stop offset="0.48" stop-color="#FF8800"/>
-      <stop offset="1" stop-color="#F97316"/>
+    <filter id="tonozSarnicShadow" x="-20%" y="-20%" width="140%" height="145%">
+      <feDropShadow dx="0" dy="22" stdDeviation="24" flood-color="#020810" flood-opacity="0.52"/>
+    </filter>
+    <filter id="tonozSarnicBeam" x="-35%" y="-25%" width="170%" height="150%">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+    <filter id="tonozSarnicGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+
+    <!-- Exterior Byzantine stone arch portal gradients -->
+    <linearGradient id="tsStoneOuter" x1="12%" y1="4%" x2="88%" y2="96%">
+      <stop offset="0%" stop-color="#607B93"/>
+      <stop offset="22%" stop-color="#3A5167"/>
+      <stop offset="56%" stop-color="#223548"/>
+      <stop offset="86%" stop-color="#142230"/>
+      <stop offset="100%" stop-color="#2A3F54"/>
     </linearGradient>
+    <linearGradient id="tsStoneRim" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#B9D5EA" stop-opacity="0.88"/>
+      <stop offset="32%" stop-color="#6A89A3" stop-opacity="0.48"/>
+      <stop offset="72%" stop-color="#101C28" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#4A6B86" stop-opacity="0.45"/>
+    </linearGradient>
+    <linearGradient id="tsSillTop" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#5B7E97"/>
+      <stop offset="50%" stop-color="#365066"/>
+      <stop offset="100%" stop-color="#1B2C3C"/>
+    </linearGradient>
+    <linearGradient id="tsSillFront" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1A2B3B"/>
+      <stop offset="35%" stop-color="#324B61"/>
+      <stop offset="65%" stop-color="#2B4257"/>
+      <stop offset="100%" stop-color="#13202D"/>
+    </linearGradient>
+    <linearGradient id="tsReveal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1723"/>
+      <stop offset="55%" stop-color="#182C3F"/>
+      <stop offset="100%" stop-color="#09131D"/>
+    </linearGradient>
+
+    <!-- Interior cavern & vaulted ceiling dome -->
+    <radialGradient id="tsHallBg" cx="50%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#214663"/>
+      <stop offset="40%" stop-color="#0F2438"/>
+      <stop offset="78%" stop-color="#071320"/>
+      <stop offset="100%" stop-color="#030911"/>
+    </radialGradient>
+    <radialGradient id="tsVaultDome" cx="50%" cy="36%" r="60%">
+      <stop offset="0%" stop-color="#476D88"/>
+      <stop offset="52%" stop-color="#223B50"/>
+      <stop offset="100%" stop-color="#102030"/>
+    </radialGradient>
+    <linearGradient id="tsVaultFront" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#7EA4BE"/>
+      <stop offset="48%" stop-color="#456780"/>
+      <stop offset="100%" stop-color="#1E3548"/>
+    </linearGradient>
+    <linearGradient id="tsVaultMid" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#587E99"/>
+      <stop offset="55%" stop-color="#2A465C"/>
+      <stop offset="100%" stop-color="#122434"/>
+    </linearGradient>
+    <linearGradient id="tsVaultFar" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#365770"/>
+      <stop offset="100%" stop-color="#0E1E2E"/>
+    </linearGradient>
+
+    <!-- Cylindrical marble column gradients (lit inward from central oculus) -->
+    <linearGradient id="tsColLeft" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#264057"/>
+      <stop offset="28%" stop-color="#587D96"/>
+      <stop offset="68%" stop-color="#CBE4F2"/>
+      <stop offset="88%" stop-color="#F1FAFF"/>
+      <stop offset="100%" stop-color="#8EB4CA"/>
+    </linearGradient>
+    <linearGradient id="tsColRight" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8EB4CA"/>
+      <stop offset="12%" stop-color="#F1FAFF"/>
+      <stop offset="32%" stop-color="#CBE4F2"/>
+      <stop offset="72%" stop-color="#587D96"/>
+      <stop offset="100%" stop-color="#264057"/>
+    </linearGradient>
+    <linearGradient id="tsColMidL" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#182D40"/>
+      <stop offset="55%" stop-color="#486C85"/>
+      <stop offset="90%" stop-color="#9DC3D9"/>
+      <stop offset="100%" stop-color="#587D94"/>
+    </linearGradient>
+    <linearGradient id="tsColMidR" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#587D94"/>
+      <stop offset="10%" stop-color="#9DC3D9"/>
+      <stop offset="45%" stop-color="#486C85"/>
+      <stop offset="100%" stop-color="#182D40"/>
+    </linearGradient>
+    <linearGradient id="tsColFar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#122333"/>
+      <stop offset="50%" stop-color="#385A73"/>
+      <stop offset="100%" stop-color="#122333"/>
+    </linearGradient>
+
+    <!-- Volumetric oculus beam & water mirror -->
+    <linearGradient id="tsBeamGrad" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#E8FDFF" stop-opacity="0.88"/>
+      <stop offset="30%" stop-color="#88EEFF" stop-opacity="0.42"/>
+      <stop offset="74%" stop-color="#2ECAE3" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#1DB5D1" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="tsWaterBase" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#0B2235"/>
+      <stop offset="28%" stop-color="#0E344E"/>
+      <stop offset="68%" stop-color="#082034"/>
+      <stop offset="100%" stop-color="#051320"/>
+    </linearGradient>
+    <radialGradient id="tsWaterPool" cx="50%" cy="54%" r="54%">
+      <stop offset="0%" stop-color="#D6FEFF" stop-opacity="0.92"/>
+      <stop offset="26%" stop-color="#4CE3F7" stop-opacity="0.64"/>
+      <stop offset="62%" stop-color="#1384A6" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#062134" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="tsColRefl" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#9DE4F4" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#195A78" stop-opacity="0.14"/>
+    </linearGradient>
+
+    <!-- Interior arch portal clip -->
+    <clipPath id="tsPortalClip">
+      <path d="M 194,868 L 194,486 A 318,318 0 0 1 830,486 L 830,868 Z"/>
+    </clipPath>
   </defs>
-  <rect x="4" y="4" width="248" height="248" rx="54" fill="url(#orange)" stroke="#7C2D12" stroke-opacity=".72" stroke-width="4"/>
-  <path d="M60 68 L113 98 L60 128 Z" fill="#FFF7ED"/>
-  <rect x="132" y="73" width="76" height="16" rx="8" fill="#FFF7ED"/>
-  <rect x="132" y="105" width="92" height="16" rx="8" fill="#FFF7ED"/>
-  <rect x="132" y="137" width="64" height="16" rx="8" fill="#FFF7ED"/>
+
+  <!-- 1. MONUMENTAL BYZANTINE ARCH STONE PORTAL SHELL -->
+  <g filter="url(#tonozSarnicShadow)">
+    <path d="M 104,894 L 104,486 A 408,408 0 0 1 920,486 L 920,894 Z" fill="url(#tsStoneOuter)"/>
+
+    <!-- Radial stone arch voussoir mortar lines (exact trigonometry around 512,486) -->
+    <g stroke="#142230" stroke-width="2.8" opacity="0.72">
+      <line x1="822.1" y1="385.3" x2="900.0" y2="359.9"/>
+      <line x1="775.7" y1="294.4" x2="842.1" y2="246.2"/>
+      <line x1="703.6" y1="222.3" x2="751.8" y2="155.9"/>
+      <line x1="612.7" y1="175.9" x2="638.1" y2="98.0"/>
+      <line x1="411.3" y1="175.9" x2="385.9" y2="98.0"/>
+      <line x1="320.4" y1="222.3" x2="272.2" y2="155.9"/>
+      <line x1="248.3" y1="294.4" x2="181.9" y2="246.2"/>
+      <line x1="201.9" y1="385.3" x2="124.0" y2="359.9"/>
+      <!-- Horizontal ashlar stone pier courses -->
+      <line x1="104" y1="564" x2="186" y2="564"/>
+      <line x1="104" y1="646" x2="186" y2="646"/>
+      <line x1="104" y1="728" x2="186" y2="728"/>
+      <line x1="104" y1="810" x2="186" y2="810"/>
+      <line x1="838" y1="564" x2="920" y2="564"/>
+      <line x1="838" y1="646" x2="920" y2="646"/>
+      <line x1="838" y1="728" x2="920" y2="728"/>
+      <line x1="838" y1="810" x2="920" y2="810"/>
+    </g>
+
+    <!-- Crisp outer specular stone edge highlight -->
+    <path d="M 106,892 L 106,486 A 406,406 0 0 1 918,486 L 918,892"
+          fill="none" stroke="url(#tsStoneRim)" stroke-width="4"/>
+
+    <!-- Sculpted central projecting keystone crown (layered cleanly over outer rim!) -->
+    <path d="M 455,82 Q 512,68 569,82 L 557,164 Q 512,158 467,164 Z" fill="#52708A" stroke="#162636" stroke-width="2.5"/>
+    <path d="M 461,84 Q 512,72 563,84" fill="none" stroke="#D2E8F8" stroke-width="3" opacity="0.9"/>
+
+    <!-- Projecting Byzantine springline impost moldings (left & right at y=474..502) -->
+    <path d="M 90,474 L 194,474 L 194,492 L 186,502 L 102,502 L 90,490 Z" fill="#46627B" stroke="#13212E" stroke-width="2"/>
+    <line x1="94" y1="477" x2="191" y2="477" stroke="#B7D4E8" stroke-width="2.5" opacity="0.75"/>
+    <path d="M 830,474 L 934,474 L 934,490 L 922,502 L 838,502 L 830,492 Z" fill="#3B546B" stroke="#13212E" stroke-width="2"/>
+    <line x1="833" y1="477" x2="930" y2="477" stroke="#9EC0D8" stroke-width="2.5" opacity="0.62"/>
+
+    <!-- Recessed dark inner stone reveal -->
+    <path d="M 184,872 L 184,486 A 328,328 0 0 1 840,486 L 840,872 Z" fill="url(#tsReveal)"/>
+
+    <!-- Projecting stone base sill -->
+    <path d="M 120,868 L 904,868 L 938,902 L 86,902 Z" fill="url(#tsSillTop)"/>
+    <path d="M 86,902 L 938,902 L 938,936 Q 938,948 926,948 L 98,948 Q 86,948 86,936 Z" fill="url(#tsSillFront)"/>
+    <g stroke="#111F2D" stroke-width="2.4" opacity="0.7">
+      <line x1="364" y1="868" x2="346" y2="902"/>
+      <line x1="346" y1="902" x2="346" y2="948"/>
+      <line x1="660" y1="868" x2="678" y2="902"/>
+      <line x1="678" y1="902" x2="678" y2="948"/>
+    </g>
+    <line x1="92" y1="903" x2="932" y2="903" stroke="#97BDD6" stroke-width="2.5" opacity="0.58"/>
+    <line x1="124" y1="869" x2="900" y2="869" stroke="#7AE8F7" stroke-width="2.2" opacity="0.48"/>
+  </g>
+
+  <!-- 2. SYMMETRICAL 1-POINT PERSPECTIVE BASILICA CISTERN INTERIOR (true VP=512,562) -->
+  <g clip-path="url(#tsPortalClip)">
+    <!-- Deep cavern background -->
+    <rect x="194" y="164" width="636" height="708" fill="url(#tsHallBg)"/>
+
+    <!-- 2A. WATER FLOOR & MIRRORED REFLECTIONS (drawn BEFORE columns so every tier's base stands in water!) -->
+    <rect x="194" y="636" width="636" height="234" fill="url(#tsWaterBase)"/>
+    <rect x="194" y="628" width="636" height="24" fill="#0A2133" opacity="0.76"/>
+    <!-- Radiant turquoise water light pool centered in the nave -->
+    <ellipse cx="512" cy="762" rx="272" ry="92" fill="url(#tsWaterPool)"/>
+
+    <!-- Reflections of Tier 3 columns (below y=692) -->
+    <g opacity="0.32">
+      <rect x="407" y="692" width="28" height="96" fill="url(#tsColFar)"/>
+      <rect x="589" y="692" width="28" height="96" fill="url(#tsColFar)"/>
+    </g>
+    <!-- Reflections of Tier 2 columns (below y=725) -->
+    <g opacity="0.48">
+      <rect x="348" y="725" width="40" height="143" fill="url(#tsColMidL)"/>
+      <rect x="636" y="725" width="40" height="143" fill="url(#tsColMidR)"/>
+    </g>
+    <!-- Reflections of Foreground Hero Columns (strictly aligned x=250..314 and 710..774, below y=779) -->
+    <g opacity="0.66">
+      <path d="M 250,779 L 314,779 C 318,804 310,828 316,868 L 248,868 C 254,828 246,804 250,779 Z" fill="url(#tsColRefl)"/>
+      <path d="M 710,779 L 774,779 C 778,804 770,828 776,868 L 708,868 C 714,828 706,804 710,779 Z" fill="url(#tsColRefl)"/>
+    </g>
+
+    <!-- Shimmering central water aisle light ripples & dark reflection troughs -->
+    <g stroke-linecap="round">
+      <line x1="432" y1="712" x2="592" y2="712" stroke="#98F4FF" stroke-width="2.8" opacity="0.52"/>
+      <line x1="406" y1="738" x2="618" y2="738" stroke="#C8FCFF" stroke-width="3.6" opacity="0.72"/>
+      <line x1="380" y1="764" x2="644" y2="764" stroke="#E8FEFF" stroke-width="4.4" opacity="0.86"/>
+      <line x1="402" y1="790" x2="622" y2="790" stroke="#7AEBF9" stroke-width="3.6" opacity="0.7"/>
+      <line x1="364" y1="816" x2="660" y2="816" stroke="#53D9ED" stroke-width="3.2" opacity="0.54"/>
+      <line x1="416" y1="842" x2="608" y2="842" stroke="#31B3CC" stroke-width="2.6" opacity="0.42"/>
+      <line x1="226" y1="806" x2="338" y2="806" stroke="#061929" stroke-width="4" opacity="0.65"/>
+      <line x1="222" y1="838" x2="342" y2="838" stroke="#061929" stroke-width="5" opacity="0.72"/>
+      <line x1="686" y1="806" x2="798" y2="806" stroke="#061929" stroke-width="4" opacity="0.65"/>
+      <line x1="682" y1="838" x2="802" y2="838" stroke="#061929" stroke-width="5" opacity="0.72"/>
+    </g>
+
+    <!-- 2B. TIER 4 DEEPEST COLONNADE (impost y=524, base y=665) -->
+    <g opacity="0.56">
+      <path d="M 460,524 A 52,52 0 0 1 564,524 L 552,524 A 40,40 0 0 0 472,524 Z" fill="#25445C"/>
+      <rect x="456" y="524" width="18" height="141" fill="#183044"/>
+      <rect x="550" y="524" width="18" height="141" fill="#183044"/>
+    </g>
+
+    <!-- 2C. TIER 3 FAR-MID COLONNADE (impost y=488, base y=692) -->
+    <g opacity="0.86">
+      <path d="M 366,492 Q 394,452 421,488 L 421,504 Q 396,472 366,512 Z" fill="#182E42"/>
+      <path d="M 658,492 Q 630,452 603,488 L 603,504 Q 628,472 658,512 Z" fill="#182E42"/>
+      <!-- Tier 3 nave arch: center (512,488), R_in=80, R_out=96 -->
+      <path d="M 416,488 A 96,96 0 0 1 608,488 L 592,488 A 80,80 0 0 0 432,488 Z" fill="url(#tsVaultFar)"/>
+      <!-- Tier 3 left & right columns -->
+      <rect x="407" y="508" width="28" height="176" fill="url(#tsColFar)"/>
+      <polygon points="399,488 443,488 436,508 406,508" fill="#2E4E67"/>
+      <rect x="399" y="681" width="44" height="11" rx="2" fill="#2A4A63"/>
+      <line x1="396" y1="692" x2="446" y2="692" stroke="#64DCF0" stroke-width="2" opacity="0.5"/>
+
+      <rect x="589" y="508" width="28" height="176" fill="url(#tsColFar)"/>
+      <polygon points="581,488 625,488 618,508 588,508" fill="#2E4E67"/>
+      <rect x="581" y="681" width="44" height="11" rx="2" fill="#2A4A63"/>
+      <line x1="578" y1="692" x2="628" y2="692" stroke="#64DCF0" stroke-width="2" opacity="0.5"/>
+    </g>
+
+    <!-- 2D. TIER 2 MIDGROUND VAULTED ARCH & COLUMNS (impost y=445, base y=725) -->
+    <g>
+      <!-- Side aisle transverse arches behind Tier 1 -->
+      <path d="M 194,456 Q 278,382 368,445 L 368,472 Q 282,418 194,492 Z" fill="#193044"/>
+      <path d="M 830,456 Q 746,382 656,445 L 656,472 Q 742,418 830,492 Z" fill="#193044"/>
+      <!-- Vaulted brick ceiling dome spanning cleanly between Tier 1 (apex 188) and Tier 2 (apex 295) -->
+      <path d="M 276,376 A 236,236 0 0 1 748,376 L 662,445 A 150,150 0 0 0 362,445 Z" fill="url(#tsVaultDome)"/>
+      <!-- Subtle curved masonry ceiling vault courses around oculus -->
+      <path d="M 332,330 A 188,188 0 0 1 692,330" fill="none" stroke="#152A3C" stroke-width="2.2" opacity="0.52"/>
+      <path d="M 352,374 A 168,168 0 0 1 672,374" fill="none" stroke="#152A3C" stroke-width="2.2" opacity="0.48"/>
+
+      <!-- Tier 2 nave arch: center (512,445), R_in=128, R_out=150 (apex 317 / 295) -->
+      <path d="M 362,445 A 150,150 0 0 1 662,445 L 640,445 A 128,128 0 0 0 384,445 Z" fill="url(#tsVaultMid)"/>
+      <path d="M 384,445 A 128,128 0 0 1 640,445" fill="none" stroke="#85B6D1" stroke-width="2.2" opacity="0.58"/>
+
+      <!-- Tier 2 left column (cx=368, shaft 348..388, base y=725) -->
+      <rect x="348" y="484" width="40" height="230" fill="url(#tsColMidL)"/>
+      <path d="M 334,454 L 402,454 L 390,484 L 346,484 Z" fill="url(#tsColMidL)"/>
+      <rect x="330" y="445" width="76" height="10" rx="2" fill="#5D849E"/>
+      <rect x="338" y="712" width="60" height="13" rx="2" fill="#416780"/>
+      <line x1="334" y1="725" x2="402" y2="725" stroke="#80EEFF" stroke-width="2.5" opacity="0.7"/>
+
+      <!-- Tier 2 right column (cx=656, shaft 636..676, base y=725) -->
+      <rect x="636" y="484" width="40" height="230" fill="url(#tsColMidR)"/>
+      <path d="M 622,454 L 690,454 L 678,484 L 634,484 Z" fill="url(#tsColMidR)"/>
+      <rect x="618" y="445" width="76" height="10" rx="2" fill="#5D849E"/>
+      <rect x="626" y="712" width="60" height="13" rx="2" fill="#416780"/>
+      <line x1="622" y1="725" x2="690" y2="725" stroke="#80EEFF" stroke-width="2.5" opacity="0.7"/>
+    </g>
+
+    <!-- 2E. EMBEDDED CIRCULAR OCULUS IN VAULT CEILING DOME (cy=244, inside y=188..295!) & VOLUMETRIC BEAM -->
+    <g filter="url(#tonozSarnicBeam)">
+      <polygon points="456,244 568,244 654,762 370,762" fill="url(#tsBeamGrad)"/>
+      <polygon points="480,244 544,244 592,760 432,760" fill="url(#tsBeamGrad)" opacity="0.82"/>
+    </g>
+    <ellipse cx="512" cy="244" rx="62" ry="24" fill="#2A4B64" stroke="#0F2030" stroke-width="3"/>
+    <ellipse cx="512" cy="242" rx="53" ry="18" fill="#B5F8FF" filter="url(#tonozSarnicGlow)"/>
+    <ellipse cx="512" cy="242" rx="50" ry="16" fill="#F4FEFF"/>
+
+    <!-- 2F. TIER 1 FOREGROUND VAULT ARCH & SIDE TRANSVERSE RIBS -->
+    <!-- Side aisle ribs springing cleanly from Tier 1 imposts (y=376) to outer portal walls -->
+    <path d="M 194,394 Q 216,374 246,376 L 246,406 Q 218,408 194,432 Z" fill="#2A465C"/>
+    <path d="M 830,394 Q 808,374 778,376 L 778,406 Q 806,408 830,432 Z" fill="#2A465C"/>
+    <!-- Foreground Byzantine nave arch: center (512,376), R_in=188 (apex 188), R_out=212 (apex 164) -->
+    <path d="M 300,376 A 212,212 0 0 1 724,376 L 700,376 A 188,188 0 0 0 324,376 Z" fill="url(#tsVaultFront)"/>
+    <!-- Exact radial stone joints around center (512,376) -->
+    <g stroke="#122334" stroke-width="2.2" opacity="0.64">
+      <line x1="335.3" y1="311.7" x2="312.8" y2="303.5"/>
+      <line x1="368.0" y1="255.2" x2="349.6" y2="239.7"/>
+      <line x1="418.0" y1="213.2" x2="406.0" y2="192.4"/>
+      <line x1="479.4" y1="190.9" x2="475.2" y2="167.2"/>
+      <line x1="544.6" y1="190.9" x2="548.8" y2="167.2"/>
+      <line x1="606.0" y1="213.2" x2="618.0" y2="192.4"/>
+      <line x1="656.0" y1="255.2" x2="674.4" y2="239.7"/>
+      <line x1="688.7" y1="311.7" x2="711.2" y2="303.5"/>
+    </g>
+    <path d="M 324,376 A 188,188 0 0 1 700,376" fill="none" stroke="#C4EAFA" stroke-width="2.8" opacity="0.78"/>
+
+    <!-- 2G. TIER 1 HERO FOREGROUND FLUTED MARBLE COLUMNS (cx=282 and cx=742, impost y=376, base y=779) -->
+    <!-- LEFT HERO COLUMN -->
+    <g>
+      <path d="M 230,763 L 334,763 L 338,779 L 226,779 Z" fill="url(#tsColLeft)" stroke="#162A3B" stroke-width="1.8"/>
+      <rect x="238" y="750" width="88" height="14" rx="5" fill="url(#tsColLeft)"/>
+      <rect x="250" y="440" width="64" height="312" fill="url(#tsColLeft)"/>
+      <g stroke="#294860" stroke-width="2" opacity="0.34">
+        <line x1="263" y1="448" x2="263" y2="750"/>
+        <line x1="278" y1="446" x2="278" y2="750"/>
+        <line x1="293" y1="446" x2="293" y2="750"/>
+        <line x1="305" y1="448" x2="305" y2="750"/>
+      </g>
+      <line x1="310" y1="442" x2="310" y2="750" stroke="#F4FCFF" stroke-width="3" opacity="0.86"/>
+      <!-- Astragal neck ring -->
+      <rect x="244" y="430" width="76" height="11" rx="5" fill="url(#tsColLeft)"/>
+      <!-- Byzantine Corinthian capital -->
+      <path d="M 232,390 L 332,390 C 326,410 319,422 316,430 L 248,430 C 245,422 238,410 232,390 Z" fill="url(#tsColLeft)"/>
+      <circle cx="240" cy="402" r="7.5" fill="#89AEC5" stroke="#1E3548" stroke-width="2"/>
+      <circle cx="324" cy="402" r="7.5" fill="#E8F7FF" stroke="#28465D" stroke-width="2"/>
+      <path d="M 282,402 C 292,408 295,418 293,430 L 271,430 C 269,418 272,408 282,402 Z" fill="#D5ECF7" opacity="0.78"/>
+      <!-- Impost slab (top at y=376) -->
+      <rect x="224" y="376" width="116" height="15" rx="3" fill="url(#tsColLeft)"/>
+      <line x1="229" y1="379" x2="335" y2="379" stroke="#F5FCFF" stroke-width="2.4" opacity="0.88"/>
+      <!-- Water meniscus shimmer at base y=779 -->
+      <path d="M 220,779 Q 282,788 344,779" fill="none" stroke="#9DF6FF" stroke-width="3.4" opacity="0.88"/>
+    </g>
+
+    <!-- RIGHT HERO COLUMN -->
+    <g>
+      <path d="M 690,763 L 794,763 L 798,779 L 686,779 Z" fill="url(#tsColRight)" stroke="#162A3B" stroke-width="1.8"/>
+      <rect x="698" y="750" width="88" height="14" rx="5" fill="url(#tsColRight)"/>
+      <rect x="710" y="440" width="64" height="312" fill="url(#tsColRight)"/>
+      <g stroke="#294860" stroke-width="2" opacity="0.34">
+        <line x1="719" y1="448" x2="719" y2="750"/>
+        <line x1="731" y1="446" x2="731" y2="750"/>
+        <line x1="746" y1="446" x2="746" y2="750"/>
+        <line x1="761" y1="448" x2="761" y2="750"/>
+      </g>
+      <line x1="714" y1="442" x2="714" y2="750" stroke="#F4FCFF" stroke-width="3" opacity="0.86"/>
+      <rect x="704" y="430" width="76" height="11" rx="5" fill="url(#tsColRight)"/>
+      <path d="M 692,390 L 792,390 C 786,410 779,422 776,430 L 708,430 C 705,422 698,410 692,390 Z" fill="url(#tsColRight)"/>
+      <circle cx="700" cy="402" r="7.5" fill="#E8F7FF" stroke="#28465D" stroke-width="2"/>
+      <circle cx="784" cy="402" r="7.5" fill="#89AEC5" stroke="#1E3548" stroke-width="2"/>
+      <path d="M 742,402 C 752,408 755,418 753,430 L 731,430 C 729,418 732,408 742,402 Z" fill="#D5ECF7" opacity="0.78"/>
+      <rect x="684" y="376" width="116" height="15" rx="3" fill="url(#tsColRight)"/>
+      <line x1="689" y1="379" x2="795" y2="379" stroke="#F5FCFF" stroke-width="2.4" opacity="0.88"/>
+      <path d="M 680,779 Q 742,788 804,779" fill="none" stroke="#9DF6FF" stroke-width="3.4" opacity="0.88"/>
+    </g>
+
+    <!-- Subtle top arch inner ambient shadow -->
+    <path d="M 194,868 L 194,486 A 318,318 0 0 1 830,486 L 830,868" fill="none" stroke="#040C14" stroke-width="14" opacity="0.58"/>
+  </g>
 </svg>

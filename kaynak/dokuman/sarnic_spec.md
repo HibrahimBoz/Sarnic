@@ -462,10 +462,11 @@ Dönüştürücüler (bulunduğu sırayla denenir): paketteki `araclar\libreoffi
   İndirme başarısızsa uyarı yazılır, paketleme sürer (ArtCraft isteğe bağlıdır).
 
 ### 11.5 Simgeler
-- Kullanıcı kararı 2026-10-31: Gemini simge seti kullanılır. Ortak öğe tek bir taş kemerdir (sarnıç).
-  Sarnıç: büyüteç + oynat üçgeni + su çizgileri. Sarnıç Atölye: dişli çark + veri çizgileri.
+- Kullanıcı kararı 2026-12-28: `tonoz` simge seti kullanılır (Gemini Neon çizdi). Ortak öğe taş kemerli sarnıçtır:
+  mermer sütunlar, tepeden inen ışık ve su. Sarnıç mavi, Sarnıç Atölye kandilli kehribardır.
 - Claude simge seti yedek olarak saklanır: `kaynak/varliklar/alternatif-claude/` (iki kemer + su yansıması).
-- SVG → PNG (PyMuPDF) → çok boyutlu `.ico` (16, 24, 32, 48, 64, 128, 256; Pillow). Her boyut SVG'den ayrı çizilir.
+- SVG → PNG (Edge, başsız kip) → çok boyutlu `.ico` (16, 24, 32, 48, 64, 128, 256; Pillow).
+  16-32 piksel sade `-kucuk.svg` çiziminden, 48 piksel ve üstü ana SVG'den üretilir.
   Dosyalar: `kaynak/varliklar/sarnic.svg`, `sarnic-atolye.svg` ve `.ico` eşleri; karşılaştırma `onizleme.png`.
   Portal `Varliklar\uygulama.ico` + `logo-256.png` = `sarnic`; menü `baslat\logo-256.png` = `sarnic-atolye`.
 

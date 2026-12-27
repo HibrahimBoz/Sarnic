@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="tskFrame" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#53728D"/>
+      <stop offset="52%" stop-color="#22364A"/>
+      <stop offset="100%" stop-color="#111E2C"/>
+    </linearGradient>
+    <linearGradient id="tskRim" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#A8CBE3"/>
+      <stop offset="55%" stop-color="#395A75"/>
+      <stop offset="100%" stop-color="#4CCEE3"/>
+    </linearGradient>
+    <linearGradient id="tskBg" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#18344D"/>
+      <stop offset="62%" stop-color="#0A1A2B"/>
+      <stop offset="100%" stop-color="#050F1A"/>
+    </linearGradient>
+    <linearGradient id="tskBeam" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#E4FDFF" stop-opacity="0.92"/>
+      <stop offset="65%" stop-color="#3CD9EE" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#23C5DE" stop-opacity="0.72"/>
+    </linearGradient>
+    <linearGradient id="tskCol" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6F97B3"/>
+      <stop offset="50%" stop-color="#F2FAFF"/>
+      <stop offset="100%" stop-color="#6F97B3"/>
+    </linearGradient>
+    <clipPath id="tskClip">
+      <path d="M 184,864 L 184,484 A 328,328 0 0 1 840,484 L 840,864 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Bold iconic Byzantine stone arch portal silhouette (16-32px!) -->
+  <path d="M 96,902 L 96,484 A 416,416 0 0 1 928,484 L 928,902 Z" fill="url(#tskFrame)"/>
+  <rect x="64" y="886" width="896" height="76" rx="22" fill="#273E54" stroke="url(#tskRim)" stroke-width="20"/>
+
+  <!-- Interior cistern hall -->
+  <g clip-path="url(#tskClip)">
+    <rect x="184" y="156" width="656" height="708" fill="url(#tskBg)"/>
+
+    <!-- Bold inner vault arch connecting twin columns + central oculus beam -->
+    <path d="M 278,370 A 234,234 0 0 1 746,370 L 702,370 A 190,190 0 0 0 322,370 Z" fill="#466F8C"/>
+    <polygon points="444,252 580,252 690,718 334,718" fill="url(#tskBeam)"/>
+    <ellipse cx="512" cy="252" rx="82" ry="34" fill="#E8FEFF"/>
+
+    <!-- Glowing cyan water floor -->
+    <rect x="184" y="698" width="656" height="166" fill="#0B3B54"/>
+    <ellipse cx="512" cy="738" rx="280" ry="74" fill="#4CE5F8" opacity="0.82"/>
+    <rect x="336" y="720" width="352" height="36" rx="18" fill="#E2FEFF"/>
+
+    <!-- Column reflections -->
+    <rect x="262" y="724" width="90" height="136" fill="#63DDF0" opacity="0.52"/>
+    <rect x="672" y="724" width="90" height="136" fill="#63DDF0" opacity="0.52"/>
+    <rect x="242" y="786" width="540" height="24" fill="#061D2E" opacity="0.65"/>
+
+    <!-- Twin bold marble columns with flared capitals -->
+    <rect x="262" y="422" width="90" height="302" fill="url(#tskCol)"/>
+    <path d="M 232,366 L 382,366 L 356,426 L 258,426 Z" fill="#EDF9FF"/>
+
+    <rect x="672" y="422" width="90" height="302" fill="url(#tskCol)"/>
+    <path d="M 642,366 L 792,366 L 766,426 L 668,426 Z" fill="#EDF9FF"/>
+  </g>
+
+  <!-- Crisp outer arch rim for light & dark contrast -->
+  <path d="M 96,892 L 96,484 A 416,416 0 0 1 928,484 L 928,892"
+        fill="none" stroke="url(#tskRim)" stroke-width="26"/>
+</svg>
