@@ -112,10 +112,10 @@ Bu dosya paket olusturulurken gercek dosyalardan uretilmistir.
 
 YAZILIM KAYNAKLARI (tumu resmi yayinci kanallarindan indirilmistir)
 Python 3.12.10 embeddable : python.org (python-3.12.10-embed-amd64.zip)
-FFmpeg 9.0.2 essentials   : gyan.dev (ffmpeg-release-essentials.zip), GPLv3 derlemesi
+FFmpeg 9.1 essentials     : gyan.dev (ffmpeg-release-essentials.zip), GPLv3 derlemesi
 DeepFilterNet v0.5.6      : github.com/Rikorose/DeepFilterNet (deep-filter-0.5.6-x86_64-pc-windows-msvc.exe) [istege bagli: --agir-ses]
 Real-ESRGAN ncnn-vulkan   : github.com/xinntao/Real-ESRGAN (v0.2.5.0, realesrgan-ncnn-vulkan-20220424-windows.zip) [istege bagli: --upscale]
-Kdenlive 26.08.1          : download.kde.org (kdenlive-26.08.1_standalone.exe), GPLv3
+Kdenlive 26.12.0          : download.kde.org (kdenlive-26.12.0_standalone.exe), GPLv3
 Whisper CT2 modelleri     : huggingface.co - Systran/faster-whisper-large-v3, Systran/faster-whisper-medium, mobiuslabsgmbh/faster-whisper-large-v3-turbo
 OCR modelleri             : PP-OCRv6 (Apache-2.0, PaddleOCR/RapidOCR)
 Sozluk                    : FrequencyWords tr_50k (CC BY-SA 4.0, hermitdave)
