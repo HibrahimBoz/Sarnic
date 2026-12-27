@@ -12,9 +12,9 @@ param(
 
     [string[]]$ArtCraft = @('wordcraft', 'gridcraft', 'deckcraft', 'pdfcraft', 'photocraft'),
 
-    [string]$LibreOfficeSurum = '26.8.2',
+    [string]$LibreOfficeSurum = '26.8.4',
 
-    [string]$YediZipSurum = '26.05',
+    [string]$YediZipSurum = '26.06',
 
     [string]$DjvuLibreSurum = '3.5.29'
 )
@@ -209,16 +209,16 @@ try {
                 '--implementation', 'cp',
                 '--only-binary=:all:',
                 'faster-whisper==1.2.1',
-                'ctranslate2==4.8.2',
-                'sentencepiece==0.2.2',
+                'ctranslate2==4.9.5',
+                'sentencepiece==0.2.3',
                 'av<17',
                 'nvidia-cublas-cu12',
                 'nvidia-cudnn-cu12==9.*',
-                'pymupdf==2.0',
-                'rapidocr==3.10.0',
-                'onnxruntime==1.31.1',
-                'opencv-python-headless==5.0.0.93',
-                'numpy==2.5.4',
+                'pymupdf==2.3',
+                'rapidocr==3.10.1',
+                'onnxruntime==1.32.0',
+                'opencv-python-headless==5.1.0.95',
+                'numpy==2.5.5',
                 'pillow==13.0.0',
                 'python-docx==1.2.0',
                 'python-pptx==1.0.2',
@@ -248,14 +248,14 @@ try {
                 '--implementation', 'cp',
                 '--only-binary=:all:',
                 'faster-whisper==1.2.1',
-                'ctranslate2==4.8.2',
-                'sentencepiece==0.2.2',
+                'ctranslate2==4.9.5',
+                'sentencepiece==0.2.3',
                 'av<17',
-                'pymupdf==2.0',
-                'rapidocr==3.10.0',
-                'onnxruntime==1.31.1',
-                'opencv-python-headless==5.0.0.93',
-                'numpy==2.5.4',
+                'pymupdf==2.3',
+                'rapidocr==3.10.1',
+                'onnxruntime==1.32.0',
+                'opencv-python-headless==5.1.0.95',
+                'numpy==2.5.5',
                 'pillow==13.0.0',
                 'python-docx==1.2.0',
                 'python-pptx==1.0.2',
@@ -817,9 +817,9 @@ print(f"MODEL_TAMAMLANDI:{resolved_sha}")
     Write-Host "  -> 7-Zip $YediZipSurum kontrol ediliyor..." -ForegroundColor Cyan
 
     $yediZipTablo = @{
-        '26.05' = @{
-            Url    = 'https://github.com/ip7z/7zip/releases/download/26.05/7z2605-x64.msi'
-            SHA256 = '3fe4ab99fa15629c652944309a2b2bc6e41fc933fc6b63f5df1ebcf3aea68263'
+        '26.06' = @{
+            Url    = 'https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi'
+            SHA256 = '6dc822569e777d9a3ecd5ffcbc22b55600af87e6c5d9810a64e8566cf5a4af9f'
         }
     }
 
