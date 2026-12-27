@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sarnıç — Demo Dokümanı (v1.0.0.0)</title>
+<style>
+  :root {
+    --lacivert: #0D2230;
+    --lacivert-koyu: #081520;
+    --turkuaz: #00796B;
+    --turkuaz-acik: #5CF2D6;
+    --krem: #F7F4EC;
+    --krem-koyu: #EFE8D8;
+    --yuzey: #FFFFFF;
+    --cizgi: #D2DDE2;
+    --metin: #0D2230;
+    --soluk: #4E6472;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font: 15px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--metin);
+    background: var(--krem);
+  }
+  .kapak {
+    background: linear-gradient(135deg, var(--lacivert-koyu) 0%, var(--lacivert) 65%, #113544 100%);
+    color: #E9F1F3;
+    padding: 48px 32px 42px;
+    border-bottom: 4px solid var(--turkuaz-acik);
+  }
+  .kapak-ic {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+  .kapak img {
+    width: 96px;
+    height: 96px;
+    border-radius: 20px;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.45);
+  }
+  .kapak h1 {
+    margin: 0 0 6px;
+    font-size: 34px;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+  }
+  .kapak .alt {
+    margin: 0 0 14px;
+    font-size: 16px;
+    color: #B7CDD6;
+    max-width: 700px;
+  }
+  .rozetler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .rozet {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+    background: rgba(92, 242, 214, 0.14);
+    color: var(--turkuaz-acik);
+    border: 1px solid rgba(92, 242, 214, 0.35);
+  }
+  .govde {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+  section {
+    background: var(--yuzey);
+    border: 1px solid var(--cizgi);
+    border-radius: 12px;
+    padding: 26px 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 2px 10px rgba(13,34,48,0.04);
+  }
+  h2 {
+    margin: 0 0 14px;
+    font-size: 21px;
+    color: var(--lacivert);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2::before {
+    content: "";
+    display: inline-block;
+    width: 5px;
+    height: 22px;
+    border-radius: 3px;
+    background: var(--turkuaz);
+  }
+  h3 { margin: 20px 0 8px; font-size: 16px; color: var(--turkuaz); }
+  .kpi-izgara {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .kpi {
+    background: var(--krem);
+    border: 1px solid var(--cizgi);
+    border-radius: 10px;
+    padding: 16px;
+  }
+  .kpi .deger {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--turkuaz);
+    line-height: 1.2;
+  }
+  .kpi .etiket {
+    font-size: 13px;
+    color: var(--soluk);
+    margin-top: 4px;
+  }
+  figure {
+    margin: 18px 0 6px;
+    background: var(--krem);
+    border: 1px solid var(--cizgi);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  figure img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 6px;
+    box-shadow: 0 6px 20px rgba(13,34,48,0.16);
+  }
+  figcaption {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--soluk);
+    text-align: center;
+  }
+  .iki-sutun {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+    gap: 16px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    font-size: 14px;
+  }
+  th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--cizgi);
+    vertical-align: top;
+  }
+  th {
+    background: var(--krem);
+    color: var(--lacivert);
+    font-weight: 600;
+  }
+  code {
+    font: 13px Consolas, monospace;
+    background: var(--krem-koyu);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .adim-listesi {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .adim {
+    border: 1px solid var(--cizgi);
+    border-left: 4px solid var(--turkuaz);
+    border-radius: 8px;
+    padding: 12px 14px;
+    background: #FCFBF7;
+  }
+  .adim strong { display: block; margin-bottom: 4px; color: var(--lacivert); }
+  .uyari {
+    background: #FFF8E6;
+    border: 1px solid #F0D48A;
+    border-left: 4px solid #9A5B00;
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-top: 12px;
+  }
+  .svg-kutu {
+    background: var(--krem);
+    border: 1px solid var(--cizgi);
+    border-radius: 10px;
+    padding: 16px;
+    overflow-x: auto;
+  }
+  @media print {
+    body { background: #FFFFFF; }
+    section { box-shadow: none; break-inside: avoid; }
+    figure { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="kapak">
+  <div class="kapak-ic">
+    <img src="demo_gorseller/logo.png" alt="Sarnıç Logosu">
+    <div>
+      <h1>Sarnıç — Ürün Tanıtım ve Demo Dokümanı</h1>
+      <p class="alt">Kapalı ağda (çevrimdışı) çalışan birleşik dosya adı, belge içeriği (OCR) ve video transkript arama platformu.</p>
+      <div class="rozetler">
+        <span class="rozet">Sürüm 1.0.0.0 Öncesi</span>
+        <span class="rozet">%100 Çevrimdışı</span>
+        <span class="rozet">Yönetici İzni Gerekmez</span>
+        <span class="rozet">Windows 10 / 11 (64 bit)</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="govde">
+
+  <section>
+    <h2>1. Özet ve Ölçülen Temel Değerler</h2>
+    <p>Sarnıç; kurumsal arşivlerdeki <strong>dosya adlarını</strong>, <strong>PDF/Office/eski belgeleri (OCR dâhil)</strong> ve <strong>ders videolarının konuşma dökümlerini</strong> tek bir pencerede arar. İnternet bağlantısı veya bulut servisi kullanmaz.</p>
+    <div class="kpi-izgara">
+      <div class="kpi">
+        <div class="deger">~6× Gerçek Zaman</div>
+        <div class="etiket">3 saatlik video 30 dk'da işlenir (RTX 3070, large-v3, ölçüldü)</div>
+      </div>
+      <div class="kpi">
+        <div class="deger">%10,3 → %2,3</div>
+        <div class="etiket">Alan terim sözlüğü ile kelime hata oranı düşüşü (ölçüldü)</div>
+      </div>
+      <div class="kpi">
+        <div class="deger">0,67 sn / sayfa</div>
+        <div class="etiket">CPU hızlı profil OCR işlem hızı (yarım A4, ölçüldü)</div>
+      </div>
+      <div class="kpi">
+        <div class="deger">~3 GB Sabit RAM</div>
+        <div class="etiket">20 dk parçalı işlemle saatlerce süren kayıtlarda kararlı bellek</div>
+      </div>
+    </div>
+    <figure>
+      <img src="demo_gorseller/01_arama_karsilama_koyu.png" alt="Sarnıç Karşılama Ekranı">
+      <figcaption>Şekil 1 — Sarnıç açılış ekranı (Koyu Tema): tek arama kutusu, klavye kısayol ipuçları ve alt durum çubuğu.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>2. Sistem Mimarisi</h2>
+    <p>Sistem iki taşınabilir bileşenden oluşur: arka planda işleme ve dizinleme yapan <strong>Sarnıç Atölye</strong> (Python) ile son kullanıcının arama ve izleme yaptığı <strong>Sarnıç Portal</strong> (.NET 8 + WPF + LibVLCSharp).</p>
+    <div class="svg-kutu">
+      <svg viewBox="0 0 980 210" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sarnıç Mimari Şeması">
+        <defs>
+          <marker id="ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#00796B"/>
+          </marker>
+        </defs>
+        <rect x="10" y="30" width="190" height="104" rx="10" fill="#FFFFFF" stroke="#0D2230" stroke-width="2"/>
+        <text x="105" y="62" text-anchor="middle" font-weight="700" font-size="14" fill="#0D2230">Arşiv Klasörleri</text>
+        <text x="105" y="86" text-anchor="middle" font-size="12" fill="#4E6472">Video · PDF · Office</text>
+        <text x="105" y="106" text-anchor="middle" font-size="12" fill="#4E6472">2000 Öncesi Eski Biçimler</text>
+
+        <line x1="200" y1="82" x2="245" y2="82" stroke="#00796B" stroke-width="2.5" marker-end="url(#ok)"/>
+
+        <rect x="250" y="20" width="210" height="124" rx="10" fill="#0D2230" stroke="#5CF2D6" stroke-width="2"/>
+        <text x="355" y="54" text-anchor="middle" font-weight="700" font-size="15" fill="#5CF2D6">Sarnıç Atölye</text>
+        <text x="355" y="78" text-anchor="middle" font-size="12" fill="#E9F1F3">Transkript (Whisper) + Terimler</text>
+        <text x="355" y="98" text-anchor="middle" font-size="12" fill="#E9F1F3">Belge OCR + Eski Biçim Dönüşüm</text>
+        <text x="355" y="118" text-anchor="middle" font-size="12" fill="#E9F1F3">Çok Kameralı Senkron + Dizin</text>
+
+        <line x1="460" y1="82" x2="505" y2="82" stroke="#00796B" stroke-width="2.5" marker-end="url(#ok)"/>
+
+        <rect x="510" y="30" width="185" height="104" rx="10" fill="#FFFFFF" stroke="#00796B" stroke-width="2"/>
+        <text x="602" y="62" text-anchor="middle" font-weight="700" font-size="14" fill="#00796B">Ortak Depo</text>
+        <text x="602" y="86" text-anchor="middle" font-size="12" fill="#4E6472">_sarnic SQLite FTS5</text>
+        <text x="602" y="106" text-anchor="middle" font-size="12" fill="#4E6472">*_islenmis Çıktıları</text>
+
+        <line x1="695" y1="82" x2="740" y2="82" stroke="#00796B" stroke-width="2.5" marker-end="url(#ok)"/>
+
+        <rect x="745" y="20" width="225" height="124" rx="10" fill="#0D2230" stroke="#5CF2D6" stroke-width="2"/>
+        <text x="857" y="54" text-anchor="middle" font-weight="700" font-size="15" fill="#5CF2D6">Sarnıç Portal (.NET 8)</text>
+        <text x="857" y="78" text-anchor="middle" font-size="12" fill="#E9F1F3">Birleşik Arama (Koyu / Açık)</text>
+        <text x="857" y="98" text-anchor="middle" font-size="12" fill="#E9F1F3">Tek &amp; Çok Açılı Video Oynatıcı</text>
+        <text x="857" y="118" text-anchor="middle" font-size="12" fill="#E9F1F3">Belge/OCR + ArtCraft Düzenleme</text>
+
+        <path d="M 857 144 L 857 184 L 355 184 L 355 150" fill="none" stroke="#00796B" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#ok)"/>
+        <text x="605" y="176" text-anchor="middle" font-size="12" font-weight="600" fill="#00796B">Atölye Yönetimi: Kuyruğa İş Ekleme ve İzleme (HTTPS 8765 / Paylaşım)</text>
+      </svg>
+    </div>
+  </section>
+
+  <section>
+    <h2>3. Birleşik Arama — Koyu ve Açık Tema</h2>
+    <p>Tek sorgu; dosya adları, belge sayfaları ve video konuşmalarında eşzamanlı aranır. Kullanıcılar ortam ışığına göre tek tıkla <strong>Koyu Tema</strong> ve <strong>Açık Tema</strong> arasında geçiş yapabilir.</p>
+    <div class="iki-sutun">
+      <figure>
+        <img src="demo_gorseller/02_arama_sonuc_koyu.png" alt="Sarnıç Koyu Tema Arama Sonuçları">
+        <figcaption>Şekil 2 — Koyu Tema: <code>radar</code> sorgusu ile Dosyalar, Belgeler ve Videolar sonuçları.</figcaption>
+      </figure>
+      <figure>
+        <img src="demo_gorseller/03_arama_acik_tema.png" alt="Sarnıç Açık Tema Arama Sonuçları">
+        <figcaption>Şekil 3 — Açık Tema: projektör ve aydınlık ofis ortamı için yüksek okunurluk.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>4. Belge Görüntüleyici, OCR ve Güvenli Düzenleme</h2>
+    <p>Taranmış belgeler sol bölmede sayfa görüntüsü, sağ bölmede OCR metni ve güven yüzdesiyle açılır. ArtCraft taşınabilir araçlarıyla düzenlenen belgeler <code>%USERPROFILE%\Documents\Sarnic\</code> klasörüne kopyalanır; arşivdeki özgün dosya asla değişmez.</p>
+    <figure>
+      <img src="demo_gorseller/06_belge_goruntuleyici.png" alt="Sarnıç Belge Görüntüleyici">
+      <figcaption>Şekil 4 — Belge Görüntüleyici: taranmış teknik sayfa, <code>OCR · güven %96</code> göstergesi ve sayfa içi arama vurgusu.</figcaption>
+    </figure>
+  </section>
+
+  <section>
+    <h2>5. Atölye Yönetimi ve Ayarlar</h2>
+    <div class="iki-sutun">
+      <figure>
+        <img src="demo_gorseller/05_atolye_yonetimi.png" alt="Atölye Yönetimi">
+        <figcaption>Şekil 5 — Atölye Yönetimi: komut satırı olmadan kuyruğa video/belge işi ekleme.</figcaption>
+      </figure>
+      <figure>
+        <img src="demo_gorseller/04_ayarlar.png" alt="Ayarlar Penceresi">
+        <figcaption>Şekil 6 — Ayarlar (<code>Ctrl+,</code>): tema, çeviri başlangıç tercihi, klasör yolları ve sürüm bilgisi.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>6. Canlı Demo Akışı (15 Dakika)</h2>
+    <div class="adim-listesi">
+      <div class="adim"><strong>1. Birleşik Arama (3 dk)</strong><code>radar</code>, <code>uz:pdf</code> ve <code>"darbe tekrarlama"</code> sorgularıyla tüm sekmeleri gösterin.</div>
+      <div class="adim"><strong>2. Video Transkript ve Düzeltme (4 dk)</strong>Sonuca tıklayıp ilgili saniyeye atlayın; parola korumalı düzeltme ve kişi kaydını gösterin.</div>
+      <div class="adim"><strong>3. Belge, OCR ve ArtCraft (3 dk)</strong>Taranmış sayfada OCR metnini gösterin; sağ tıkla ArtCraft kopya düzenlemeyi açın.</div>
+      <div class="adim"><strong>4. Çeviri ve Çok Kameralı Ders (2 dk)</strong>«Özgün / Türkçe» geçişini ve çok açılı ızgara (<code>G</code>/<code>O</code>/<code>1–4</code>) görünümünü gösterin.</div>
+      <div class="adim"><strong>5. Atölye Yönetimi (2 dk)</strong>Kuyruğa yeni iş ekleme akışını ve <code>BASLAT.bat &gt; S</code> servis kurulumunu anlatın.</div>
+      <div class="adim"><strong>6. Tema ve Çevrimdışı Yardım (1 dk)</strong>Açık/Koyu tema geçişini, Ayarlar (<code>Ctrl+,</code>) ve Yardım (<code>F1</code>) sayfasını gösterin.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>7. Donanım Gereksinimleri ve İlk Sürüm Sınırları</h2>
+    <table>
+      <tr><th>Bileşen</th><th>Asgari</th><th>Önerilen</th></tr>
+      <tr><td>İşletim Sistemi</td><td>Windows 10 (64 bit)</td><td>Windows 10 / 11 (64 bit), yönetici izni gerekmez</td></tr>
+      <tr><td>RAM</td><td>8 GB</td><td>16 GB (GPU modunda)</td></tr>
+      <tr><td>Ekran Kartı (Atölye)</td><td>Yok (otomatik CPU modu)</td><td>NVIDIA RTX 3060+ (6 GB+ VRAM, sürücü ≥ 528.33)</td></tr>
+      <tr><td>Disk (Atölye Paketi)</td><td>~8–9 GB (açılmış)</td><td>20 GB+ (işlenen videolar ve geçici dosyalar)</td></tr>
+    </table>
+    <div class="uyari">
+      <strong>İlk Sürüm (v1.0.0.0) Bilinen Sınırlar:</strong>
+      <ol style="margin:6px 0 0; padding-left:20px;">
+        <li><code>libvlc</code>, <code>\\sunucu\paylaşım\...</code> yazımını açamaz; Portal bunu otomatik olarak <code>//sunucu/paylaşım/...</code> biçimine çevirir.</li>
+        <li>Ağ paylaşımından doğrudan <code>.exe</code> çalıştırıldığında Windows güvenlik uyarısı çıkar; ClickOnce veya yerel diskten çalıştırın.</li>
+        <li>Çok açılı oynatıcı ve düzenleme arayüzü gerçek derste ve Windows 10 üzerinde henüz denenmedi (doğrulanmadı).</li>
+        <li>NLLB-200 çeviri modeli (Meta) <code>CC-BY-NC 4.0</code> lisanslıdır (yalnız ticari olmayan kullanım).</li>
+      </ol>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>
