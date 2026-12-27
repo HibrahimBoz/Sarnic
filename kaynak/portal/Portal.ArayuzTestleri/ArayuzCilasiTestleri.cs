@@ -318,4 +318,72 @@ public sealed class ArayuzCilasiTestleri(WpfOturumuFixture oturum)
         var firca = Assert.IsType<SolidColorBrush>(Application.Current.FindResource(anahtar));
         return firca.Color;
     }
+
+    [Fact]
+    public void TurRozeti_IkiPaletteTumGruplarFircali_VeWcagKontrastiYeterli()
+    {
+        oturum.StaCalistir(() =>
+        {
+            string[] temalar = [KokYapilandirma.TemaKoyu, KokYapilandirma.TemaAcik];
+            try
+            {
+                foreach (string tema in temalar)
+                {
+                    TemaYoneticisi.Uygula(tema);
+                    DispatcherPompa.OlaylariIsle();
+
+                    foreach (var grup in Enum.GetValues<Portal.Cekirdek.Dizin.DosyaTuruGrubu>())
+                    {
+                        Color zemin = FircaRengi($"Tur{grup}ZeminFircasi");
+                        Color simge = FircaRengi($"Tur{grup}SimgeFircasi");
+                        double kontrast = WcagKontrastOrani(zemin, simge);
+                        Assert.True(
+                            kontrast >= 4.5,
+                            $"Tema={tema}, Grup={grup}: kontrast {kontrast:F2} < 4.5 (zemin={zemin}, simge={simge})");
+                    }
+                }
+            }
+            finally
+            {
+                TemaYoneticisi.Uygula(KokYapilandirma.TemaKoyu);
+            }
+        });
+    }
+
+    [Fact]
+    public void TurRozeti_PdfGrubundaPdfSimgesiVerir()
+    {
+        oturum.StaCalistir(() =>
+        {
+            var rozet = new Portal.Uygulama.Kontroller.TurRozeti
+            {
+                Grup = Portal.Cekirdek.Dizin.DosyaTuruGrubu.Pdf,
+            };
+            Assert.Equal("\uEA90", rozet.Simge);
+            Assert.False(rozet.Focusable);
+            Assert.False(rozet.IsTabStop);
+        });
+    }
+
+    private static double WcagKontrastOrani(Color a, Color b)
+    {
+        double l1 = BagilParlaklik(a);
+        double l2 = BagilParlaklik(b);
+        double acik = Math.Max(l1, l2);
+        double koyu = Math.Min(l1, l2);
+        return (acik + 0.05) / (koyu + 0.05);
+    }
+
+    private static double BagilParlaklik(Color c)
+    {
+        return 0.2126 * DogrusalKanal(c.R)
+             + 0.7152 * DogrusalKanal(c.G)
+             + 0.0722 * DogrusalKanal(c.B);
+    }
+
+    private static double DogrusalKanal(byte bilesen)
+    {
+        double s = bilesen / 255.0;
+        return s <= 0.04045 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4);
+    }
 }

@@ -30,5 +30,28 @@
     <SolidColorBrush x:Key="HataFircasi" Color="#F06A6A"/>
     <SolidColorBrush x:Key="UyariFircasi" Color="#F2C14E"/>
     <SolidColorBrush x:Key="BasariFircasi" Color="#3FB950"/>
+    <!-- Dosya türü rozetleri -->
+    <SolidColorBrush x:Key="TurPdfZeminFircasi" Color="#4A2226"/>
+    <SolidColorBrush x:Key="TurPdfSimgeFircasi" Color="#FF9C9C"/>
+    <SolidColorBrush x:Key="TurMetinZeminFircasi" Color="#1B3658"/>
+    <SolidColorBrush x:Key="TurMetinSimgeFircasi" Color="#8FC1FF"/>
+    <SolidColorBrush x:Key="TurTabloZeminFircasi" Color="#1C4A2E"/>
+    <SolidColorBrush x:Key="TurTabloSimgeFircasi" Color="#8BE0A4"/>
+    <SolidColorBrush x:Key="TurSunumZeminFircasi" Color="#4A2E18"/>
+    <SolidColorBrush x:Key="TurSunumSimgeFircasi" Color="#FFB07A"/>
+    <SolidColorBrush x:Key="TurDuzZeminFircasi" Color="#2A3A45"/>
+    <SolidColorBrush x:Key="TurDuzSimgeFircasi" Color="#B8CAD4"/>
+    <SolidColorBrush x:Key="TurGorselZeminFircasi" Color="#3A2A55"/>
+    <SolidColorBrush x:Key="TurGorselSimgeFircasi" Color="#C9A9FF"/>
+    <SolidColorBrush x:Key="TurVideoZeminFircasi" Color="#4A3A18"/>
+    <SolidColorBrush x:Key="TurVideoSimgeFircasi" Color="#F2C14E"/>
+    <SolidColorBrush x:Key="TurSesZeminFircasi" Color="#4A2040"/>
+    <SolidColorBrush x:Key="TurSesSimgeFircasi" Color="#FF9CDB"/>
+    <SolidColorBrush x:Key="TurArsivZeminFircasi" Color="#3F3524"/>
+    <SolidColorBrush x:Key="TurArsivSimgeFircasi" Color="#D9BE94"/>
+    <SolidColorBrush x:Key="TurKlasorZeminFircasi" Color="#14424A"/>
+    <SolidColorBrush x:Key="TurKlasorSimgeFircasi" Color="#5CF2D6"/>
+    <SolidColorBrush x:Key="TurDigerZeminFircasi" Color="#2A3A45"/>
+    <SolidColorBrush x:Key="TurDigerSimgeFircasi" Color="#B8CAD4"/>
 
 </ResourceDictionary>

@@ -14,21 +14,27 @@
         </Grid.RowDefinitions>
 
         <!-- Üst Araç Çubuğu -->
-        <Border Grid.Row="0" Background="{DynamicResource YuzeyFircasi}" CornerRadius="6"
+        <Border Grid.Row="0" Background="{DynamicResource YuzeyFircasi}" CornerRadius="10"
                 BorderBrush="{DynamicResource KenarlikFircasi}" BorderThickness="1"
                 Padding="10,6" Margin="0,0,0,8">
             <DockPanel LastChildFill="False">
                 <!-- Sol Kısım: Sayfa Gezinme ve Yakınlaştırma -->
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
-                    <Button x:Name="OncekiSayfaDugmesi" Content="◀" ToolTip="Önceki sayfa (PageUp)"
-                            Padding="8,4" Margin="0,0,4,0" Click="OncekiSayfaDugmesi_Click"/>
+                    <Button x:Name="OncekiSayfaDugmesi" Style="{StaticResource SimgeDugme}"
+                            Content="&#xE76B;" FontFamily="{DynamicResource SimgeYaziTipi}"
+                            Width="32" Height="32" ToolTip="Önceki sayfa (PageUp)"
+                            AutomationProperties.Name="Önceki sayfa"
+                            Margin="0,0,4,0" Click="OncekiSayfaDugmesi_Click"/>
                     <TextBox x:Name="SayfaNoKutusu" Width="44" TextAlignment="Center"
                              VerticalContentAlignment="Center" Margin="0,0,4,0"
                              KeyDown="SayfaNoKutusu_KeyDown"/>
                     <TextBlock x:Name="ToplamSayfaMetni" Text="/ 1" VerticalAlignment="Center"
                                Foreground="{DynamicResource SolukMetinFircasi}" Margin="0,0,4,0"/>
-                    <Button x:Name="SonrakiSayfaDugmesi" Content="▶" ToolTip="Sonraki sayfa (PageDown)"
-                            Padding="8,4" Margin="0,0,12,0" Click="SonrakiSayfaDugmesi_Click"/>
+                    <Button x:Name="SonrakiSayfaDugmesi" Style="{StaticResource SimgeDugme}"
+                            Content="&#xE76C;" FontFamily="{DynamicResource SimgeYaziTipi}"
+                            Width="32" Height="32" ToolTip="Sonraki sayfa (PageDown)"
+                            AutomationProperties.Name="Sonraki sayfa"
+                            Margin="0,0,12,0" Click="SonrakiSayfaDugmesi_Click"/>
 
                     <Separator Style="{x:Null}" Width="1" Height="20" Background="{DynamicResource KenarlikFircasi}" Margin="0,0,12,0"/>
 
@@ -37,7 +43,12 @@
                             SmallChange="10" LargeChange="25" VerticalAlignment="Center"
                             ValueChanged="YakinlastirmaKaydiraci_ValueChanged"/>
                     <TextBlock x:Name="YakinlastirmaMetni" Text="%100" Width="42" VerticalAlignment="Center"
-                               Foreground="{DynamicResource MetinFircasi}" Margin="6,0,12,0"/>
+                               Foreground="{DynamicResource MetinFircasi}" Margin="6,0,4,0"/>
+                    <Button x:Name="GenisligeSigdirDugmesi" Style="{StaticResource SimgeDugme}"
+                            Content="&#xE9A6;" FontFamily="{DynamicResource SimgeYaziTipi}"
+                            Width="32" Height="32" ToolTip="Sayfayı genişliğe sığdırır (Ctrl+0)"
+                            AutomationProperties.Name="Genişliğe sığdır"
+                            Margin="0,0,12,0" Click="GenisligeSigdirDugmesi_Click"/>
                 </StackPanel>
 
                 <!-- Sağ Kısım: Belge İçi Arama ve Dosya İşlemleri -->
@@ -46,10 +57,16 @@
                     <TextBox x:Name="BelgeAramaKutusu" Width="140" Padding="6,4" VerticalContentAlignment="Center"
                              TextChanged="BelgeAramaKutusu_TextChanged"
                              KeyDown="BelgeAramaKutusu_KeyDown"/>
-                    <Button x:Name="OncekiEslesmeDugmesi" Content="▲" ToolTip="Önceki eşleşme (Shift+F3)"
-                            Padding="6,4" Margin="4,0,2,0" Click="OncekiEslesmeDugmesi_Click"/>
-                    <Button x:Name="SonrakiEslesmeDugmesi" Content="▼" ToolTip="Sonraki eşleşme (F3)"
-                            Padding="6,4" Margin="0,0,6,0" Click="SonrakiEslesmeDugmesi_Click"/>
+                    <Button x:Name="OncekiEslesmeDugmesi" Style="{StaticResource SimgeDugme}"
+                            Content="&#xE70E;" FontFamily="{DynamicResource SimgeYaziTipi}"
+                            Width="32" Height="32" ToolTip="Önceki eşleşme (Shift+F3)"
+                            AutomationProperties.Name="Önceki eşleşme"
+                            Margin="4,0,2,0" Click="OncekiEslesmeDugmesi_Click"/>
+                    <Button x:Name="SonrakiEslesmeDugmesi" Style="{StaticResource SimgeDugme}"
+                            Content="&#xE70D;" FontFamily="{DynamicResource SimgeYaziTipi}"
+                            Width="32" Height="32" ToolTip="Sonraki eşleşme (F3)"
+                            AutomationProperties.Name="Sonraki eşleşme"
+                            Margin="0,0,6,0" Click="SonrakiEslesmeDugmesi_Click"/>
                     <TextBlock x:Name="EslesmeDurumMetni" Text="" VerticalAlignment="Center"
                                Foreground="{DynamicResource SolukMetinFircasi}" Margin="0,0,12,0"/>
 
@@ -74,17 +91,19 @@
             </Grid.ColumnDefinitions>
 
             <!-- Sol Bölme: Sayfa Görüntüsü -->
-            <Border Grid.Column="0" Background="#101114" CornerRadius="4" ClipToBounds="True">
+            <Border Grid.Column="0" Background="{DynamicResource ArkaPlanFircasi}" CornerRadius="10" ClipToBounds="True">
                 <Grid>
-                    <ScrollViewer x:Name="GoruntuKaydirici" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+                    <ScrollViewer x:Name="GoruntuKaydirici" Background="{DynamicResource ArkaPlanFircasi}"
+                                  HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"
+                                  SizeChanged="GoruntuKaydirici_SizeChanged">
                         <Image x:Name="SayfaGoruntusu" Stretch="None" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </ScrollViewer>
 
                     <Border x:Name="SolHataKutusu" Background="{DynamicResource YuzeyFircasi}" Padding="16"
-                            CornerRadius="4" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            CornerRadius="10" HorizontalAlignment="Center" VerticalAlignment="Center"
                             Visibility="Collapsed" MaxWidth="360">
                         <StackPanel>
-                            <TextBlock Text="⚠" FontSize="32" Foreground="{DynamicResource SolukMetinFircasi}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                            <TextBlock Text="&#xE7BA;" FontFamily="{DynamicResource SimgeYaziTipi}" FontSize="32" Foreground="{DynamicResource SolukMetinFircasi}" HorizontalAlignment="Center" Margin="0,0,0,8"/>
                             <TextBlock x:Name="SolHataMetni" Text="" Foreground="{DynamicResource MetinFircasi}"
                                        TextAlignment="Center" TextWrapping="Wrap"/>
                         </StackPanel>
@@ -96,7 +115,7 @@
             <GridSplitter x:Name="Bolucu" Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="Transparent"/>
 
             <!-- Sağ Bölme: Sayfa Metni -->
-            <Border Grid.Column="2" Background="{DynamicResource YuzeyFircasi}" CornerRadius="4" Padding="12"
+            <Border Grid.Column="2" Background="{DynamicResource YuzeyFircasi}" CornerRadius="10" Padding="12"
                     BorderBrush="{DynamicResource KenarlikFircasi}" BorderThickness="1">
                 <DockPanel>
                     <Border x:Name="OcrBilgiKutusu" DockPanel.Dock="Top" Background="{DynamicResource Yuzey2Fircasi}"

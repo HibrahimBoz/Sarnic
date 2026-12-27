@@ -50,6 +50,7 @@ public partial class AramaPenceresi : Window
     private long _enterBeklenenNesil;
     private bool _tumuSecimTemizleniyor;
     private bool _kapatmaOnayiSuruyor;
+    private double _onizlemeGenisligi = 340;
     private Siralama _dosyaSiralama = new(SiralamaAlani.Ilgi, false);
 
     private readonly ObservableCollection<DersKaydi> _dersler = [];
@@ -97,6 +98,7 @@ public partial class AramaPenceresi : Window
         SurumNotuHazirla();
         TemaDugmesiniGuncelle();
         Temalar.TemaYoneticisi.Degisti += TemaYoneticisi_Degisti;
+        OnizlemeGorunurlugunuGuncelle();
 
         _aramaZamanlayici = new DispatcherTimer
         {
@@ -197,8 +199,14 @@ public partial class AramaPenceresi : Window
     {
         // Pencere açılır açılmaz yazmaya başlanabilsin.
         AramaKutusu.Focus();
+        OnizlemeGorunurlugunuGuncelle();
         GuncellemeDongusunuBaslat();
         await IndeksleAsync();
+    }
+
+    private void Pencere_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        OnizlemeGorunurlugunuGuncelle();
     }
 
     private async Task IndeksleAsync()
@@ -367,6 +375,11 @@ public partial class AramaPenceresi : Window
         }
     }
 
+    private void AraGezinmeDugmesi_Click(object sender, RoutedEventArgs e)
+    {
+        AramaKutusunaOdaklan();
+    }
+
     private void AramaKutusunaOdaklan()
     {
         AramaKutusu.Focus();
@@ -523,6 +536,7 @@ public partial class AramaPenceresi : Window
         _tumuVideolar.Clear();
         _tumuDosyalar.Clear();
         _tumuBelgeler.Clear();
+        Onizleme.Temizle();
         SekmeSayilariniGuncelle();
         SonucSayisiMetni.Text = "Arama Sonuçları";
 
@@ -599,6 +613,7 @@ public partial class AramaPenceresi : Window
             }
             _devamEdenAramaSorgusu = null;
             _devamEdenAramaGorevi = null;
+            Onizleme.Temizle();
             SekmeSayilariniGuncelle();
             SonucSayisiMetni.Text = "Arama Sonuçları";
             if (_indekslemeCts == null)
@@ -652,6 +667,7 @@ public partial class AramaPenceresi : Window
             _sonAramaSorgusu = sorgu;
             _sonAramaHataVar = sonuclar.HataVar;
             _sonAramaHataDetayi = sonuclar.HataVar ? sonuclar.DizinIletisi : null;
+            Onizleme.Temizle();
             SekmeSayilariniGuncelle();
             SonucSayisiMetni.Text = $"Arama Sonuçları ({_videolar.Count})";
 
@@ -713,6 +729,7 @@ public partial class AramaPenceresi : Window
         TumuVideolarDugmesi.Content = $"Tümünü göster ({vSayisi})";
 
         TumuBosDurumunuGuncelle(dSayisi, bSayisi, vSayisi);
+        OnizlemeGorunurlugunuGuncelle();
     }
 
     /// <summary>
@@ -777,26 +794,35 @@ public partial class AramaPenceresi : Window
         AnaSekmeler.SelectedItem = TabVideolar;
     }
 
+    private bool TumuOgeTiklaAcilmaliMi(MouseButtonEventArgs e)
+    {
+        bool onizlemeGorunur = Onizleme.Visibility == Visibility.Visible;
+        return onizlemeGorunur ? e.ClickCount == 2 : e.ClickCount == 1;
+    }
+
     private void TumuDosyaOgesi_Click(object sender, MouseButtonEventArgs e)
     {
-        if (sender is FrameworkElement fe && fe.DataContext is DosyaGorunumu dg)
+        if (TumuOgeTiklaAcilmaliMi(e) && sender is FrameworkElement fe && fe.DataContext is DosyaGorunumu dg)
         {
+            e.Handled = true;
             DosyaAc(dg.Yol);
         }
     }
 
     private void TumuBelgeOgesi_Click(object sender, MouseButtonEventArgs e)
     {
-        if (sender is FrameworkElement fe && fe.DataContext is BelgeSonucGorunumu bg)
+        if (TumuOgeTiklaAcilmaliMi(e) && sender is FrameworkElement fe && fe.DataContext is BelgeSonucGorunumu bg)
         {
+            e.Handled = true;
             BelgeyiAc(bg);
         }
     }
 
     private void TumuVideoOgesi_Click(object sender, MouseButtonEventArgs e)
     {
-        if (sender is FrameworkElement fe && fe.DataContext is SonucGorunumu sg)
+        if (TumuOgeTiklaAcilmaliMi(e) && sender is FrameworkElement fe && fe.DataContext is SonucGorunumu sg)
         {
+            e.Handled = true;
             SonucuAc(sg);
         }
     }
@@ -854,8 +880,17 @@ public partial class AramaPenceresi : Window
 
     private void TumuOnizlemeListesi_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_tumuSecimTemizleniyor || sender is not ListBox secilenListe || secilenListe.SelectedItem == null)
+        if (_tumuSecimTemizleniyor || sender is not ListBox secilenListe)
         {
+            return;
+        }
+
+        if (secilenListe.SelectedItem == null)
+        {
+            if (ReferenceEquals(AnaSekmeler.SelectedItem, TabTumu) && TumuSeciliOge() == null)
+            {
+                Onizleme.Temizle();
+            }
             return;
         }
 
@@ -873,6 +908,171 @@ public partial class AramaPenceresi : Window
         finally
         {
             _tumuSecimTemizleniyor = false;
+        }
+
+        if (ReferenceEquals(AnaSekmeler.SelectedItem, TabTumu))
+        {
+            OnizlemeGuncelle(secilenListe.SelectedItem);
+        }
+    }
+
+    private object? TumuSeciliOge() =>
+        TumuOnizlemeGruplari().Select(g => g.SelectedItem).FirstOrDefault(o => o != null);
+
+    private void OnizlemeGorunurlugunuGuncelle()
+    {
+        bool sonucVar = _dosyalar.Count + _belgeler.Count + _videolar.Count > 0;
+        bool videolarSecili = ReferenceEquals(AnaSekmeler.SelectedItem, TabVideolar);
+        double pencereGenisligi = ActualWidth > 0 ? ActualWidth : Width;
+        bool goster = sonucVar && !videolarSecili && pencereGenisligi >= 980;
+
+        if (goster)
+        {
+            OnizlemeBolucuKolonu.Width = new GridLength(6);
+            OnizlemeBolucu.Visibility = Visibility.Visible;
+            Onizleme.Visibility = Visibility.Visible;
+            OnizlemeKolonu.MinWidth = 260;
+            if (OnizlemeKolonu.Width.Value <= 0)
+            {
+                OnizlemeKolonu.Width = new GridLength(_onizlemeGenisligi);
+            }
+        }
+        else
+        {
+            if (Onizleme.Visibility == Visibility.Visible)
+            {
+                double mevcut = OnizlemeKolonu.Width.IsAbsolute
+                    ? OnizlemeKolonu.Width.Value
+                    : OnizlemeKolonu.ActualWidth;
+                if (mevcut >= 260)
+                {
+                    _onizlemeGenisligi = mevcut;
+                }
+            }
+
+            OnizlemeKolonu.MinWidth = 0;
+            OnizlemeKolonu.Width = new GridLength(0);
+            OnizlemeBolucuKolonu.Width = new GridLength(0);
+            OnizlemeBolucu.Visibility = Visibility.Collapsed;
+            Onizleme.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void OnizlemeBolucu_DragCompleted(object sender, System.Windows.Controls.Primitives.DragCompletedEventArgs e)
+    {
+        if (Onizleme.Visibility != Visibility.Visible)
+        {
+            return;
+        }
+
+        double yeni = OnizlemeKolonu.Width.IsAbsolute
+            ? OnizlemeKolonu.Width.Value
+            : OnizlemeKolonu.ActualWidth;
+        if (yeni >= 260)
+        {
+            _onizlemeGenisligi = yeni;
+        }
+    }
+
+    private void OnizlemeGuncelle(object? oge)
+    {
+        switch (oge)
+        {
+            case DosyaGorunumu dg:
+                Onizleme.DosyaGoster(_dizinKaynagi, dg);
+                break;
+            case BelgeSonucGorunumu bg:
+                if (_dizinKaynagi != null)
+                {
+                    Onizleme.BelgeGoster(_dizinKaynagi, bg);
+                }
+                else
+                {
+                    Onizleme.Temizle();
+                }
+                break;
+            case SonucGorunumu sg:
+                Onizleme.VideoGoster(sg);
+                break;
+            default:
+                Onizleme.Temizle();
+                break;
+        }
+    }
+
+    private void AnaSekmeler_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!ReferenceEquals(e.OriginalSource, AnaSekmeler))
+        {
+            return;
+        }
+
+        OnizlemeGorunurlugunuGuncelle();
+
+        if (ReferenceEquals(AnaSekmeler.SelectedItem, TabTumu))
+        {
+            OnizlemeGuncelle(TumuSeciliOge());
+        }
+        else if (ReferenceEquals(AnaSekmeler.SelectedItem, TabDosyalar))
+        {
+            OnizlemeGuncelle(DosyaListesi.SelectedItem);
+        }
+        else if (ReferenceEquals(AnaSekmeler.SelectedItem, TabBelgeler))
+        {
+            OnizlemeGuncelle(BelgeListesi.SelectedItem);
+        }
+        else
+        {
+            Onizleme.Temizle();
+        }
+    }
+
+    private void DosyaListesi_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ReferenceEquals(AnaSekmeler.SelectedItem, TabDosyalar))
+        {
+            OnizlemeGuncelle(DosyaListesi.SelectedItem);
+        }
+    }
+
+    private void BelgeListesi_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ReferenceEquals(AnaSekmeler.SelectedItem, TabBelgeler))
+        {
+            OnizlemeGuncelle(BelgeListesi.SelectedItem);
+        }
+    }
+
+    private void Onizleme_AcIstendi(object? sender, EventArgs e)
+    {
+        TumuOgeAc(Onizleme.Oge);
+    }
+
+    private void Onizleme_KlasorIstendi(object? sender, EventArgs e)
+    {
+        string? yol = Onizleme.Oge switch
+        {
+            DosyaGorunumu dg => dg.Yol,
+            BelgeSonucGorunumu bg => bg.Yol,
+            _ => null
+        };
+        KlasordeGoster(yol);
+    }
+
+    private void KlasordeGoster(string? yol)
+    {
+        if (string.IsNullOrWhiteSpace(yol))
+        {
+            return;
+        }
+
+        try
+        {
+            Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{yol}\"") { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            Ileti.Goster(this, "Klasör açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
@@ -1312,14 +1512,7 @@ public partial class AramaPenceresi : Window
     {
         if (BelgeListesi.SelectedItem is BelgeSonucGorunumu bg)
         {
-            try
-            {
-                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{bg.Yol}\"") { UseShellExecute = true });
-            }
-            catch (Exception ex)
-            {
-                Ileti.Goster(this, "Klasör açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
+            KlasordeGoster(bg.Yol);
         }
     }
 
@@ -1432,14 +1625,7 @@ public partial class AramaPenceresi : Window
     {
         if (DosyaListesi.SelectedItem is DosyaGorunumu dg)
         {
-            try
-            {
-                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{dg.Yol}\"") { UseShellExecute = true });
-            }
-            catch (Exception ex)
-            {
-                Ileti.Goster(this, "Klasör açılamadı:\n" + ex.Message, "Hata", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
+            KlasordeGoster(dg.Yol);
         }
     }
 
@@ -2085,8 +2271,9 @@ public sealed class BelgeSonucGorunumu(IcerikSonucu sonuc)
     public (int Bas, int Uzunluk)[] Vurgular => Sonuc.Vurgular;
     public string? Ders => Sonuc.Ders;
     public string? Sha => Sonuc.Sha;
-    public string TurSimgesi => DosyaTuru.Simge(DosyaTuru.Belirle(Path.GetExtension(Sonuc.Yol)));
-    public string TurAciklamasi => DosyaTuru.Aciklama(DosyaTuru.Belirle(Path.GetExtension(Sonuc.Yol)), Path.GetExtension(Sonuc.Yol));
+    public DosyaTuruGrubu TurGrubu => DosyaTuru.Belirle(Path.GetExtension(Sonuc.Yol));
+    public string TurSimgesi => DosyaTuru.Simge(TurGrubu);
+    public string TurAciklamasi => DosyaTuru.Aciklama(TurGrubu, Path.GetExtension(Sonuc.Yol));
 
     public Visibility DersRozetiGorunurluk => !string.IsNullOrWhiteSpace(Ders) ? Visibility.Visible : Visibility.Collapsed;
     public Visibility CeviriRozetiGorunurluk => Sonuc.CevirideEslesti ? Visibility.Visible : Visibility.Collapsed;

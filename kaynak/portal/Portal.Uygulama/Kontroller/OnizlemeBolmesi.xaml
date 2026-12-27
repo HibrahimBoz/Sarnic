@@ -1,0 +1,153 @@
+<UserControl x:Class="Portal.Uygulama.Kontroller.OnizlemeBolmesi"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kontroller="clr-namespace:Portal.Uygulama.Kontroller"
+             AutomationProperties.Name="Önizleme"
+             Unloaded="OnizlemeBolmesi_Unloaded">
+    <Border Background="{DynamicResource YuzeyFircasi}"
+            BorderBrush="{DynamicResource KenarlikFircasi}"
+            BorderThickness="1"
+            CornerRadius="10"
+            Padding="16">
+        <Grid>
+            <!-- Boş durum -->
+            <StackPanel x:Name="BosDurum"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        Visibility="Visible">
+                <TextBlock Text="&#xE890;"
+                           FontFamily="{DynamicResource SimgeYaziTipi}"
+                           FontSize="36"
+                           Foreground="{DynamicResource SolukMetinFircasi}"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,10"/>
+                <TextBlock Text="Önizleme için bir sonuç seçin"
+                           FontSize="13"
+                           Foreground="{DynamicResource SolukMetinFircasi}"
+                           TextWrapping="Wrap"
+                           TextAlignment="Center"/>
+            </StackPanel>
+
+            <!-- Dolu durum -->
+            <DockPanel x:Name="IcerikAlani" LastChildFill="True" Visibility="Collapsed">
+                <!-- Üst başlık: tür rozeti + dosya/ders adı + üst bilgi -->
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <kontroller:TurRozeti x:Name="UstTurRozeti"
+                                          Grid.Column="0"
+                                          VerticalAlignment="Top"
+                                          Margin="0,2,10,0"/>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="BaslikMetni"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource MetinFircasi}"
+                                   TextWrapping="Wrap"
+                                   TextTrimming="CharacterEllipsis"
+                                   LineHeight="20"
+                                   LineStackingStrategy="BlockLineHeight"
+                                   MaxHeight="40"/>
+                        <TextBlock x:Name="UstBilgiMetni"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource SolukMetinFircasi}"
+                                   TextTrimming="CharacterEllipsis"
+                                   Margin="0,3,0,0"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Alt eylem düğmeleri -->
+                <StackPanel DockPanel.Dock="Bottom"
+                            Orientation="Horizontal"
+                            HorizontalAlignment="Left"
+                            Margin="0,12,0,0">
+                    <Button x:Name="AcDugmesi"
+                            Style="{DynamicResource BirincilDugme}"
+                            Content="Aç"
+                            ToolTip="Sonucu açar (Enter)"
+                            Margin="0,0,8,0"
+                            Click="AcDugmesi_Click"/>
+                    <Button x:Name="KlasorDugmesi"
+                            Content="Klasörünü aç"
+                            ToolTip="Dosyanın bulunduğu klasörü Dosya Gezgini'nde açar"
+                            Click="KlasorDugmesi_Click"/>
+                </StackPanel>
+
+                <!-- Orta içerik: sayfa görüntüsü veya büyük rozet + alıntı -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <!-- Sayfa görüntüsü alanı -->
+                        <Grid x:Name="GorselAlani" Margin="0,0,0,12" Visibility="Collapsed">
+                            <ProgressBar x:Name="YuklemeCubugu"
+                                         IsIndeterminate="True"
+                                         Height="3"
+                                         Margin="0,24,0,24"
+                                         Foreground="{DynamicResource VurguFircasi}"
+                                         Background="{DynamicResource Yuzey2Fircasi}"
+                                         BorderThickness="0"
+                                         Visibility="Collapsed"/>
+                            <Border x:Name="SayfaCercevesi"
+                                    Background="White"
+                                    BorderBrush="{DynamicResource KenarlikFircasi}"
+                                    BorderThickness="1"
+                                    CornerRadius="6"
+                                    Padding="4"
+                                    Visibility="Collapsed">
+                                <Image x:Name="SayfaGoruntusu"
+                                       Stretch="Uniform"
+                                       StretchDirection="DownOnly"
+                                       HorizontalAlignment="Center"
+                                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                            </Border>
+                        </Grid>
+
+                        <!-- Klasör veya görüntüsü üretilemeyen dosyalar için büyük rozet -->
+                        <Border x:Name="BuyukRozetAlani"
+                                Background="{DynamicResource Yuzey2Fircasi}"
+                                BorderBrush="{DynamicResource KenarlikFircasi}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Padding="16,20"
+                                Margin="0,0,0,12"
+                                Visibility="Collapsed">
+                            <StackPanel HorizontalAlignment="Center">
+                                <kontroller:TurRozeti x:Name="BuyukTurRozeti"
+                                                      Width="56"
+                                                      Height="56"
+                                                      FontSize="28"
+                                                      HorizontalAlignment="Center"
+                                                      Margin="0,0,0,10"/>
+                                <TextBlock x:Name="BuyukRozetTurMetni"
+                                           FontSize="13"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource MetinFircasi}"
+                                           HorizontalAlignment="Center"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap"/>
+                                <TextBlock x:Name="BuyukRozetBilgiMetni"
+                                           FontSize="12"
+                                           Foreground="{DynamicResource SolukMetinFircasi}"
+                                           HorizontalAlignment="Center"
+                                           TextAlignment="Center"
+                                           TextWrapping="Wrap"
+                                           Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Alıntı veya konum metni -->
+                        <TextBlock x:Name="AlintiMetni"
+                                   FontSize="13"
+                                   LineHeight="20"
+                                   Foreground="{DynamicResource MetinFircasi}"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+    </Border>
+</UserControl>

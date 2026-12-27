@@ -1,5 +1,7 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kontroller="clr-namespace:Portal.Uygulama.Kontroller"
+                    xmlns:dizin="clr-namespace:Portal.Cekirdek.Dizin;assembly=Portal.Cekirdek">
 
     <!-- ================================================================= -->
     <!-- 1. RENKLER: Renkler.Koyu.xaml varsayılan paletidir. Açık tema,     -->
@@ -49,15 +51,85 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
 
-    <!-- Sonuç satırlarındaki dosya türü simgesi -->
-    <Style x:Key="TurSimgesiStili" TargetType="{x:Type TextBlock}">
-        <Setter Property="FontFamily" Value="{DynamicResource SimgeYaziTipi}"/>
-        <Setter Property="FontSize" Value="14"/>
-        <Setter Property="Foreground" Value="{DynamicResource VurguFircasi}"/>
-        <Setter Property="Width" Value="18"/>
-        <Setter Property="Margin" Value="0,0,8,0"/>
+    <!-- Sonuç satırlarındaki renkli dosya türü rozeti -->
+    <Style TargetType="{x:Type kontroller:TurRozeti}">
+        <Setter Property="Width" Value="30"/>
+        <Setter Property="Height" Value="30"/>
+        <Setter Property="FontSize" Value="16"/>
         <Setter Property="VerticalAlignment" Value="Center"/>
-        <Setter Property="TextAlignment" Value="Center"/>
+        <Setter Property="Focusable" Value="False"/>
+        <Setter Property="IsTabStop" Value="False"/>
+        <Setter Property="Background" Value="{DynamicResource TurDigerZeminFircasi}"/>
+        <Setter Property="Foreground" Value="{DynamicResource TurDigerSimgeFircasi}"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="{x:Type kontroller:TurRozeti}">
+                    <Border Background="{TemplateBinding Background}"
+                            CornerRadius="7"
+                            SnapsToDevicePixels="True">
+                        <TextBlock Text="{TemplateBinding Simge}"
+                                   FontFamily="{DynamicResource SimgeYaziTipi}"
+                                   FontSize="{TemplateBinding FontSize}"
+                                   Foreground="{TemplateBinding Foreground}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <Trigger Property="Grup" Value="{x:Static dizin:DosyaTuruGrubu.Pdf}">
+                <Setter Property="Background" Value="{DynamicResource TurPdfZeminFircasi}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TurPdfSimgeFircasi}"/>
+            </Trigger>
+            <Trigger Property="Grup" Value="{x:Static dizin:DosyaTuruGrubu.Metin}">
+                <Setter Property="Background" Value="{DynamicResource TurMetinZeminFircasi}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TurMetinSimgeFircasi}"/>
+            </Trigger>
+            <Trigger Property="Grup" Value="{x:Static dizin:DosyaTuruGrubu.Tablo}">
+                <Setter Property="Background" Value="{DynamicResource TurTabloZeminFircasi}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TurTabloSimgeFircasi}"/>
+            </Trigger>
+            <Trigger Property="Grup" Value="{x:Static dizin:DosyaTuruGrubu.Sunum}">
+                <Setter Property="Background" Value="{DynamicResource TurSunumZeminFircasi}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TurSunumSimgeFircasi}"/>
+            </Trigger>
+            <Trigger Property="Grup" Value="{x:Static dizin:DosyaTuruGrubu.Duz}">
+                <Setter Property="Background" Value="{DynamicResource TurDuzZeminFircasi}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TurDuzSimgeFircasi}"/>
+            </Trigger>
+            <Trigger Property="Grup" Value="{x:Static dizin:DosyaTuruGrubu.Gorsel}">
+                <Setter Property="Background" Value="{DynamicResource TurGorselZeminFircasi}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TurGorselSimgeFircasi}"/>
+            </Trigger>
+            <Trigger Property="Grup" Value="{x:Static dizin:DosyaTuruGrubu.Video}">
+                <Setter Property="Background" Value="{DynamicResource TurVideoZeminFircasi}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TurVideoSimgeFircasi}"/>
+            </Trigger>
+            <Trigger Property="Grup" Value="{x:Static dizin:DosyaTuruGrubu.Ses}">
+                <Setter Property="Background" Value="{DynamicResource TurSesZeminFircasi}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TurSesSimgeFircasi}"/>
+            </Trigger>
+            <Trigger Property="Grup" Value="{x:Static dizin:DosyaTuruGrubu.Arsiv}">
+                <Setter Property="Background" Value="{DynamicResource TurArsivZeminFircasi}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TurArsivSimgeFircasi}"/>
+            </Trigger>
+            <Trigger Property="Grup" Value="{x:Static dizin:DosyaTuruGrubu.Klasor}">
+                <Setter Property="Background" Value="{DynamicResource TurKlasorZeminFircasi}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TurKlasorSimgeFircasi}"/>
+            </Trigger>
+            <Trigger Property="Grup" Value="{x:Static dizin:DosyaTuruGrubu.Diger}">
+                <Setter Property="Background" Value="{DynamicResource TurDigerZeminFircasi}"/>
+                <Setter Property="Foreground" Value="{DynamicResource TurDigerSimgeFircasi}"/>
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
+    <Style x:Key="TurRozetiKucuk" TargetType="{x:Type kontroller:TurRozeti}"
+           BasedOn="{StaticResource {x:Type kontroller:TurRozeti}}">
+        <Setter Property="Width" Value="22"/>
+        <Setter Property="Height" Value="22"/>
+        <Setter Property="FontSize" Value="12"/>
     </Style>
 
     <!-- ================================================================= -->

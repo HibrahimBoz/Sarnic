@@ -14,19 +14,23 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0" Margin="0,0,0,10">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="Auto"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
-            <Ellipse x:Name="DurumNoktasi" Grid.Column="0" Width="12" Height="12" Fill="{DynamicResource SolukMetinFircasi}"
-                     VerticalAlignment="Top" Margin="0,3,8,0"/>
-            <TextBlock x:Name="DurumMetni" Grid.Column="1" Text="Atölye'ye bağlanılıyor..."
-                       Foreground="{DynamicResource SolukMetinFircasi}" TextWrapping="Wrap"/>
-        </Grid>
+        <Border Grid.Row="0" Background="{DynamicResource YuzeyFircasi}"
+                BorderBrush="{DynamicResource KenarlikFircasi}" BorderThickness="1"
+                CornerRadius="10" Padding="14,12" Margin="0,0,0,10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Ellipse x:Name="DurumNoktasi" Grid.Column="0" Width="10" Height="10" Fill="{DynamicResource SolukMetinFircasi}"
+                         VerticalAlignment="Top" Margin="0,5,10,0"/>
+                <TextBlock x:Name="DurumMetni" Grid.Column="1" Text="Atölye'ye bağlanılıyor..."
+                           Foreground="{DynamicResource MetinFircasi}" VerticalAlignment="Top" TextWrapping="Wrap"/>
+            </Grid>
+        </Border>
 
         <Border Grid.Row="1" Background="{DynamicResource YuzeyFircasi}" BorderBrush="{DynamicResource KenarlikFircasi}"
-                BorderThickness="1" CornerRadius="6" Padding="10" Margin="0,0,0,10">
+                BorderThickness="1" CornerRadius="10" Padding="10" Margin="0,0,0,10">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
@@ -43,7 +47,7 @@
                 <TextBlock Grid.Column="1" Text="İş türü" Foreground="{DynamicResource SolukMetinFircasi}" Margin="0,0,8,3"/>
                 <TextBlock Grid.Column="2" Text="İşlenecek dosya ya da klasör" Foreground="{DynamicResource SolukMetinFircasi}" Margin="0,0,8,3"/>
                 <TextBlock Grid.Column="3" Text="Çıktı klasörü (boşsa kaynağın yanına)" Foreground="{DynamicResource SolukMetinFircasi}" Margin="0,0,8,3"/>
-                <ComboBox x:Name="TurKutusu" ToolTip="Yapılacak işin türü" Grid.Row="1" Grid.Column="1" Margin="0,0,8,0" SelectedIndex="0"
+                <ComboBox x:Name="TurKutusu" ToolTip="Yapılacak işin türü" Grid.Row="1" Grid.Column="1" Height="34" Margin="0,0,8,0" SelectedIndex="0"
                           SelectionChanged="TurKutusu_SelectionChanged"/>
                 <Grid Grid.Row="1" Grid.Column="2" Margin="0,0,8,0">
                     <Grid.ColumnDefinitions>
@@ -51,10 +55,12 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBox x:Name="YolKutusu" Grid.Column="0" Padding="6,5"/>
-                    <Button x:Name="YolDosyaDugmesi" ToolTip="İşlenecek tek bir dosya seçer" Grid.Column="1" Content="Dosya…" Padding="8,5" Margin="4,0,0,0"
+                    <TextBox x:Name="YolKutusu" Grid.Column="0" Height="34" Padding="6,0"/>
+                    <Button x:Name="YolDosyaDugmesi" Style="{StaticResource SimgeliDugme}" Tag="&#xE8E5;"
+                            ToolTip="İşlenecek tek bir dosya seçer" Grid.Column="1" Content="Dosya…" Height="34" Padding="10,0" Margin="4,0,0,0"
                             Click="YolDosya_Click"/>
-                    <Button x:Name="YolKlasorDugmesi" ToolTip="İçindeki tüm dosyalar işlensin diye bir klasör seçer" Grid.Column="2" Content="Klasör…" Padding="8,5" Margin="4,0,0,0"
+                    <Button x:Name="YolKlasorDugmesi" Style="{StaticResource SimgeliDugme}" Tag="&#xE8B7;"
+                            ToolTip="İçindeki tüm dosyalar işlensin diye bir klasör seçer" Grid.Column="2" Content="Klasör…" Height="34" Padding="10,0" Margin="4,0,0,0"
                             Click="YolKlasor_Click"/>
                 </Grid>
                 <Grid Grid.Row="1" Grid.Column="3" Margin="0,0,8,0">
@@ -62,11 +68,12 @@
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBox x:Name="CikisKutusu" Grid.Column="0" Padding="6,5"/>
-                    <Button x:Name="CikisKlasorDugmesi" ToolTip="Sonuçların yazılacağı klasörü seçer" Grid.Column="1" Content="Klasör…" Padding="8,5" Margin="4,0,0,0"
+                    <TextBox x:Name="CikisKutusu" Grid.Column="0" Height="34" Padding="6,0"/>
+                    <Button x:Name="CikisKlasorDugmesi" Style="{StaticResource SimgeliDugme}" Tag="&#xE8B7;"
+                            ToolTip="Sonuçların yazılacağı klasörü seçer" Grid.Column="1" Content="Klasör…" Height="34" Padding="10,0" Margin="4,0,0,0"
                             Click="CikisKlasor_Click"/>
                 </Grid>
-                <Button x:Name="EkleDugmesi" ToolTip="İşi Atölye kuyruğuna ekler; sırası gelince işlenir" Grid.Row="1" Grid.Column="4" Content="Kuyruğa ekle" Padding="14,6"
+                <Button x:Name="EkleDugmesi" ToolTip="İşi Atölye kuyruğuna ekler; sırası gelince işlenir" Grid.Row="1" Grid.Column="4" Content="Kuyruğa ekle" Height="34" Padding="14,0"
                         Style="{StaticResource BirincilDugme}" Click="Ekle_Click"/>
                 <TextBlock Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="4"
                            Text="Dosya ya da klasörü düğmelerle seçin. Dosya ortak ağ klasöründe olmalıdır (\\sunucu\...)."
@@ -74,39 +81,102 @@
             </Grid>
         </Border>
 
-        <DataGrid x:Name="IsTablosu" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
-                  HeadersVisibility="Column" SelectionMode="Single" GridLinesVisibility="Horizontal"
-                  Background="{DynamicResource YuzeyFircasi}" Foreground="{DynamicResource MetinFircasi}"
-                  RowBackground="{DynamicResource YuzeyFircasi}" AlternatingRowBackground="{DynamicResource Yuzey2Fircasi}"
-                  BorderBrush="{DynamicResource KenarlikFircasi}" HorizontalGridLinesBrush="{DynamicResource KenarlikFircasi}"
-                  SelectionChanged="IsTablosu_SelectionChanged">
-            <DataGrid.ColumnHeaderStyle>
-                <Style TargetType="DataGridColumnHeader">
-                    <Setter Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
-                    <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
-                    <Setter Property="Padding" Value="8,5"/>
-                </Style>
-            </DataGrid.ColumnHeaderStyle>
-            <DataGrid.CellStyle>
-                <Style TargetType="DataGridCell">
-                    <Setter Property="BorderThickness" Value="0"/>
-                    <Style.Triggers>
-                        <Trigger Property="IsSelected" Value="True">
-                            <Setter Property="Background" Value="{DynamicResource SeciliSatirFircasi}"/>
-                            <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
-                        </Trigger>
-                    </Style.Triggers>
-                </Style>
-            </DataGrid.CellStyle>
-            <DataGrid.Columns>
-                <DataGridTextColumn Header="No" Binding="{Binding Id}" Width="55"/>
-                <DataGridTextColumn Header="Tür" Binding="{Binding TurMetni}" Width="110"/>
-                <DataGridTextColumn Header="Durum" Binding="{Binding DurumMetni}" Width="90"/>
-                <DataGridTextColumn Header="Yol" Binding="{Binding Yol}" Width="2*"/>
-                <DataGridTextColumn Header="Ekleyen" Binding="{Binding Ekleyen}" Width="120"/>
-                <DataGridTextColumn Header="Son satır" Binding="{Binding SonSatir}" Width="3*"/>
-            </DataGrid.Columns>
-        </DataGrid>
+        <Grid Grid.Row="2">
+            <DataGrid x:Name="IsTablosu" AutoGenerateColumns="False" IsReadOnly="True"
+                      HeadersVisibility="Column" SelectionMode="Single" GridLinesVisibility="Horizontal"
+                      RowHeight="34"
+                      Background="{DynamicResource YuzeyFircasi}" Foreground="{DynamicResource MetinFircasi}"
+                      RowBackground="{DynamicResource YuzeyFircasi}" AlternatingRowBackground="{DynamicResource Yuzey2Fircasi}"
+                      BorderBrush="{DynamicResource KenarlikFircasi}" HorizontalGridLinesBrush="{DynamicResource KenarlikFircasi}"
+                      VerticalGridLinesBrush="Transparent"
+                      SelectionChanged="IsTablosu_SelectionChanged">
+                <DataGrid.ColumnHeaderStyle>
+                    <Style TargetType="DataGridColumnHeader">
+                        <Setter Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+                        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+                        <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
+                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                        <Setter Property="Padding" Value="8,5"/>
+                    </Style>
+                </DataGrid.ColumnHeaderStyle>
+                <DataGrid.RowStyle>
+                    <Style TargetType="DataGridRow">
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource SeciliSatirFircasi}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.RowStyle>
+                <DataGrid.CellStyle>
+                    <Style TargetType="DataGridCell">
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+                        <Setter Property="Padding" Value="8,0"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="DataGridCell">
+                                    <Border Background="{TemplateBinding Background}"
+                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                            Padding="{TemplateBinding Padding}"
+                                            SnapsToDevicePixels="True">
+                                        <ContentPresenter VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                        <Style.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource SeciliSatirFircasi}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </DataGrid.CellStyle>
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="No" Binding="{Binding Id}" Width="55"/>
+                    <DataGridTextColumn Header="Tür" Binding="{Binding TurMetni}" Width="110"/>
+                    <DataGridTextColumn Header="Durum" Binding="{Binding DurumMetni}" Width="90"/>
+                    <DataGridTextColumn Header="Yol" Binding="{Binding Yol}" Width="2*"/>
+                    <DataGridTextColumn Header="Ekleyen" Binding="{Binding Ekleyen}" Width="120"/>
+                    <DataGridTextColumn Header="Son satır" Binding="{Binding SonSatir}" Width="3*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+
+            <StackPanel x:Name="KuyrukBosDurumu"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        IsHitTestVisible="False">
+                <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Items.Count, ElementName=IsTablosu}" Value="0">
+                                <Setter Property="Visibility" Value="Visible"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </StackPanel.Style>
+                <TextBlock Text="&#xE9F5;"
+                           FontFamily="{DynamicResource SimgeYaziTipi}"
+                           FontSize="36"
+                           Foreground="{DynamicResource SolukMetinFircasi}"
+                           HorizontalAlignment="Center"
+                           Margin="0,0,0,10"/>
+                <TextBlock Text="Kuyruk boş"
+                           Style="{StaticResource BosDurumBasligi}"
+                           Margin="0,0,0,4"/>
+                <TextBlock Text="Eklediğiniz işler burada görünür."
+                           Style="{StaticResource BosDurumAciklamasi}"/>
+            </StackPanel>
+        </Grid>
 
         <DockPanel Grid.Row="3" Margin="0,10,0,0">
             <Button x:Name="IptalDugmesi" ToolTip="Tabloda seçili işi durdurur" Content="Seçili işi iptal et" Padding="14,6" Margin="0,0,8,0" IsEnabled="False" Click="Iptal_Click"/>

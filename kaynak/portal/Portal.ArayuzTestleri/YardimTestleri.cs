@@ -151,8 +151,9 @@ public sealed class YardimTestleri(WpfOturumuFixture oturum)
                 yanitlayici: yanitlayici,
                 hataIletisi: "Yönetim penceresi başlangıç durumunu yazmadı.");
 
+            var beklenenFirca = Assert.IsType<SolidColorBrush>(Application.Current.FindResource("HataFircasi"));
             var noktaFircasi = Assert.IsType<SolidColorBrush>(yonetim.DurumNoktasi.Fill);
-            Assert.Equal(Color.FromRgb(0xF8, 0x51, 0x49), noktaFircasi.Color);
+            Assert.Equal(beklenenFirca.Color, noktaFircasi.Color);
 
             GirdiYardimcisi.DugmeyeTikla(yonetim.YardimDugmesi);
             Assert.Single(acilanlar);

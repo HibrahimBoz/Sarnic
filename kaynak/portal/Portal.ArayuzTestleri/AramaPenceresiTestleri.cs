@@ -296,4 +296,93 @@ public sealed class AramaPenceresiTestleri(WpfOturumuFixture oturum)
             Assert.Equal(0, yanitlayici.AcilanDiyalogSayisi);
         });
     }
+
+    [Fact]
+    public void OnizlemeBolmesi_SonucYokkenGizli_AramaSonrasiGorunur_VideolarSekmesindeGizlenir()
+    {
+        oturum.StaCalistir(() =>
+        {
+            using var ortam = new SahteVeriOrtami();
+            ortam.DizinKur();
+            long dosyaId = ortam.DosyaEkle(Path.Combine(ortam.KokKlasor, "rapor.txt"), "rapor.txt", tur: "belge", sayfaSayisi: 1);
+            ortam.SayfaEkle(dosyaId, 1, "Sayfa 1", "Bu raporda onizleme_gorunurluk_terimi yer alır.");
+            using var dizin = ortam.DizinKaynagiOlusturVeYenile();
+
+            using var yanitlayici = new MessageBoxYanitlayici();
+            var pencere = ortam.AramaPenceresiHazirla(dizin, yanitlayici);
+
+            Assert.Equal(Visibility.Collapsed, pencere.Onizleme.Visibility);
+            Assert.Equal(0, pencere.OnizlemeKolonu.Width.Value);
+            Assert.Equal(0, pencere.OnizlemeKolonu.MinWidth);
+
+            pencere.AramaKutusu.Text = "onizleme_gorunurluk_terimi";
+            DispatcherPompa.Bekle(
+                () => !SahteVeriOrtami.AramaSuruyorMu(pencere) &&
+                      SahteVeriOrtami.SonAramaSorgusu(pencere) == "onizleme_gorunurluk_terimi" &&
+                      pencere.TumuBelgelerListesi.Items.Count == 1,
+                yanitlayici: yanitlayici,
+                hataIletisi: "Önizleme görünürlük testi için arama sonucu yüklenmedi.");
+
+            Assert.Equal(Visibility.Visible, pencere.Onizleme.Visibility);
+            Assert.True(pencere.OnizlemeKolonu.Width.Value >= 260);
+            Assert.Equal(260, pencere.OnizlemeKolonu.MinWidth);
+
+            pencere.AnaSekmeler.SelectedItem = pencere.TabVideolar;
+            DispatcherPompa.OlaylariIsle();
+
+            Assert.Equal(Visibility.Collapsed, pencere.Onizleme.Visibility);
+            Assert.Equal(0, pencere.OnizlemeKolonu.Width.Value);
+            Assert.Equal(0, pencere.OnizlemeKolonu.MinWidth);
+
+            pencere.AnaSekmeler.SelectedItem = pencere.TabTumu;
+            DispatcherPompa.OlaylariIsle();
+
+            Assert.Equal(Visibility.Visible, pencere.Onizleme.Visibility);
+            yanitlayici.BeklenmeyenYokDogrula();
+        });
+    }
+
+    [Fact]
+    public void OnizlemeBolmesi_TumuBelgeSecimiOgeVeBasligiGosterir_YeniAramaTemizler()
+    {
+        oturum.StaCalistir(() =>
+        {
+            using var ortam = new SahteVeriOrtami();
+            ortam.DizinKur();
+            long ilkId = ortam.DosyaEkle(Path.Combine(ortam.KokKlasor, "ilk_rapor.txt"), "ilk_rapor.txt", tur: "belge", sayfaSayisi: 1);
+            ortam.SayfaEkle(ilkId, 1, "Sayfa 1", "İlk belgede alfa_onizleme_terimi geçer.");
+            long ikinciId = ortam.DosyaEkle(Path.Combine(ortam.KokKlasor, "ikinci_rapor.txt"), "ikinci_rapor.txt", tur: "belge", sayfaSayisi: 1);
+            ortam.SayfaEkle(ikinciId, 1, "Sayfa 1", "İkinci belgede beta_onizleme_terimi geçer.");
+            using var dizin = ortam.DizinKaynagiOlusturVeYenile();
+
+            using var yanitlayici = new MessageBoxYanitlayici();
+            var pencere = ortam.AramaPenceresiHazirla(dizin, yanitlayici);
+
+            pencere.AramaKutusu.Text = "alfa_onizleme_terimi";
+            DispatcherPompa.Bekle(
+                () => !SahteVeriOrtami.AramaSuruyorMu(pencere) &&
+                      SahteVeriOrtami.SonAramaSorgusu(pencere) == "alfa_onizleme_terimi" &&
+                      pencere.TumuBelgelerListesi.Items.Count == 1,
+                yanitlayici: yanitlayici,
+                hataIletisi: "İlk belge sonucu yüklenmedi.");
+
+            pencere.TumuBelgelerListesi.SelectedIndex = 0;
+            DispatcherPompa.OlaylariIsle();
+
+            var beklenen = Assert.IsType<BelgeSonucGorunumu>(pencere.TumuBelgelerListesi.Items[0]);
+            Assert.Same(beklenen, pencere.Onizleme.Oge);
+            Assert.Equal("ilk_rapor.txt", pencere.Onizleme.BaslikMetni.Text);
+
+            pencere.AramaKutusu.Text = "beta_onizleme_terimi";
+            DispatcherPompa.Bekle(
+                () => !SahteVeriOrtami.AramaSuruyorMu(pencere) &&
+                      SahteVeriOrtami.SonAramaSorgusu(pencere) == "beta_onizleme_terimi" &&
+                      pencere.TumuBelgelerListesi.Items.Count == 1,
+                yanitlayici: yanitlayici,
+                hataIletisi: "Yeni arama sonucu yüklenmedi.");
+
+            Assert.Null(pencere.Onizleme.Oge);
+            yanitlayici.BeklenmeyenYokDogrula();
+        });
+    }
 }

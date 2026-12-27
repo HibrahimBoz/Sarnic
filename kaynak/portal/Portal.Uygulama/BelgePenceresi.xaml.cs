@@ -20,6 +20,7 @@ using Windows.Storage;
 using Windows.Storage.Streams;
 using Portal.Cekirdek;
 using Portal.Cekirdek.Dizin;
+using Portal.Uygulama.Temalar;
 
 /// <summary>
 /// Belge görüntüleyici penceresi: PDF veya görüntü belgelerini sayfa sayfa gösterir,
@@ -33,6 +34,7 @@ public partial class BelgePenceresi : Window
     };
 
     private const int EnFazlaOnbellek = 8;
+    private static int _kopyaTemizligiBasladi;
 
     private readonly DizinKaynagi _kaynak;
     private readonly long _dosyaId;
@@ -48,7 +50,10 @@ public partial class BelgePenceresi : Window
 
     private int _aktifSayfaNo;
     private int _zoomYuzde = 100;
+    private bool _otomatikSigdir = true;
+    private bool _kaydiracProgramatik;
     private PdfDocument? _pdfBelgesi;
+    private BitmapSource? _tekGorselBitmap;
     private bool _goruntuDestekleniyor;
     private bool _tekGorselMi;
     private bool _kapandi;
@@ -67,6 +72,8 @@ public partial class BelgePenceresi : Window
         bool baslangictaCeviri = false)
     {
         InitializeComponent();
+        KaydiriciKosesiniGuncelle();
+        TemaYoneticisi.Degisti += TemaYoneticisi_Degisti;
         _ceviriGoster = baslangictaCeviri || KokYapilandirma.CeviriGosterOku();
 
         _kaynak = kaynak;
@@ -178,8 +185,29 @@ public partial class BelgePenceresi : Window
         }
         else if (isImage && File.Exists(_dosya.Yol))
         {
-            _goruntuDestekleniyor = true;
-            _tekGorselMi = true;
+            try
+            {
+                string gorselYolu = _dosya.Yol;
+                _tekGorselBitmap = await Task.Run(() =>
+                {
+                    var bmp = new BitmapImage();
+                    bmp.BeginInit();
+                    bmp.CacheOption = BitmapCacheOption.OnLoad;
+                    bmp.UriSource = new Uri(gorselYolu);
+                    bmp.EndInit();
+                    bmp.Freeze();
+                    return bmp;
+                });
+                _goruntuDestekleniyor = true;
+                _tekGorselMi = true;
+            }
+            catch (Exception ex)
+            {
+                SolHataMetni.Text = "Görüntü dosyası yüklenemedi:\n" + ex.Message;
+                SolHataKutusu.Visibility = Visibility.Visible;
+                SayfaGoruntusu.Visibility = Visibility.Collapsed;
+                _goruntuDestekleniyor = false;
+            }
         }
         else
         {
@@ -187,7 +215,7 @@ public partial class BelgePenceresi : Window
         }
     }
 
-    private static string KopyaHazirla(string kaynakYol, long dosyaId, string? sha)
+    internal static string KopyaHazirla(string kaynakYol, long dosyaId, string? sha)
     {
         string yerelKlasor = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -195,13 +223,13 @@ public partial class BelgePenceresi : Window
             "gorunum");
         Directory.CreateDirectory(yerelKlasor);
 
+        var srcFi = new FileInfo(kaynakYol);
         string anahtar = !string.IsNullOrWhiteSpace(sha)
             ? sha
             : $"{dosyaId}_{Math.Abs(kaynakYol.GetHashCode()):X8}";
-        string dosyaAdi = $"{anahtar}_{Path.GetFileName(kaynakYol)}";
+        string dosyaAdi = $"{anahtar}_{srcFi.LastWriteTimeUtc.Ticks:X}_{Path.GetFileName(kaynakYol)}";
         string hedefYol = Path.Combine(yerelKlasor, dosyaAdi);
 
-        var srcFi = new FileInfo(kaynakYol);
         bool kopyala = true;
         if (File.Exists(hedefYol))
         {
@@ -216,27 +244,36 @@ public partial class BelgePenceresi : Window
         {
             File.Copy(kaynakYol, hedefYol, true);
             File.SetLastWriteTimeUtc(hedefYol, srcFi.LastWriteTimeUtc);
+            File.SetCreationTimeUtc(hedefYol, DateTime.UtcNow);
         }
 
-        // 7 günden eski görüntü önbellek kopyalarını temizle
-        _ = Task.Run(() =>
+        // 7 günden eski görüntü önbellek kopyalarını süreç başına bir kez temizle
+        if (Interlocked.Exchange(ref _kopyaTemizligiBasladi, 1) == 0)
         {
-            try
+            string korunanYol = Path.GetFullPath(hedefYol);
+            _ = Task.Run(() =>
             {
-                var sinir = DateTime.UtcNow.AddDays(-7);
-                if (Directory.Exists(yerelKlasor))
+                try
                 {
-                    foreach (var f in Directory.GetFiles(yerelKlasor))
+                    var sinir = DateTime.UtcNow.AddDays(-7);
+                    if (Directory.Exists(yerelKlasor))
                     {
-                        if (File.GetLastWriteTimeUtc(f) < sinir)
+                        foreach (var f in Directory.GetFiles(yerelKlasor))
                         {
-                            try { File.Delete(f); } catch { }
+                            if (string.Equals(Path.GetFullPath(f), korunanYol, StringComparison.OrdinalIgnoreCase))
+                            {
+                                continue;
+                            }
+                            if (File.GetCreationTimeUtc(f) < sinir)
+                            {
+                                try { File.Delete(f); } catch { }
+                            }
                         }
                     }
                 }
-            }
-            catch { }
-        });
+                catch { }
+            });
+        }
 
         return hedefYol;
     }
@@ -261,8 +298,88 @@ public partial class BelgePenceresi : Window
         SonrakiSayfaDugmesi.IsEnabled = sayfaNo < _toplamSayfa;
 
         MetniGoster(sayfaNo);
+        if (_otomatikSigdir)
+        {
+            GenisligeSigdirHesapla(sayfaNo);
+        }
         await SayfaGoruntusunuGosterAsync(sayfaNo);
         EslesmeDurumunuGuncelle();
+    }
+
+    private double OzgunSayfaGenisligi(int sayfaNo)
+    {
+        if (_tekGorselMi)
+        {
+            return _tekGorselBitmap?.Width ?? 0;
+        }
+
+        if (_pdfBelgesi != null && sayfaNo >= 1 && sayfaNo <= (int)_pdfBelgesi.PageCount)
+        {
+            using var page = _pdfBelgesi.GetPage((uint)(sayfaNo - 1));
+            return page.Size.Width;
+        }
+
+        return 0;
+    }
+
+    private bool GenisligeSigdirHesapla(int sayfaNo)
+    {
+        if (!_goruntuDestekleniyor) return false;
+
+        double gorunumGenisligi = GoruntuKaydirici.ViewportWidth > 0
+            ? GoruntuKaydirici.ViewportWidth
+            : GoruntuKaydirici.ActualWidth;
+        if (gorunumGenisligi <= 24) return false;
+
+        double ozgunGenislik = OzgunSayfaGenisligi(sayfaNo);
+        if (ozgunGenislik <= 0) return false;
+
+        double hamYuzde = (gorunumGenisligi - 24.0) / ozgunGenislik * 100.0;
+        double kisitli = Math.Clamp(hamYuzde, YakinlastirmaKaydiraci.Minimum, YakinlastirmaKaydiraci.Maximum);
+        int yeniYuzde = (int)Math.Round(kisitli);
+        bool degisti = yeniYuzde != _zoomYuzde;
+
+        _zoomYuzde = yeniYuzde;
+        if (YakinlastirmaMetni != null)
+        {
+            YakinlastirmaMetni.Text = $"%{_zoomYuzde}";
+        }
+
+        _kaydiracProgramatik = true;
+        try
+        {
+            YakinlastirmaKaydiraci.Value = _zoomYuzde;
+        }
+        finally
+        {
+            _kaydiracProgramatik = false;
+        }
+
+        return degisti;
+    }
+
+    private async Task GenisligeSigdirAsync()
+    {
+        if (!_goruntuDestekleniyor) return;
+
+        _otomatikSigdir = true;
+        GenisligeSigdirHesapla(_aktifSayfaNo);
+        _zoomZamanlayici.Stop();
+        await SayfaGoruntusunuGosterAsync(_aktifSayfaNo);
+    }
+
+    private void KaydiriciKosesiniGuncelle()
+    {
+        if (TryFindResource("ArkaPlanFircasi") is Brush firca)
+        {
+            GoruntuKaydirici.Resources[SystemColors.ControlBrushKey] = firca;
+        }
+    }
+
+    private void TemaYoneticisi_Degisti(object? sender, EventArgs e)
+    {
+        if (_kapandi) return;
+        KaydiriciKosesiniGuncelle();
     }
 
     private async Task SayfaGoruntusunuGosterAsync(int sayfaNo)
@@ -279,30 +396,11 @@ public partial class BelgePenceresi : Window
             SolHataKutusu.Visibility = Visibility.Collapsed;
             SayfaGoruntusu.Visibility = Visibility.Visible;
 
-            if (_tekGorselMi && _dosya != null)
+            if (_tekGorselMi && _tekGorselBitmap != null)
             {
-                try
-                {
-                    var bmp = new BitmapImage();
-                    bmp.BeginInit();
-                    bmp.CacheOption = BitmapCacheOption.OnLoad;
-                    bmp.UriSource = new Uri(_dosya.Yol);
-                    bmp.EndInit();
-                    bmp.Freeze();
-
-                    if (buSurum != _renderSurum) return;
-
-                    SayfaGoruntusu.Source = bmp;
-                    double oran = _zoomYuzde / 100.0;
-                    SayfaGoruntusu.LayoutTransform = new ScaleTransform(oran, oran);
-                }
-                catch (Exception ex)
-                {
-                    if (buSurum != _renderSurum) return;
-                    SolHataMetni.Text = "Görüntü dosyası yüklenemedi:\n" + ex.Message;
-                    SolHataKutusu.Visibility = Visibility.Visible;
-                    SayfaGoruntusu.Visibility = Visibility.Collapsed;
-                }
+                SayfaGoruntusu.Source = _tekGorselBitmap;
+                double oran = _zoomYuzde / 100.0;
+                SayfaGoruntusu.LayoutTransform = new ScaleTransform(oran, oran);
                 return;
             }
 
@@ -688,8 +786,9 @@ public partial class BelgePenceresi : Window
 
     private void YakinlastirmaKaydiraci_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (!IsLoaded) return;
+        if (!IsLoaded || _kaydiracProgramatik) return;
 
+        _otomatikSigdir = false;
         _zoomYuzde = (int)Math.Round(YakinlastirmaKaydiraci.Value);
         if (YakinlastirmaMetni != null)
         {
@@ -698,6 +797,22 @@ public partial class BelgePenceresi : Window
 
         _zoomZamanlayici.Stop();
         _zoomZamanlayici.Start();
+    }
+
+    private async void GenisligeSigdirDugmesi_Click(object sender, RoutedEventArgs e)
+    {
+        await GenisligeSigdirAsync();
+    }
+
+    private void GoruntuKaydirici_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (!IsLoaded || _kapandi || !_otomatikSigdir || !_goruntuDestekleniyor || !e.WidthChanged) return;
+
+        if (GenisligeSigdirHesapla(_aktifSayfaNo))
+        {
+            _zoomZamanlayici.Stop();
+            _zoomZamanlayici.Start();
+        }
     }
 
     private void BelgeAramaKutusu_KeyDown(object sender, KeyEventArgs e)
@@ -874,6 +989,11 @@ public partial class BelgePenceresi : Window
             BelgeAramaKutusu.SelectAll();
             e.Handled = true;
         }
+        else if ((e.Key == Key.D0 || e.Key == Key.NumPad0) && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
+        {
+            _ = GenisligeSigdirAsync();
+            e.Handled = true;
+        }
         else if (e.Key == Key.F3)
         {
             if ((Keyboard.Modifiers & ModifierKeys.Shift) == ModifierKeys.Shift)
@@ -891,10 +1011,12 @@ public partial class BelgePenceresi : Window
     private void Pencere_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
     {
         _kapandi = true;
+        TemaYoneticisi.Degisti -= TemaYoneticisi_Degisti;
         _zoomZamanlayici.Stop();
         _belgeAramaZamanlayici.Stop();
         _renderKilidi.Dispose();
         _pdfBelgesi = null;
+        _tekGorselBitmap = null;
         _lruOnbellek.Clear();
         _lruSira.Clear();
     }

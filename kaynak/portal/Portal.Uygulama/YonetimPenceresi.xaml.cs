@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
+using System.Windows.Shapes;
 using System.Windows.Threading;
 using Microsoft.Win32;
 using Portal.Cekirdek;
@@ -18,11 +18,6 @@ public partial class YonetimPenceresi : Window
 {
     /// <summary>Parola bir kez sorulur; anahtar Sarnıç kapanana kadar bellekte kalır (kullanıcı kararı).</summary>
     private static byte[]? _yoneticiAnahtari;
-
-    private static readonly SolidColorBrush GriFirca = DondurulmusFirca(0x9A, 0xA0, 0xA8);
-    private static readonly SolidColorBrush YesilFirca = DondurulmusFirca(0x3F, 0xB9, 0x50);
-    private static readonly SolidColorBrush SariFirca = DondurulmusFirca(0xD2, 0x99, 0x22);
-    private static readonly SolidColorBrush KirmiziFirca = DondurulmusFirca(0xF8, 0x51, 0x49);
 
     private readonly string _dizinKlasoru;
     private readonly DispatcherTimer _zamanlayici = new() { Interval = TimeSpan.FromSeconds(2) };
@@ -320,20 +315,14 @@ public partial class YonetimPenceresi : Window
 
     private void DurumRengiAyarla(DurumSeviyesi? seviye)
     {
-        DurumNoktasi.Fill = seviye switch
+        string anahtar = seviye switch
         {
-            DurumSeviyesi.Tamam => YesilFirca,
-            DurumSeviyesi.Uyari => SariFirca,
-            DurumSeviyesi.Hata => KirmiziFirca,
-            _ => GriFirca,
+            DurumSeviyesi.Tamam => "BasariFircasi",
+            DurumSeviyesi.Uyari => "UyariFircasi",
+            DurumSeviyesi.Hata => "HataFircasi",
+            _ => "SolukMetinFircasi",
         };
-    }
-
-    private static SolidColorBrush DondurulmusFirca(byte r, byte g, byte b)
-    {
-        var firca = new SolidColorBrush(Color.FromRgb(r, g, b));
-        firca.Freeze();
-        return firca;
+        DurumNoktasi.SetResourceReference(Shape.FillProperty, anahtar);
     }
 
     private void IsTablosu_SelectionChanged(object sender, SelectionChangedEventArgs e)
