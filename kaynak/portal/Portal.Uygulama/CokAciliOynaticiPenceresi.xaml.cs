@@ -24,6 +24,7 @@ public partial class CokAciliOynaticiPenceresi : Window
     private readonly LibVLC _libVlc;
     private readonly CokAciliSaat _saat;
     private readonly DispatcherTimer _zamanlayici;
+    private readonly DispatcherTimer _kareZamanlayici;
     private readonly Dictionary<string, KanalGorunumu> _kanallar;
     private readonly ObservableCollection<TranskriptSatiri> _transkript = [];
     private readonly double _sureSn;
@@ -215,6 +216,7 @@ public partial class CokAciliOynaticiPenceresi : Window
                 state.HataVar = true;
                 state.HataDosyasi = state.AktifAsilDosya ?? state.AktifDosya;
                 state.BekleyenKonumSn = null;
+                state.KareBekleyici.Iptal();
                 KanaliGriYap(state, "Oynatıcı hatası");
             });
             player.EndReached += (_, _) => Dispatcher.InvokeAsync(() => KanalBitisiniIsle(state));
@@ -234,6 +236,8 @@ public partial class CokAciliOynaticiPenceresi : Window
         SesSimgeleriniGuncelle();
         TranskriptListesi.ItemsSource = _transkript;
         TranskriptiYukle(ders, _transkriptYolu);
+        _kareZamanlayici = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(30) };
+        _kareZamanlayici.Tick += (_, _) => KareBekleyenleriIsle();
         GorunumuUygula();
         GorunumSecicisiniGuncelle(Izgara22Dugmesi);
         TumKanallariGuncelle(true);
@@ -737,6 +741,8 @@ public partial class CokAciliOynaticiPenceresi : Window
                 return;
             }
 
+            if (state.KareBekleyici.Bekliyor) return;
+
             double oynaticiYerelSn = state.Oynatici.Time / 1000.0;
             double kararYerelSn = state.OnizlemeMi
                 ? oynaticiYerelSn + state.OnizlemeYerelBas
@@ -857,26 +863,87 @@ public partial class CokAciliOynaticiPenceresi : Window
         eski?.Dispose();
     }
 
-    private static void Konumlandir(KanalGorunumu state, double yerelSn, bool oynat)
+    private void Konumlandir(KanalGorunumu state, double yerelSn, bool oynat)
     {
+        state.KareBekleyici.Iptal();
         state.BekleyenKonumSn = yerelSn;
         state.BekleyenDuraklat = !oynat;
         BekleyenKonumuUygula(state);
         if (state.BekleyenKonumSn.HasValue || oynat && !state.Oynatici.IsPlaying)
+        {
+            if (!oynat) state.Oynatici.Mute = true;
             state.Oynatici.Play();
+        }
+
+        if ((state.BekleyenKonumSn.HasValue || state.KareBekleyici.Bekliyor) && !_kareZamanlayici.IsEnabled)
+        {
+            _kareZamanlayici.Start();
+        }
     }
 
-    private static void BekleyenKonumuUygula(KanalGorunumu state)
+    private void BekleyenKonumuUygula(KanalGorunumu state)
     {
         if (state.BekleyenKonumSn is not double zaman || !state.Oynatici.IsSeekable ||
             state.Oynatici.State is not (VLCState.Playing or VLCState.Paused)) return;
 
-        state.Oynatici.Time = Math.Max(0, (long)(zaman * 1000));
         state.BekleyenKonumSn = null;
         if (state.BekleyenDuraklat)
         {
-            state.Oynatici.SetPause(true);
+            double hedef = Math.Max(0, zaman);
+            if (state.Oynatici.Length > 0)
+            {
+                hedef = Math.Min(hedef, Math.Max(0, state.Oynatici.Length / 1000.0 - 0.5));
+            }
+
+            state.Oynatici.Mute = true;
+            state.Oynatici.Time = (long)(hedef * 1000);
+            state.KareBekleyici.Basla(hedef);
+            state.Oynatici.SetPause(false);
             state.BekleyenDuraklat = false;
+            if (!_kareZamanlayici.IsEnabled) _kareZamanlayici.Start();
+        }
+        else
+        {
+            state.KareBekleyici.Iptal();
+            state.Oynatici.Time = Math.Max(0, (long)(zaman * 1000));
+        }
+    }
+
+    private void KareBekleyenleriIsle()
+    {
+        if (_kapatiliyor) return;
+
+        bool bekleyenVar = false;
+        foreach (var state in _kanallar.Values)
+        {
+            if (state.BekleyenKonumSn.HasValue)
+            {
+                BekleyenKonumuUygula(state);
+            }
+
+            if (state.KareBekleyici.Bekliyor)
+            {
+                if (_saat.Oynatiliyor)
+                {
+                    state.KareBekleyici.Iptal();
+                    state.Oynatici.Mute = _saat.KanalSessizMi(state.Kanal);
+                }
+                else if (state.KareBekleyici.KareGeldi(state.Oynatici.Time / 1000.0, state.Oynatici.VoutCount > 0))
+                {
+                    state.Oynatici.SetPause(true);
+                    state.Oynatici.Mute = _saat.KanalSessizMi(state.Kanal);
+                }
+            }
+
+            if (state.BekleyenKonumSn.HasValue || state.KareBekleyici.Bekliyor)
+            {
+                bekleyenVar = true;
+            }
+        }
+
+        if (!bekleyenVar)
+        {
+            _kareZamanlayici.Stop();
         }
     }
 
@@ -901,11 +968,17 @@ public partial class CokAciliOynaticiPenceresi : Window
     private void KanalBitisiniIsle(KanalGorunumu state)
     {
         if (_kapatiliyor) return;
+        if (state.KareBekleyici.Bekliyor)
+        {
+            state.KareBekleyici.Iptal();
+            return;
+        }
         TekKanaliGuncelle(state, true);
     }
 
     private static void KanaliGriYap(KanalGorunumu state, string neden)
     {
+        state.KareBekleyici.Iptal();
         try
         {
             if (state.Oynatici.IsPlaying)
@@ -993,7 +1066,13 @@ public partial class CokAciliOynaticiPenceresi : Window
         if (_saat.Oynatiliyor)
         {
             _saat.Duraklat();
-            foreach (var state in _kanallar.Values) state.Oynatici.Pause();
+            foreach (var state in _kanallar.Values)
+            {
+                if (state.BekleyenKonumSn.HasValue)
+                    state.BekleyenDuraklat = true;
+                else
+                    state.Oynatici.SetPause(true);
+            }
             OynatDurdurDugmesi.Content = "\uE768";
         }
         else
@@ -1432,6 +1511,7 @@ public partial class CokAciliOynaticiPenceresi : Window
 
         _kapatiliyor = true;
         _zamanlayici.Stop();
+        _kareZamanlayici.Stop();
         _yoklamaZamanlayici.Stop();
         foreach (var state in _kanallar.Values)
         {
@@ -1470,6 +1550,7 @@ public partial class CokAciliOynaticiPenceresi : Window
         public string? HataDosyasi { get; set; }
         public double? BekleyenKonumSn { get; set; }
         public bool BekleyenDuraklat { get; set; }
+        public KareBekleyici KareBekleyici { get; } = new();
         public bool OnizlemeMi { get; set; }
         public double OnizlemeYerelBas { get; set; }
         public Dictionary<string, (string? Dosya, double YerelBas)> OnizlemeOnbellek { get; } =
