@@ -2,7 +2,10 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
@@ -70,6 +73,8 @@ public partial class CokAciliOynaticiPenceresi : Window
         _saat.Ara(baslangicSanalSn);
         _sureSn = double.IsFinite(ders.ToplamSureSn) ? Math.Max(0, ders.ToplamSureSn) : 0;
         ZamanKaydiraci.Maximum = _sureSn > 0 ? _sureSn : 1;
+        GecenSure.Text = ZamanBicimle(_saat.Simdi());
+        ToplamSure.Text = ZamanBicimle(_sureSn);
         _aramaDavranisi = new ZamanKaydiraciDavranisi(ZamanKaydiraci, () => _sureSn, ZamanKaydir);
         _klasor = Path.GetDirectoryName(ders.DosyaYolu ?? string.Empty) ?? string.Empty;
         _transkriptYolu = transkriptYolu;
@@ -99,30 +104,112 @@ public partial class CokAciliOynaticiPenceresi : Window
             var hata = new TextBlock
             {
                 Text = "kayıt yok",
-                Foreground = Brushes.White,
-                Background = new SolidColorBrush(Color.FromRgb(74, 78, 86)),
-                FontSize = 18,
-                HorizontalAlignment = HorizontalAlignment.Stretch,
-                VerticalAlignment = VerticalAlignment.Stretch,
+                FontSize = 14,
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
                 TextAlignment = TextAlignment.Center,
-                Padding = new Thickness(12),
+                TextWrapping = TextWrapping.Wrap,
                 Visibility = Visibility.Collapsed
             };
+            hata.SetResourceReference(TextBlock.ForegroundProperty, "SolukMetinFircasi");
+
+            var hataKapsayici = new Border { Padding = new Thickness(12) };
+            hataKapsayici.SetResourceReference(Border.BackgroundProperty, "Yuzey2Fircasi");
+            hataKapsayici.SetBinding(VisibilityProperty, new Binding(nameof(Visibility)) { Source = hata });
+            hataKapsayici.Child = hata;
+
+            // Karo başlığı: HwndHost videonun üstüne binmemesi için ayrı satırda
+            var baslikIcerik = new DockPanel { LastChildFill = true, VerticalAlignment = VerticalAlignment.Center };
+            var sesSimgesi = new TextBlock
+            {
+                Text = "\uE767",
+                FontSize = 12,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(6, 0, 0, 0),
+                Visibility = Visibility.Collapsed
+            };
+            sesSimgesi.SetResourceReference(TextBlock.FontFamilyProperty, "SimgeYaziTipi");
+            sesSimgesi.SetResourceReference(TextBlock.ForegroundProperty, "VurguFircasi");
+            DockPanel.SetDock(sesSimgesi, Dock.Right);
+            baslikIcerik.Children.Add(sesSimgesi);
+
+            TextBlock? senkronUyari = null;
+            if (!kanal.Guvenilir)
+            {
+                const string uyariIpucu = "Senkron güvenilmez";
+                var senkronSimgesi = new TextBlock
+                {
+                    Text = "\uE7BA",
+                    FontSize = 12,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    ToolTip = uyariIpucu
+                };
+                senkronSimgesi.SetResourceReference(TextBlock.FontFamilyProperty, "SimgeYaziTipi");
+                senkronSimgesi.SetResourceReference(TextBlock.ForegroundProperty, "HataFircasi");
+                AutomationProperties.SetName(senkronSimgesi, uyariIpucu);
+
+                senkronUyari = new TextBlock
+                {
+                    Text = "senkron güvenilmez",
+                    FontSize = 11,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(4, 0, 0, 0)
+                };
+                senkronUyari.SetResourceReference(TextBlock.ForegroundProperty, "HataFircasi");
+
+                var senkronKapsayici = new StackPanel
+                {
+                    Orientation = Orientation.Horizontal,
+                    VerticalAlignment = VerticalAlignment.Center,
+                    Margin = new Thickness(6, 0, 0, 0),
+                    Background = Brushes.Transparent,
+                    ToolTip = uyariIpucu
+                };
+                senkronKapsayici.Children.Add(senkronSimgesi);
+                senkronKapsayici.Children.Add(senkronUyari);
+                DockPanel.SetDock(senkronKapsayici, Dock.Right);
+                baslikIcerik.Children.Add(senkronKapsayici);
+            }
+
             var etiket = new TextBlock
             {
-                Text = kanal.Ad + (kanal.Guvenilir ? string.Empty : "  ·  senkron güvenilmez"),
-                Foreground = Brushes.White,
-                Background = new SolidColorBrush(Color.FromArgb(190, 20, 22, 26)),
-                Padding = new Thickness(8, 4, 8, 4),
-                HorizontalAlignment = HorizontalAlignment.Left,
-                VerticalAlignment = VerticalAlignment.Top,
-                IsHitTestVisible = false
+                Text = kanal.Ad,
+                FontSize = 12,
+                FontWeight = FontWeights.SemiBold,
+                TextTrimming = TextTrimming.CharacterEllipsis,
+                VerticalAlignment = VerticalAlignment.Center
             };
-            var tile = new Grid { Background = Brushes.Black, ClipToBounds = true };
+            etiket.SetResourceReference(TextBlock.ForegroundProperty, "MetinFircasi");
+            baslikIcerik.Children.Add(etiket);
+
+            var baslikSatiri = new Border
+            {
+                Padding = new Thickness(8, 0, 8, 0),
+                Child = baslikIcerik
+            };
+            baslikSatiri.SetResourceReference(Border.BackgroundProperty, "Yuzey2Fircasi");
+            if (senkronUyari is not null)
+            {
+                baslikSatiri.SizeChanged += (_, e) =>
+                    senkronUyari.Visibility = e.NewSize.Width < 220 ? Visibility.Collapsed : Visibility.Visible;
+            }
+
+            var tile = new Grid
+            {
+                Background = new SolidColorBrush(Color.FromRgb(0x10, 0x11, 0x14)),
+                ClipToBounds = true,
+                Margin = new Thickness(3)
+            };
+            tile.RowDefinitions.Add(new RowDefinition { Height = new GridLength(28) });
+            tile.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            Grid.SetRow(baslikSatiri, 0);
+            Grid.SetRow(video, 1);
+            Grid.SetRow(hataKapsayici, 1);
+            tile.Children.Add(baslikSatiri);
             tile.Children.Add(video);
-            tile.Children.Add(hata);
-            tile.Children.Add(etiket);
-            var state = new KanalGorunumu(kanal, player, video, tile, hata, etiket);
+            tile.Children.Add(hataKapsayici);
+
+            var state = new KanalGorunumu(kanal, player, video, tile, hata, etiket, sesSimgesi);
             player.EncounteredError += (_, _) => Dispatcher.InvokeAsync(() =>
             {
                 state.HataVar = true;
@@ -139,11 +226,27 @@ public partial class CokAciliOynaticiPenceresi : Window
             SesKanaliSecici.Items.Add(kanal.Ad);
         }
 
+        ElleHizalaDugmesi.IsEnabled = _kanallar.Count >= 2;
+        Izgara13Dugmesi.IsEnabled = _kanallar.Count >= 3;
+        Izgara12Dugmesi.IsEnabled = _kanallar.Count >= 2;
+
         SesKanaliSecici.SelectedItem = _saat.AktifSesKanali;
+        SesSimgeleriniGuncelle();
         TranskriptListesi.ItemsSource = _transkript;
         TranskriptiYukle(ders, _transkriptYolu);
         GorunumuUygula();
+        GorunumSecicisiniGuncelle(Izgara22Dugmesi);
         TumKanallariGuncelle(true);
+
+        void IlkYuklemedeKanallariBaslat(object? sender, RoutedEventArgs e)
+        {
+            Loaded -= IlkYuklemedeKanallariBaslat;
+            Dispatcher.InvokeAsync(() =>
+            {
+                if (!_kapatiliyor) TumKanallariGuncelle(false);
+            }, DispatcherPriority.Loaded);
+        }
+        Loaded += IlkYuklemedeKanallariBaslat;
 
         _zamanlayici = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(250) };
         _zamanlayici.Tick += (_, _) => ZamanlayiciTiki();
@@ -331,9 +434,8 @@ public partial class CokAciliOynaticiPenceresi : Window
         bool turkce = _ceviriGoster && _hamTranskript.CeviriVar;
         foreach (var ef in birlestirme.Segmentler)
         {
-            string rozet = ef.Cakisma ? "  [ÇAKIŞMA]" : string.Empty;
             string metin = turkce && !string.IsNullOrWhiteSpace(ef.Ceviri) ? ef.Ceviri : ef.Metin;
-            _transkript.Add(new TranskriptSatiri(ef, ZamanBicimle(ef.Bas) + "  " + metin + rozet));
+            _transkript.Add(new TranskriptSatiri(ef, ZamanBicimle(ef.Bas), metin, ef.Cakisma));
         }
         TranskriptDurumu.Text = _transkript.Count == 0 ? "Transkriptte gösterilecek segment yok." : string.Empty;
         CeviriArayuzunuGuncelle();
@@ -561,7 +663,8 @@ public partial class CokAciliOynaticiPenceresi : Window
         {
             ZamanKaydiraci.Value = Math.Clamp(simdi, ZamanKaydiraci.Minimum, Math.Max(ZamanKaydiraci.Minimum, _sureSn));
         }
-        ZamanMetni.Text = $"{ZamanBicimle(simdi)} / {ZamanBicimle(_sureSn)}";
+        GecenSure.Text = ZamanBicimle(simdi);
+        ToplamSure.Text = ZamanBicimle(_sureSn);
     }
 
     private void TumKanallariGuncelle(bool zorla)
@@ -582,6 +685,13 @@ public partial class CokAciliOynaticiPenceresi : Window
             {
                 HazirlaSonrakiParca(state, sanalSn);
                 KanaliGriYap(state, kayitVar ? "Video dosyası bulunamadı" : "kayıt yok");
+                return;
+            }
+
+            if (state.AktifMedya == null && state.Oynatici.Hwnd == IntPtr.Zero)
+            {
+                state.GriKutusu.Visibility = Visibility.Collapsed;
+                state.Video.Visibility = Visibility.Visible;
                 return;
             }
 
@@ -854,7 +964,7 @@ public partial class CokAciliOynaticiPenceresi : Window
             VideoIzgarasi.RowDefinitions.Add(new RowDefinition());
             Grid.SetRowSpan(buyuk.Karo, 2);
             VideoIzgarasi.Children.Add(buyuk.Karo);
-            var kucukler = new StackPanel { Orientation = Orientation.Vertical };
+            var kucukler = new UniformGrid { Columns = 1 };
             foreach (var k in kalan) kucukler.Children.Add(k.Karo);
             Grid.SetColumn(kucukler, 1);
             Grid.SetRowSpan(kucukler, 2);
@@ -892,11 +1002,17 @@ public partial class CokAciliOynaticiPenceresi : Window
             TumKanallariGuncelle(false);
             foreach (var state in _kanallar.Values)
             {
-                if (state.GriKutusu.Visibility != Visibility.Visible) state.Oynatici.Play();
+                if (state.GriKutusu.Visibility != Visibility.Visible && state.AktifMedya != null) state.Oynatici.Play();
             }
             OynatDurdurDugmesi.Content = "\uE769";
         }
     }
+
+    private void Geri_Click(object sender, RoutedEventArgs e) =>
+        ZamanKaydir(Math.Clamp(_saat.Simdi() - 10, 0, _sureSn));
+
+    private void Ileri_Click(object sender, RoutedEventArgs e) =>
+        ZamanKaydir(Math.Clamp(_saat.Simdi() + 10, 0, _sureSn));
 
     private void ZamanKaydir(double zaman)
     {
@@ -907,7 +1023,7 @@ public partial class CokAciliOynaticiPenceresi : Window
         {
             foreach (var state in _kanallar.Values)
             {
-                if (state.GriKutusu.Visibility != Visibility.Visible) state.Oynatici.Play();
+                if (state.GriKutusu.Visibility != Visibility.Visible && state.AktifMedya != null) state.Oynatici.Play();
             }
         }
     }
@@ -1074,7 +1190,7 @@ public partial class CokAciliOynaticiPenceresi : Window
         if (_saat.Oynatiliyor)
         {
             foreach (var state in _kanallar.Values)
-                if (state.GriKutusu.Visibility != Visibility.Visible) state.Oynatici.Play();
+                if (state.GriKutusu.Visibility != Visibility.Visible && state.AktifMedya != null) state.Oynatici.Play();
         }
     }
 
@@ -1087,19 +1203,19 @@ public partial class CokAciliOynaticiPenceresi : Window
         }
     }
 
-    private void Izgara_Click(object sender, RoutedEventArgs e) => GorunumDegistir(new GorunumModu.Izgara());
+    private void Izgara_Click(object sender, RoutedEventArgs e) => GorunumDegistir(new GorunumModu.Izgara(), Izgara22Dugmesi);
     private void UcIzgara_Click(object sender, RoutedEventArgs e)
     {
-        GorunumDegistir(new GorunumModu.Izgara());
+        GorunumDegistir(new GorunumModu.Izgara(), Izgara13Dugmesi);
         IzgarayiYatayYap(3);
     }
     private void IkiIzgara_Click(object sender, RoutedEventArgs e)
     {
-        GorunumDegistir(new GorunumModu.Izgara());
+        GorunumDegistir(new GorunumModu.Izgara(), Izgara12Dugmesi);
         IzgarayiYatayYap(2);
     }
-    private void Odak_Click(object sender, RoutedEventArgs e) => GorunumDegistir(new GorunumModu.Odak(_saat.AktifSesKanali ?? _kanallar.Keys.FirstOrDefault() ?? string.Empty));
-    private void Tek_Click(object sender, RoutedEventArgs e) => GorunumDegistir(new GorunumModu.Tek(_saat.AktifSesKanali ?? _kanallar.Keys.FirstOrDefault() ?? string.Empty));
+    private void Odak_Click(object sender, RoutedEventArgs e) => GorunumDegistir(new GorunumModu.Odak(_saat.AktifSesKanali ?? _kanallar.Keys.FirstOrDefault() ?? string.Empty), OdakDugmesi);
+    private void Tek_Click(object sender, RoutedEventArgs e) => GorunumDegistir(new GorunumModu.Tek(_saat.AktifSesKanali ?? _kanallar.Keys.FirstOrDefault() ?? string.Empty), TekDugmesi);
 
     private void IzgarayiYatayYap(int kanalSayisi)
     {
@@ -1130,12 +1246,37 @@ public partial class CokAciliOynaticiPenceresi : Window
         }
     }
 
-    private void GorunumDegistir(GorunumModu gorunum)
+    private void GorunumDegistir(GorunumModu gorunum, ToggleButton? seciciDugme = null)
     {
         _gorunum = gorunum;
         _saat.GorunumModuDegistir(gorunum);
         GorunumuUygula();
+        GorunumSecicisiniGuncelle(seciciDugme ?? gorunum switch
+        {
+            GorunumModu.Odak => OdakDugmesi,
+            GorunumModu.Tek => TekDugmesi,
+            _ => Izgara22Dugmesi
+        });
         TumKanallariGuncelle(false);
+    }
+
+    private void GorunumSecicisiniGuncelle(ToggleButton etkin)
+    {
+        Izgara22Dugmesi.IsChecked = ReferenceEquals(etkin, Izgara22Dugmesi);
+        Izgara13Dugmesi.IsChecked = ReferenceEquals(etkin, Izgara13Dugmesi);
+        Izgara12Dugmesi.IsChecked = ReferenceEquals(etkin, Izgara12Dugmesi);
+        OdakDugmesi.IsChecked = ReferenceEquals(etkin, OdakDugmesi);
+        TekDugmesi.IsChecked = ReferenceEquals(etkin, TekDugmesi);
+    }
+
+    private void SesSimgeleriniGuncelle()
+    {
+        foreach (var state in _kanallar.Values)
+        {
+            state.SesSimgesi.Visibility = _saat.KanalSessizMi(state.Kanal)
+                ? Visibility.Collapsed
+                : Visibility.Visible;
+        }
     }
 
     private void SesKanaliSecici_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -1143,6 +1284,7 @@ public partial class CokAciliOynaticiPenceresi : Window
         if (SesKanaliSecici.SelectedItem is not string ad || _saat == null) return;
         _saat.SesKanaliSec(ad);
         foreach (var state in _kanallar.Values) state.Oynatici.Mute = _saat.KanalSessizMi(state.Kanal);
+        SesSimgeleriniGuncelle();
     }
 
     private void ElleHizala_Click(object sender, RoutedEventArgs e)
@@ -1236,8 +1378,12 @@ public partial class CokAciliOynaticiPenceresi : Window
 
     private void TamEkran_Click(object sender, RoutedEventArgs e)
     {
-        PencereYerlesimi.TamEkraniAyarla(this, !PencereYerlesimi.GetTamEkran(this));
-        TamEkranDugmesi.Content = PencereYerlesimi.GetTamEkran(this) ? "Pencereli görünüm" : "Tam ekran";
+        bool tamEkran = !PencereYerlesimi.GetTamEkran(this);
+        PencereYerlesimi.TamEkraniAyarla(this, tamEkran);
+        TamEkranDugmesi.Content = tamEkran ? "\uE73F" : "\uE740";
+        string etiket = tamEkran ? "Pencereli görünüm (F11)" : "Tam ekran (F11)";
+        TamEkranDugmesi.ToolTip = etiket;
+        AutomationProperties.SetName(TamEkranDugmesi, etiket);
     }
 
     private void Pencere_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
@@ -1308,7 +1454,7 @@ public partial class CokAciliOynaticiPenceresi : Window
     }
 
     private sealed class KanalGorunumu(Kanal kanal, LibVLCSharp.Shared.MediaPlayer oynatici, VideoView video, Grid karo,
-        TextBlock griKutusu, TextBlock etiket)
+        TextBlock griKutusu, TextBlock etiket, TextBlock sesSimgesi)
     {
         public Kanal Kanal { get; } = kanal;
         public LibVLCSharp.Shared.MediaPlayer Oynatici { get; } = oynatici;
@@ -1316,6 +1462,7 @@ public partial class CokAciliOynaticiPenceresi : Window
         public Grid Karo { get; } = karo;
         public TextBlock GriKutusu { get; } = griKutusu;
         public TextBlock Etiket { get; } = etiket;
+        public TextBlock SesSimgesi { get; } = sesSimgesi;
         public Media? AktifMedya { get; set; }
         public string? AktifDosya { get; set; }
         public string? AktifAsilDosya { get; set; }
@@ -1331,7 +1478,10 @@ public partial class CokAciliOynaticiPenceresi : Window
         public string? HazirDosya { get; set; }
     }
 
-    private sealed record TranskriptSatiri(Segment Segment, string Gosterim);
+    private sealed record TranskriptSatiri(Segment Segment, string Zaman, string Metin, bool Cakisma)
+    {
+        public override string ToString() => $"{Zaman}  {Metin}";
+    }
 
     private sealed class ElleHizalaPenceresi : Window
     {
@@ -1346,33 +1496,76 @@ public partial class CokAciliOynaticiPenceresi : Window
         public ElleHizalaPenceresi(IReadOnlyList<string> kanallar, Func<string, double> sanalZaman,
             Action<string, double, double> uygula)
         {
+            if (Application.Current?.TryFindResource("PortalDiyalog") is Style diyalogStili)
+            {
+                Style = diyalogStili;
+            }
             Title = "Kanalları elle hizala";
             Width = 420;
-            Height = 250;
+            SizeToContent = SizeToContent.Height;
             WindowStartupLocation = WindowStartupLocation.CenterOwner;
             ResizeMode = ResizeMode.NoResize;
             _sanalZaman = sanalZaman;
             _uygula = uygula;
             _kanalA = new ComboBox { ItemsSource = kanallar, SelectedIndex = 0, Margin = new Thickness(0, 4, 0, 8) };
             _kanalB = new ComboBox { ItemsSource = kanallar, SelectedIndex = kanallar.Count > 1 ? 1 : 0, Margin = new Thickness(0, 4, 0, 8) };
-            _durum = new TextBlock { Text = "Aynı anı gösterirken her iki kanalda da işaret alın.", TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 8, 0, 8) };
-            var panel = new StackPanel { Margin = new Thickness(14) };
-            panel.Children.Add(new TextBlock { Text = "Referans kanal" });
+            _durum = new TextBlock
+            {
+                Text = "Aynı anı gösterirken her iki kanalda da işaret alın.",
+                FontSize = 12,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 10, 0, 12)
+            };
+            _durum.SetResourceReference(TextBlock.ForegroundProperty, "SolukMetinFircasi");
+
+            var panel = new StackPanel { Margin = new Thickness(16) };
+
+            var refEtiket = new TextBlock { Text = "Referans kanal", FontSize = 12 };
+            refEtiket.SetResourceReference(TextBlock.ForegroundProperty, "SolukMetinFircasi");
+            panel.Children.Add(refEtiket);
             panel.Children.Add(_kanalA);
-            panel.Children.Add(new Button { Content = "Şimdiki zamanı al", Padding = new Thickness(8, 4, 8, 4), HorizontalAlignment = HorizontalAlignment.Left });
-            var isaretA = (Button)panel.Children[2];
+            var isaretA = new Button { Content = "Şimdiki zamanı al", Padding = new Thickness(8, 4, 8, 4), HorizontalAlignment = HorizontalAlignment.Left };
             isaretA.Click += (_, _) => { _isaretA = _sanalZaman((string)_kanalA.SelectedItem); DurumuGuncelle(); };
-            panel.Children.Add(new TextBlock { Text = "Hizalanacak kanal" });
+            panel.Children.Add(isaretA);
+
+            var hedefEtiket = new TextBlock { Text = "Hizalanacak kanal", FontSize = 12, Margin = new Thickness(0, 12, 0, 0) };
+            hedefEtiket.SetResourceReference(TextBlock.ForegroundProperty, "SolukMetinFircasi");
+            panel.Children.Add(hedefEtiket);
             panel.Children.Add(_kanalB);
-            var satir = new StackPanel { Orientation = Orientation.Horizontal };
-            var isaretB = new Button { Content = "Şimdiki zamanı al", Padding = new Thickness(8, 4, 8, 4) };
+            var isaretB = new Button { Content = "Şimdiki zamanı al", Padding = new Thickness(8, 4, 8, 4), HorizontalAlignment = HorizontalAlignment.Left };
             isaretB.Click += (_, _) => { _isaretB = _sanalZaman((string)_kanalB.SelectedItem); DurumuGuncelle(); };
-            var kaydet = new Button { Content = "Kaydet", Padding = new Thickness(12, 4, 12, 4), Margin = new Thickness(8, 0, 0, 0) };
-            kaydet.Click += (_, _) => Kaydet();
-            satir.Children.Add(isaretB);
-            satir.Children.Add(kaydet);
-            panel.Children.Add(satir);
+            panel.Children.Add(isaretB);
+
             panel.Children.Add(_durum);
+
+            var altSatir = new StackPanel
+            {
+                Orientation = Orientation.Horizontal,
+                HorizontalAlignment = HorizontalAlignment.Right
+            };
+            var vazgec = new Button
+            {
+                Content = "Vazgeç",
+                IsCancel = true,
+                MinWidth = 84,
+                Padding = new Thickness(12, 5, 12, 5),
+                Margin = new Thickness(0, 0, 8, 0)
+            };
+            var kaydet = new Button
+            {
+                Content = "Kaydet",
+                MinWidth = 84,
+                Padding = new Thickness(12, 5, 12, 5)
+            };
+            if (Application.Current?.TryFindResource("BirincilDugme") is Style birincilStil)
+            {
+                kaydet.Style = birincilStil;
+            }
+            kaydet.Click += (_, _) => Kaydet();
+            altSatir.Children.Add(vazgec);
+            altSatir.Children.Add(kaydet);
+            panel.Children.Add(altSatir);
+
             Content = panel;
         }
 

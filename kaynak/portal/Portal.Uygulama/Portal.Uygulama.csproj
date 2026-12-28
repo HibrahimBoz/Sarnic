@@ -38,8 +38,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Remove="Varliklar\logo-256.png;Varliklar\uygulama.ico" />
+    <None Remove="Varliklar\logo-256.png;Varliklar\logo-kucuk.png;Varliklar\uygulama.ico" />
     <Resource Include="Varliklar\logo-256.png" />
+    <Resource Include="Varliklar\logo-kucuk.png" />
     <Resource Include="Varliklar\uygulama.ico" />
   </ItemGroup>
 

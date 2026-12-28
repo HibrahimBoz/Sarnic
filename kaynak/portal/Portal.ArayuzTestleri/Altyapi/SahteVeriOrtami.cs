@@ -179,27 +179,26 @@ public sealed class SahteVeriOrtami : IDisposable
     public (DersTanimi Ders, DersKaydi Kayit) CokAciliDersEkle(
         string ad,
         IReadOnlyList<(int No, double Bas, double Son, string Metin)> segmentler,
-        string kaynakOzet = "ozet_cok_acili")
+        string kaynakOzet = "ozet_cok_acili",
+        IReadOnlyList<string>? kanalAdlari = null)
     {
         var kayit = DersEkle(ad, segmentler, kaynakOzet);
         string dersJsonYolu = Path.Combine(kayit.KlasorYolu, "ders.json");
 
+        var adlar = kanalAdlari is { Count: > 0 } ? kanalAdlari : ["kamera1"];
         var dersJson = new
         {
             sema_surumu = 1,
             ad,
-            referans_kanal = "kamera1",
-            kanallar = new[]
+            referans_kanal = adlar[0],
+            kanallar = adlar.Select(kanalAdi => new
             {
-                new
-                {
-                    ad = "kamera1",
-                    ofset_sn = 0.0,
-                    drift_ppm = 0.0,
-                    guvenilir = true,
-                    parcalar = Array.Empty<object>()
-                }
-            },
+                ad = kanalAdi,
+                ofset_sn = 0.0,
+                drift_ppm = 0.0,
+                guvenilir = true,
+                parcalar = Array.Empty<object>()
+            }).ToArray(),
             senkron = new
             {
                 yontem = "tekli",

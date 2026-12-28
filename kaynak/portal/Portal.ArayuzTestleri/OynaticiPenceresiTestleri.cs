@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -513,6 +514,55 @@ public sealed class OynaticiPenceresiTestleri(WpfOturumuFixture oturum)
             Assert.Equal(new Thickness(12), oynatici.AnaIzgara.Margin);
             Assert.Equal(1, oynatici.TranskriptListesi.SelectedIndex);
             yanitlayici.BeklenmeyenYokDogrula();
+        });
+    }
+
+    [Fact]
+    public void ShowOncesiVideoBaslatmaBekler_ShowSonrasiHwndHazirOluncaBaslar()
+    {
+        oturum.StaCalistir(() =>
+        {
+            using var ortam = new SahteVeriOrtami();
+            var temelKayit = ortam.DersEkle("tekli_hwnd_test", [
+                (1, 0.0, 5.0, "Birinci segment")
+            ]);
+
+            string videoYolu = Path.Combine(temelKayit.KlasorYolu, $"{temelKayit.Ad}.mp4");
+            File.WriteAllBytes(videoYolu, new byte[64]);
+            var kayit = new DersKaydi(temelKayit.Ad, temelKayit.KlasorYolu, temelKayit.JsonYolu, videoYolu);
+
+            using var yanitlayici = new MessageBoxYanitlayici();
+            var oynatici = new OynaticiPenceresi(kayit)
+            {
+                WindowStartupLocation = WindowStartupLocation.CenterScreen
+            };
+
+            var bekliyorAlani = typeof(OynaticiPenceresi)
+                .GetField("_videoBaslatmaBekliyor", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            var mediaPlayer = (LibVLCSharp.Shared.MediaPlayer)oynatici.Oynatici
+                .GetType()
+                .GetProperty("MediaPlayer", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)!
+                .GetValue(oynatici.Oynatici)!;
+
+            try
+            {
+                Assert.True((bool)bekliyorAlani.GetValue(oynatici)!);
+
+                oynatici.Show();
+                DispatcherPompa.Bekle(
+                    () => oynatici.IsLoaded &&
+                          !(bool)bekliyorAlani.GetValue(oynatici)! &&
+                          mediaPlayer.Hwnd != IntPtr.Zero,
+                    yanitlayici: yanitlayici,
+                    hataIletisi: "Tekli oynatıcıda Hwnd hazırlandıktan sonra video başlatılmadı.");
+
+                Assert.False((bool)bekliyorAlani.GetValue(oynatici)!);
+                Assert.NotEqual(IntPtr.Zero, mediaPlayer.Hwnd);
+            }
+            finally
+            {
+                oynatici.Close();
+            }
         });
     }
 }

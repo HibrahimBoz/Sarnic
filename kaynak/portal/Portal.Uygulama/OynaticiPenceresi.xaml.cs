@@ -40,6 +40,7 @@ public partial class OynaticiPenceresi : Window
     private Visibility _tamEkranOncekiBolucuGorunurlugu;
     private EfektifSegment? _oncekiAktifSegment;
     private bool _videoVar;
+    private bool _videoBaslatmaBekliyor;
     private bool _tamEkran;
     private bool _programatikSecimYapiliyor;
     private bool _secimDegisimiIslendi;
@@ -91,7 +92,11 @@ public partial class OynaticiPenceresi : Window
         InitializeComponent();
 
         Title = !string.IsNullOrWhiteSpace(Kayit.Ad) ? $"{UrunAdi.Etkin} — Oynatıcı — {Kayit.Ad}" : $"{UrunAdi.Etkin} — Oynatıcı";
-        Loaded += (_, _) => BelgeleriYukleAsync();
+        Loaded += (_, _) =>
+        {
+            BelgeleriYukleAsync();
+            Dispatcher.InvokeAsync(VideoBaslatmayiDene, DispatcherPriority.Loaded);
+        };
 
         _oynatici = new LibVlcOynatici();
         _oynatici.MediaPlayer.EncounteredError += OnMediaPlayerEncounteredError;
@@ -270,7 +275,7 @@ public partial class OynaticiPenceresi : Window
                 _oynatici.MediaPlayer.Playing += OnPlaying;
             }
 
-            _oynatici.MediaPlayer.Play();
+            _videoBaslatmaBekliyor = true;
         }
         catch (Exception ex)
         {
@@ -343,12 +348,29 @@ public partial class OynaticiPenceresi : Window
         return null;
     }
 
+    private void VideoBaslatmayiDene()
+    {
+        if (_kapatildi || !_videoBaslatmaBekliyor || !_videoVar)
+        {
+            return;
+        }
+
+        if (_oynatici.MediaPlayer.Hwnd == IntPtr.Zero)
+        {
+            return;
+        }
+
+        _videoBaslatmaBekliyor = false;
+        _oynatici.MediaPlayer.Play();
+    }
+
     /// <summary>
     /// 250 ms DispatcherTimer senkronizasyonu: zaman çubuğu, zaman metni ve aktif segment takibi.
     /// </summary>
     private void Zamanlayici_Tick(object? sender, EventArgs e)
     {
         if (_kapatildi) return;
+        VideoBaslatmayiDene();
 
         double anlikSn = _videoVar ? _oynatici.Zaman : Kontrol.AramaZamani;
         double toplamSn = _videoVar ? _oynatici.ToplamSure : 0;
@@ -480,6 +502,7 @@ public partial class OynaticiPenceresi : Window
     {
         if (!_videoVar) return;
 
+        _videoBaslatmaBekliyor = false;
         Kontrol.Oynatici?.OynatDuraklat();
     }
 

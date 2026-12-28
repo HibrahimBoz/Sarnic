@@ -8,84 +8,338 @@
         MinWidth="900" MinHeight="560"
         KeyDown="Pencere_KeyDown"
         Closing="Pencere_Closing">
-    <Grid Margin="10">
+    <Grid Margin="12">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <WrapPanel Grid.Row="0" Margin="0,0,0,8" VerticalAlignment="Center">
-            <Button Content="&#xE80A;" Style="{StaticResource SimgeDugme}" ToolTip="Izgara 2×2" AutomationProperties.Name="Izgara 2×2"
-                    Click="Izgara_Click" Margin="0,0,6,4"/>
-            <Button Content="&#xE8A9;" Style="{StaticResource SimgeDugme}" ToolTip="Izgara 1×3" AutomationProperties.Name="Izgara 1×3"
-                    Click="UcIzgara_Click" Margin="0,0,6,4"/>
-            <Button Content="&#xE9E9;" Style="{StaticResource SimgeDugme}" ToolTip="Izgara 1×2" AutomationProperties.Name="Izgara 1×2"
-                    Click="IkiIzgara_Click" Margin="0,0,6,4"/>
-            <Button Content="&#xE734;" Style="{StaticResource SimgeDugme}" ToolTip="Odak görünümü" AutomationProperties.Name="Odak görünümü"
-                    Click="Odak_Click" Margin="0,0,6,4"/>
-            <Button Content="&#xE8A5;" Style="{StaticResource SimgeDugme}" ToolTip="Tek görünüm" AutomationProperties.Name="Tek görünüm"
-                    Click="Tek_Click" Margin="0,0,14,4"/>
-            <TextBlock Text="Ses:" VerticalAlignment="Center" Margin="0,0,5,4" Foreground="{DynamicResource SolukMetinFircasi}"/>
-            <ComboBox x:Name="SesKanaliSecici" ToolTip="Sesi duyulacak kamera açısını seçer" Width="130" Margin="0,0,12,4"
-                      Foreground="{DynamicResource MetinFircasi}"
-                      Background="{DynamicResource YuzeyFircasi}"
-                      SelectionChanged="SesKanaliSecici_SelectionChanged"/>
-            <Button Content="Elle hizala" ToolTip="Kamera açıları arasındaki zaman farkını elle düzeltir" Click="ElleHizala_Click" Margin="0,0,6,4" Padding="10,5"/>
-            <Button Content="Ofsetleri dışa aktar" ToolTip="Elle yapılan zaman düzeltmelerini JSON dosyasına kaydeder" Click="OfsetDisaAktar_Click" Margin="0,0,6,4" Padding="10,5"/>
-            <Button x:Name="TamEkranDugmesi" Content="Tam ekran" ToolTip="Tam ekran (F11)"
-                    Click="TamEkran_Click" Margin="0,0,6,4" Padding="10,5"/>
-        </WrapPanel>
 
+        <!-- Üst Araç Çubuğu -->
+        <Border Grid.Row="0" Margin="0,0,0,8"
+                Background="{DynamicResource YuzeyFircasi}"
+                BorderBrush="{DynamicResource KenarlikFircasi}"
+                BorderThickness="1" CornerRadius="10" Padding="10,8"
+                SnapsToDevicePixels="True">
+            <WrapPanel VerticalAlignment="Center">
+                <!-- Görünüm Seçici -->
+                <Border Background="{DynamicResource ArkaPlanFircasi}"
+                        BorderBrush="{DynamicResource KenarlikFircasi}"
+                        BorderThickness="1" CornerRadius="7" Padding="2"
+                        Margin="0,2,12,2" VerticalAlignment="Center"
+                        SnapsToDevicePixels="True">
+                    <StackPanel Orientation="Horizontal">
+                        <ToggleButton x:Name="Izgara22Dugmesi"
+                                      Style="{StaticResource BolmeliSeciciDugme}"
+                                      Width="38" Height="30"
+                                      FontFamily="{DynamicResource SimgeYaziTipi}" FontSize="15"
+                                      Content="&#xE80A;" ToolTip="Izgara 2×2 (G)"
+                                      AutomationProperties.Name="Izgara 2×2"
+                                      Click="Izgara_Click" Margin="0,0,2,0"/>
+                        <ToggleButton x:Name="Izgara13Dugmesi"
+                                      Style="{StaticResource BolmeliSeciciDugme}"
+                                      Width="38" Height="30"
+                                      FontFamily="{DynamicResource SimgeYaziTipi}" FontSize="15"
+                                      Content="&#xE8A9;" ToolTip="Izgara 1×3"
+                                      AutomationProperties.Name="Izgara 1×3"
+                                      Click="UcIzgara_Click" Margin="0,0,2,0"/>
+                        <ToggleButton x:Name="Izgara12Dugmesi"
+                                      Style="{StaticResource BolmeliSeciciDugme}"
+                                      Width="38" Height="30"
+                                      FontFamily="{DynamicResource SimgeYaziTipi}" FontSize="15"
+                                      Content="&#xE9E9;" ToolTip="Izgara 1×2"
+                                      AutomationProperties.Name="Izgara 1×2"
+                                      Click="IkiIzgara_Click" Margin="0,0,2,0"/>
+                        <ToggleButton x:Name="OdakDugmesi"
+                                      Style="{StaticResource BolmeliSeciciDugme}"
+                                      Width="38" Height="30"
+                                      FontFamily="{DynamicResource SimgeYaziTipi}" FontSize="15"
+                                      Content="&#xE734;" ToolTip="Odak görünümü (O)"
+                                      AutomationProperties.Name="Odak görünümü"
+                                      Click="Odak_Click" Margin="0,0,2,0"/>
+                        <ToggleButton x:Name="TekDugmesi"
+                                      Style="{StaticResource BolmeliSeciciDugme}"
+                                      Width="38" Height="30"
+                                      FontFamily="{DynamicResource SimgeYaziTipi}" FontSize="15"
+                                      Content="&#xE8A5;" ToolTip="Tek görünüm (1–4)"
+                                      AutomationProperties.Name="Tek görünüm"
+                                      Click="Tek_Click"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Ses Kanalı -->
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,12,2">
+                    <TextBlock Text="&#xE767;" FontFamily="{DynamicResource SimgeYaziTipi}"
+                               FontSize="14" Foreground="{DynamicResource SolukMetinFircasi}"
+                               VerticalAlignment="Center" Margin="0,0,6,0"
+                               IsHitTestVisible="False"/>
+                    <ComboBox x:Name="SesKanaliSecici"
+                              ToolTip="Sesi duyulacak kamera açısını seçer"
+                              AutomationProperties.Name="Ses kanalı"
+                              Height="30" Width="150"
+                              Foreground="{DynamicResource MetinFircasi}"
+                              Background="{DynamicResource YuzeyFircasi}"
+                              SelectionChanged="SesKanaliSecici_SelectionChanged"/>
+                </StackPanel>
+
+                <!-- Hizalama ve Dışa Aktarma -->
+                <Button x:Name="ElleHizalaDugmesi"
+                        Style="{StaticResource SimgeliDugme}" Tag="&#xE8AB;"
+                        Content="Elle hizala"
+                        ToolTip="Kamera açıları arasındaki zaman farkını elle düzeltir"
+                        Height="30" Padding="10,0" Margin="0,2,6,2"
+                        Click="ElleHizala_Click"/>
+                <Button Style="{StaticResource SimgeliDugme}" Tag="&#xEDE1;"
+                        Content="Ofsetleri dışa aktar"
+                        ToolTip="Elle yapılan zaman düzeltmelerini JSON dosyasına kaydeder"
+                        Height="30" Padding="10,0" Margin="0,2,0,2"
+                        Click="OfsetDisaAktar_Click"/>
+            </WrapPanel>
+        </Border>
+
+        <!-- Orta Alan: Video Izgarası ve Transkript -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="3*"/>
-                <ColumnDefinition Width="8"/>
-                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="3*" MinWidth="420"/>
+                <ColumnDefinition Width="10"/>
+                <ColumnDefinition Width="2*" MinWidth="300"/>
             </Grid.ColumnDefinitions>
-            <Grid x:Name="VideoIzgarasi" Grid.Column="0" Background="#101114"/>
-            <GridSplitter Grid.Column="1" Width="8" HorizontalAlignment="Stretch" Background="Transparent"/>
-            <DockPanel Grid.Column="2" LastChildFill="True" Margin="8,0,0,0">
-                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                    <TextBlock Text="Transkript" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource MetinFircasi}"/>
-                    <Button x:Name="DuzenleDugmesi" ToolTip="Konuşma metni düzeltme moduna geçer; parola ister" DockPanel.Dock="Right" Content="Düzenle"
-                            Padding="10,4" Click="Duzenle_Click" HorizontalAlignment="Right"/>
-                    <ToggleButton x:Name="CeviriGecisDugmesi" ToolTip="Özgün konuşma ile Türkçe çeviri arasında geçiş yapar" Style="{StaticResource SecmeliDugme}" Content="Özgün / Türkçe" DockPanel.Dock="Right"
-                                  Padding="8,3" Margin="0,0,8,0" Click="CeviriGecisDugmesi_Click"
-                                  Visibility="Collapsed" HorizontalAlignment="Right"/>
+
+            <Grid x:Name="VideoIzgarasi" Grid.Column="0" Background="#101114" ClipToBounds="True"/>
+
+            <!-- Bölücü (GridSplitter) -->
+            <GridSplitter Grid.Column="1" Width="10"
+                          HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                          Background="Transparent">
+                <GridSplitter.Template>
+                    <ControlTemplate TargetType="GridSplitter">
+                        <Border Background="Transparent" SnapsToDevicePixels="True">
+                            <Border x:Name="Tutamak" Width="2" Height="32" CornerRadius="1"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    Background="{DynamicResource KenarlikFircasi}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Tutamak" Property="Background" Value="{DynamicResource VurguFircasi}"/>
+                            </Trigger>
+                            <Trigger Property="IsDragging" Value="True">
+                                <Setter TargetName="Tutamak" Property="Background" Value="{DynamicResource VurguFircasi}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </GridSplitter.Template>
+            </GridSplitter>
+
+            <!-- Sağ Alan: Transkript Paneli -->
+            <Border Grid.Column="2"
+                    Background="{DynamicResource YuzeyFircasi}"
+                    BorderBrush="{DynamicResource KenarlikFircasi}"
+                    BorderThickness="1" CornerRadius="10" Padding="12">
+                <DockPanel LastChildFill="True">
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <TextBlock Text="Transkript" FontSize="15" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource MetinFircasi}" Margin="0,0,0,8"/>
+
+                        <WrapPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <ToggleButton x:Name="CeviriGecisDugmesi"
+                                          ToolTip="Özgün konuşma ile Türkçe çeviri arasında geçiş yapar"
+                                          Style="{StaticResource SecmeliDugme}" Content="Özgün / Türkçe"
+                                          Height="30" Padding="10,0" Margin="0,0,8,4"
+                                          Click="CeviriGecisDugmesi_Click" Visibility="Collapsed"/>
+                            <Button x:Name="DuzenleDugmesi"
+                                    Style="{StaticResource SimgeliDugme}" Tag="&#xE70F;"
+                                    ToolTip="Konuşma metni düzeltme moduna geçer; parola ister"
+                                    Content="Düzenle"
+                                    Height="30" Padding="10,0" Margin="0,0,0,4"
+                                    Click="Duzenle_Click"/>
+                        </WrapPanel>
+
+                        <TextBlock x:Name="CeviriUyariMetni" Margin="0,0,0,4"
+                                   Text="Makine çevirisi. Hata içerebilir. Kesin bilgi için özgün metne bakın."
+                                   FontSize="11" Foreground="{DynamicResource SolukMetinFircasi}" TextWrapping="Wrap"
+                                   Visibility="Collapsed"/>
+                    </StackPanel>
+
+                    <TextBlock x:Name="TranskriptDurumu" DockPanel.Dock="Bottom"
+                               FontSize="12" Foreground="{DynamicResource SolukMetinFircasi}"
+                               TextWrapping="Wrap" Margin="0,8,0,0">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Visible"/>
+                                <Style.Triggers>
+                                    <Trigger Property="Text" Value="">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </Trigger>
+                                    <Trigger Property="Text" Value="{x:Null}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <!-- Düzenleme Paneli -->
+                    <local:DuzenlemePaneli x:Name="DuzenlemeKontrolu" DockPanel.Dock="Bottom" Visibility="Collapsed" Margin="0,8,0,0"/>
+
+                    <!-- Segment Listesi ve Boş Durum -->
+                    <Grid>
+                        <ListBox x:Name="TranskriptListesi"
+                                 Background="Transparent" BorderThickness="0"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 SelectionMode="Single"
+                                 PreviewMouseLeftButtonDown="TranskriptListesi_PreviewMouseLeftButtonDown"
+                                 PreviewMouseLeftButtonUp="TranskriptListesi_PreviewMouseLeftButtonUp"
+                                 SelectionChanged="TranskriptListesi_SelectionChanged"
+                                 KeyDown="TranskriptListesi_KeyDown">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0,1"/>
+                                    <Setter Property="Template">
+                                        <Setter.Value>
+                                            <ControlTemplate TargetType="ListBoxItem">
+                                                <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                                        BorderBrush="{TemplateBinding BorderBrush}"
+                                                        BorderThickness="{TemplateBinding BorderThickness}"
+                                                        Padding="{TemplateBinding Padding}"
+                                                        CornerRadius="6" SnapsToDevicePixels="True">
+                                                    <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+                                                    </Trigger>
+                                                    <Trigger Property="IsSelected" Value="True">
+                                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Setter.Value>
+                                    </Setter>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border x:Name="SatirCerceve" CornerRadius="6" Background="Transparent">
+                                        <Grid>
+                                            <Border x:Name="VurguCubugu" Width="3" HorizontalAlignment="Left"
+                                                    CornerRadius="6,0,0,6"
+                                                    Background="{DynamicResource VurguFircasi}"
+                                                    Visibility="Collapsed"/>
+                                            <Grid Margin="10,7">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="52"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{Binding Zaman}"
+                                                           Foreground="{DynamicResource VurguFircasi}"
+                                                           FontFamily="Consolas, monospace" FontSize="12"
+                                                           FontWeight="SemiBold" LineHeight="20"
+                                                           Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding Metin}"
+                                                           TextWrapping="Wrap" LineHeight="20"
+                                                           Foreground="{DynamicResource MetinFircasi}"
+                                                           VerticalAlignment="Top"/>
+                                                <TextBlock x:Name="CakismaRozeti" Grid.Column="2" Text="[Çakışma]"
+                                                           Foreground="{DynamicResource HataFircasi}"
+                                                           FontWeight="Bold" LineHeight="20" Margin="6,0,0,0"
+                                                           Visibility="Collapsed" VerticalAlignment="Top"/>
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+                                    <DataTemplate.Triggers>
+                                        <DataTrigger Binding="{Binding Cakisma}" Value="True">
+                                            <Setter TargetName="CakismaRozeti" Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                                            <Setter TargetName="SatirCerceve" Property="Background" Value="{DynamicResource SeciliSatirFircasi}"/>
+                                            <Setter TargetName="VurguCubugu" Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </DataTemplate.Triggers>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <!-- Boş Durum -->
+                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                    Margin="16" IsHitTestVisible="False">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Items.Count, ElementName=TranskriptListesi}" Value="0">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </StackPanel.Style>
+                            <TextBlock Text="&#xE8BD;" FontFamily="{DynamicResource SimgeYaziTipi}"
+                                       FontSize="32" Foreground="{DynamicResource SolukMetinFircasi}"
+                                       HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                            <TextBlock Text="Bu dersin konuşma metni yok" FontSize="13"
+                                       Foreground="{DynamicResource SolukMetinFircasi}"
+                                       TextAlignment="Center" TextWrapping="Wrap"/>
+                        </StackPanel>
+                    </Grid>
                 </DockPanel>
-                <TextBlock x:Name="CeviriUyariMetni" DockPanel.Dock="Top" Margin="0,0,0,6"
-                           Text="Makine çevirisi. Hata içerebilir. Kesin bilgi için özgün metne bakın."
-                           FontSize="11" Foreground="{DynamicResource SolukMetinFircasi}" TextWrapping="Wrap"
-                           Visibility="Collapsed"/>
-                <TextBlock x:Name="TranskriptDurumu" DockPanel.Dock="Bottom" Foreground="{DynamicResource SolukMetinFircasi}"
-                           TextWrapping="Wrap" Margin="0,8,0,0"/>
-                <!-- Düzenleme Paneli -->
-                <local:DuzenlemePaneli x:Name="DuzenlemeKontrolu" DockPanel.Dock="Bottom" Visibility="Collapsed" Margin="0,8,0,0"/>
-                <ListBox x:Name="TranskriptListesi"
-                         BorderThickness="0"
-                         PreviewMouseLeftButtonDown="TranskriptListesi_PreviewMouseLeftButtonDown"
-                         PreviewMouseLeftButtonUp="TranskriptListesi_PreviewMouseLeftButtonUp"
-                         SelectionChanged="TranskriptListesi_SelectionChanged"
-                         KeyDown="TranskriptListesi_KeyDown"
-                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-                    <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <TextBlock Text="{Binding Gosterim}" TextWrapping="Wrap" Margin="7,5" Foreground="{DynamicResource MetinFircasi}"/>
-                        </DataTemplate>
-                    </ListBox.ItemTemplate>
-                </ListBox>
-            </DockPanel>
+            </Border>
         </Grid>
 
-        <DockPanel Grid.Row="2" Margin="0,8,0,0">
-            <Button x:Name="OynatDurdurDugmesi" Style="{StaticResource VlcOynatDugmesi}" DockPanel.Dock="Left"
-                    Content="&#xE768;" ToolTip="Oynat / Duraklat" AutomationProperties.Name="Oynat / Duraklat" Click="OynatDurdur_Click"
-                    Margin="0,0,10,0"/>
-            <TextBlock x:Name="ZamanMetni" DockPanel.Dock="Right" Text="00:00 / 00:00"
-                       VerticalAlignment="Center" Margin="10,0,0,0" Foreground="{DynamicResource SolukMetinFircasi}"
-                       FontFamily="Consolas, monospace"/>
-            <Slider x:Name="ZamanKaydiraci" ToolTip="Videoda ileri veya geri gider" Style="{StaticResource VlcSlider}" Minimum="0" Maximum="1" Value="0"
-                    SmallChange="1" LargeChange="10"/>
-        </DockPanel>
+        <!-- Alt Kontrol Çubuğu -->
+        <Border Grid.Row="2" Margin="0,8,0,0"
+                Background="{DynamicResource YuzeyFircasi}"
+                BorderBrush="{DynamicResource KenarlikFircasi}"
+                BorderThickness="1" CornerRadius="10" Padding="14,10"
+                SnapsToDevicePixels="True">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="GecenSure" Grid.Column="0" VerticalAlignment="Center"
+                               Foreground="{DynamicResource SolukMetinFircasi}" FontSize="12"
+                               Typography.NumeralAlignment="Tabular" MinWidth="44" Text="00:00"/>
+                    <Slider x:Name="ZamanKaydiraci" Grid.Column="1"
+                            ToolTip="Videoda ileri veya geri gider"
+                            Style="{StaticResource VlcSlider}" Margin="10,0" VerticalAlignment="Center"
+                            Minimum="0" Maximum="1" Value="0"
+                            SmallChange="1" LargeChange="10"/>
+                    <TextBlock x:Name="ToplamSure" Grid.Column="2" VerticalAlignment="Center"
+                               HorizontalAlignment="Right" TextAlignment="Right"
+                               Foreground="{DynamicResource SolukMetinFircasi}" FontSize="12"
+                               Typography.NumeralAlignment="Tabular" MinWidth="44" Text="00:00"/>
+                </Grid>
+
+                <DockPanel Grid.Row="1" LastChildFill="True">
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="OynatDurdurDugmesi" Style="{StaticResource VlcOynatDugmesi}"
+                                Width="44" Height="44" Margin="0,0,4,0"
+                                Content="&#xE768;" ToolTip="Oynat / Duraklat"
+                                AutomationProperties.Name="Oynat / Duraklat" Click="OynatDurdur_Click"/>
+                        <Button x:Name="GeriDugmesi" Style="{StaticResource SimgeDugme}"
+                                Content="&#xEB9E;" ToolTip="10 saniye geri"
+                                AutomationProperties.Name="10 saniye geri" Click="Geri_Click"/>
+                        <Button x:Name="IleriDugmesi" Style="{StaticResource SimgeDugme}"
+                                Content="&#xEB9D;" ToolTip="10 saniye ileri"
+                                AutomationProperties.Name="10 saniye ileri" Click="Ileri_Click"/>
+                    </StackPanel>
+
+                    <Button x:Name="TamEkranDugmesi" DockPanel.Dock="Right" HorizontalAlignment="Right"
+                            VerticalAlignment="Center" Style="{StaticResource SimgeDugme}"
+                            Content="&#xE740;" ToolTip="Tam ekran (F11)"
+                            AutomationProperties.Name="Tam ekran" Click="TamEkran_Click"/>
+                </DockPanel>
+            </Grid>
+        </Border>
     </Grid>
 </Window>
