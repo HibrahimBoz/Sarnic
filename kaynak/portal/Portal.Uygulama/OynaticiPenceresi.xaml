@@ -10,11 +10,11 @@
         PreviewKeyDown="Window_PreviewKeyDown"
         KeyDown="Window_KeyDown"
         Closing="Window_Closing">
-    <Grid Margin="10" PreviewMouseMove="Pencere_PreviewMouseMove">
+    <Grid x:Name="AnaIzgara" Margin="12" PreviewMouseMove="Pencere_PreviewMouseMove">
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="*" MinWidth="320"/>
-            <ColumnDefinition Width="6"/>
-            <ColumnDefinition Width="380" MinWidth="240"/>
+            <ColumnDefinition x:Name="VideoSutunu" Width="2*" MinWidth="390"/>
+            <ColumnDefinition x:Name="BolucuSutunu" Width="10"/>
+            <ColumnDefinition x:Name="TranskriptSutunu" Width="*" MinWidth="300"/>
         </Grid.ColumnDefinitions>
 
         <!-- Sol Alan: Video ve Kontrol Çubuğu -->
@@ -33,7 +33,8 @@
                 <!-- Video Yok / Hata Uyarısı -->
                 <Border x:Name="VideoUyariKutusu" Background="{DynamicResource YuzeyFircasi}" Visibility="Collapsed" Padding="20">
                     <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-                        <TextBlock Text="⚠" FontSize="40" HorizontalAlignment="Center" Foreground="{DynamicResource MetinFircasi}" Margin="0,0,0,10"/>
+                        <TextBlock Text="&#xE714;" FontFamily="{DynamicResource SimgeYaziTipi}" FontSize="36"
+                                   HorizontalAlignment="Center" Foreground="{DynamicResource SolukMetinFircasi}" Margin="0,0,0,12"/>
                         <TextBlock x:Name="VideoUyariMetni" Text="Video dosyası bulunamadı — yalnızca transkript gösteriliyor"
                                    FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource MetinFircasi}"
                                    TextAlignment="Center" TextWrapping="Wrap" MaxWidth="400"/>
@@ -41,80 +42,271 @@
                 </Border>
             </Grid>
 
-            <kontroller:VlcKontrolCubugu x:Name="Kontrol" Grid.Row="1" Margin="0,6,0,0"/>
+            <kontroller:VlcKontrolCubugu x:Name="Kontrol" Grid.Row="1" Margin="0,8,0,0"/>
         </Grid>
 
         <!-- Bölücü (GridSplitter) -->
-        <GridSplitter x:Name="GridSplitterBolucu" Grid.Column="1" Width="6" HorizontalAlignment="Stretch" Background="Transparent"/>
+        <GridSplitter x:Name="GridSplitterBolucu" Grid.Column="1" Width="10"
+                      HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                      Background="Transparent">
+            <GridSplitter.Template>
+                <ControlTemplate TargetType="GridSplitter">
+                    <Border Background="Transparent" SnapsToDevicePixels="True">
+                        <Border x:Name="Tutamak" Width="2" Height="32" CornerRadius="1"
+                                HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Background="{DynamicResource KenarlikFircasi}"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Tutamak" Property="Background" Value="{DynamicResource VurguFircasi}"/>
+                        </Trigger>
+                        <Trigger Property="IsDragging" Value="True">
+                            <Setter TargetName="Tutamak" Property="Background" Value="{DynamicResource VurguFircasi}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </GridSplitter.Template>
+        </GridSplitter>
 
         <!-- Sağ Alan: Transkript Paneli -->
-        <DockPanel x:Name="TranskriptPaneli" Grid.Column="2" LastChildFill="True" Margin="6,0,0,0">
-            <!-- Üst Başlık, Otomatik Kaydır Onay Kutusu ve Arama Kutusu -->
-            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
-                <DockPanel Margin="0,0,0,6">
-                    <TextBlock Text="Transkript" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource MetinFircasi}"/>
-                    <Button x:Name="DuzenleDugmesi" ToolTip="Konuşma metni düzeltme moduna geçer; parola ister" Content="Düzenle" DockPanel.Dock="Right"
-                            Padding="8,3" Margin="8,0,0,0" Click="Duzenle_Click" HorizontalAlignment="Right"/>
-                    <Button x:Name="BelgelerDugmesi" ToolTip="Bu derse bağlı belgelerden birini açar" Content="Belgeler (0)" DockPanel.Dock="Right"
-                            Padding="8,3" Margin="8,0,0,0" Click="BelgelerDugmesi_Click"
-                            Visibility="Collapsed" HorizontalAlignment="Right"/>
-                    <ToggleButton x:Name="CeviriGecisDugmesi" ToolTip="Özgün konuşma ile Türkçe çeviri arasında geçiş yapar" Style="{StaticResource SecmeliDugme}" Content="Özgün / Türkçe" DockPanel.Dock="Right"
-                                  Padding="8,3" Margin="8,0,0,0" Click="CeviriGecisDugmesi_Click"
-                                  Visibility="Collapsed" HorizontalAlignment="Right"/>
-                    <CheckBox x:Name="OtoKaydirKutusu" ToolTip="Video ilerledikçe konuşma metnini konuşulan yere kaydırır" Content="Otomatik kaydır" IsChecked="True"
-                              DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"
-                              Foreground="{DynamicResource SolukMetinFircasi}"/>
-                </DockPanel>
-                <TextBlock x:Name="CeviriUyariMetni" Margin="0,0,0,6"
-                           Text="Makine çevirisi. Hata içerebilir. Kesin bilgi için özgün metne bakın."
-                           FontSize="11" Foreground="{DynamicResource SolukMetinFircasi}" TextWrapping="Wrap"
-                           Visibility="Collapsed"/>
-                <DockPanel>
-                    <TextBlock Text="Ara:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="{DynamicResource SolukMetinFircasi}"/>
-                    <TextBox x:Name="TranskriptAramaKutusu" Padding="6,4"
-                             TextChanged="TranskriptAramaKutusu_TextChanged"/>
-                </DockPanel>
-            </StackPanel>
+        <Border x:Name="TranskriptPaneli" Grid.Column="2"
+                Background="{DynamicResource YuzeyFircasi}"
+                BorderBrush="{DynamicResource KenarlikFircasi}"
+                BorderThickness="1" CornerRadius="10" Padding="12">
+            <DockPanel LastChildFill="True">
+                <!-- Üst Başlık, Araç Satırı ve Arama Kutusu -->
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                    <!-- Başlık ve Durum Metni -->
+                    <WrapPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <TextBlock Text="Transkript" FontSize="15" FontWeight="SemiBold"
+                                   VerticalAlignment="Center" Foreground="{DynamicResource MetinFircasi}"
+                                   Margin="0,0,8,0"/>
+                        <TextBlock x:Name="TranskriptDurumMetni" FontSize="12"
+                                   Foreground="{DynamicResource SolukMetinFircasi}"
+                                   VerticalAlignment="Center" TextWrapping="Wrap"/>
+                    </WrapPanel>
 
-            <!-- Alt Durum Metni -->
-            <TextBlock x:Name="TranskriptDurumMetni" DockPanel.Dock="Bottom" Margin="0,6,0,0"
-                       Foreground="{DynamicResource SolukMetinFircasi}" FontSize="12" TextWrapping="Wrap"/>
+                    <!-- Araç Satırı -->
+                    <WrapPanel Orientation="Horizontal" Margin="0,0,0,4">
+                        <CheckBox x:Name="OtoKaydirKutusu"
+                                  ToolTip="Video ilerledikçe konuşma metnini konuşulan yere kaydırır"
+                                  Content="Otomatik kaydır" IsChecked="True"
+                                  VerticalAlignment="Center"
+                                  Margin="0,0,8,4"
+                                  Foreground="{DynamicResource SolukMetinFircasi}"/>
+                        <ToggleButton x:Name="CeviriGecisDugmesi"
+                                      ToolTip="Özgün konuşma ile Türkçe çeviri arasında geçiş yapar"
+                                      Style="{StaticResource SecmeliDugme}" Content="Özgün / Türkçe"
+                                      Height="30" Padding="10,0" Margin="0,0,8,4"
+                                      Click="CeviriGecisDugmesi_Click" Visibility="Collapsed"/>
+                        <Button x:Name="BelgelerDugmesi"
+                                ToolTip="Bu derse bağlı belgelerden birini açar"
+                                Content="Belgeler (0)"
+                                Height="30" Padding="10,0" Margin="0,0,8,4"
+                                Click="BelgelerDugmesi_Click" Visibility="Collapsed"/>
+                        <Button x:Name="DuzenleDugmesi"
+                                Style="{StaticResource SimgeliDugme}" Tag="&#xE70F;"
+                                ToolTip="Konuşma metni düzeltme moduna geçer; parola ister"
+                                Content="Düzenle"
+                                Height="30" Padding="10,0" Margin="0,0,0,4"
+                                Click="Duzenle_Click"/>
+                    </WrapPanel>
 
-            <!-- Düzenleme Paneli -->
-            <local:DuzenlemePaneli x:Name="DuzenlemeKontrolu" DockPanel.Dock="Bottom" Visibility="Collapsed" Margin="0,8,0,0"/>
+                    <TextBlock x:Name="CeviriUyariMetni" Margin="0,0,0,8"
+                               Text="Makine çevirisi. Hata içerebilir. Kesin bilgi için özgün metne bakın."
+                               FontSize="11" Foreground="{DynamicResource SolukMetinFircasi}" TextWrapping="Wrap"
+                               Visibility="Collapsed"/>
 
-            <!-- Efektif Segment Listesi -->
-            <ListBox x:Name="TranskriptListesi"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                     SelectionMode="Single"
-                     PreviewMouseLeftButtonDown="TranskriptListesi_PreviewMouseLeftButtonDown"
-                     PreviewMouseLeftButtonUp="TranskriptListesi_PreviewMouseLeftButtonUp"
-                     SelectionChanged="TranskriptListesi_SelectionChanged"
-                     KeyDown="TranskriptListesi_KeyDown">
-                <ListBox.ItemTemplate>
-                    <DataTemplate>
-                        <Border x:Name="SatirCerceve" Padding="6,4" Margin="2,1" CornerRadius="3" Background="Transparent">
-                            <DockPanel>
-                                <TextBlock Text="{Binding ZamanMetni}" DockPanel.Dock="Left"
-                                           Foreground="{DynamicResource VurguFircasi}" FontFamily="Consolas, monospace"
-                                           FontWeight="SemiBold" Margin="0,0,8,0" VerticalAlignment="Top"/>
-                                <TextBlock x:Name="CakismaRozeti" Text="[Çakışma]" DockPanel.Dock="Right"
-                                           Foreground="{DynamicResource HataFircasi}" FontWeight="Bold" Margin="6,0,0,0"
-                                           Visibility="Collapsed" VerticalAlignment="Top"/>
-                                <TextBlock Text="{Binding Metin}" TextWrapping="Wrap" Foreground="{DynamicResource MetinFircasi}"/>
-                            </DockPanel>
-                        </Border>
-                        <DataTemplate.Triggers>
-                            <DataTrigger Binding="{Binding Cakisma}" Value="True">
-                                <Setter TargetName="CakismaRozeti" Property="Visibility" Value="Visible"/>
-                            </DataTrigger>
-                            <DataTrigger Binding="{Binding Vurgulu}" Value="True">
-                                <Setter TargetName="SatirCerceve" Property="Background" Value="{DynamicResource SeciliSatirFircasi}"/>
-                            </DataTrigger>
-                        </DataTemplate.Triggers>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-        </DockPanel>
+                    <!-- Arama Kutusu -->
+                    <Border Height="34" Background="{DynamicResource ArkaPlanFircasi}" CornerRadius="6">
+                        <Border.Style>
+                            <Style TargetType="Border">
+                                <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
+                                <Setter Property="BorderThickness" Value="1"/>
+                                <Style.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource SolukMetinFircasi}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                        <Setter Property="BorderBrush" Value="{DynamicResource VurguFircasi}"/>
+                                        <Setter Property="BorderThickness" Value="1.5"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Border.Style>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="&#xE721;"
+                                       FontFamily="{DynamicResource SimgeYaziTipi}"
+                                       FontSize="13" Foreground="{DynamicResource SolukMetinFircasi}"
+                                       VerticalAlignment="Center" Margin="10,0,6,0"
+                                       IsHitTestVisible="False"/>
+                            <TextBox x:Name="TranskriptAramaKutusu" Grid.Column="1"
+                                     FontSize="13" VerticalContentAlignment="Center"
+                                     Background="Transparent" BorderThickness="0"
+                                     Foreground="{DynamicResource MetinFircasi}"
+                                     CaretBrush="{DynamicResource VurguFircasi}"
+                                     Padding="0,0,4,0"
+                                     AutomationProperties.Name="Transkriptte ara"
+                                     TextChanged="TranskriptAramaKutusu_TextChanged"/>
+                            <!-- Yer tutucu -->
+                            <TextBlock Grid.Column="1" IsHitTestVisible="False"
+                                       Text="Konuşmalarda ara"
+                                       FontSize="13" Margin="2,0,4,0" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis"
+                                       Foreground="{DynamicResource SolukMetinFircasi}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=TranskriptAramaKutusu}" Value="">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <Button x:Name="TranskriptAramaTemizleDugmesi" Grid.Column="2"
+                                    Width="26" Height="26" FontSize="11" Margin="0,0,3,0"
+                                    Content="&#xE711;" ToolTip="Aramayı temizler"
+                                    Focusable="False" AutomationProperties.Name="Aramayı temizler"
+                                    Click="TranskriptAramaTemizleDugmesi_Click">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource SimgeDugme}">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Text, ElementName=TranskriptAramaKutusu}" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </Grid>
+                    </Border>
+                </StackPanel>
+
+                <!-- Düzenleme Paneli -->
+                <local:DuzenlemePaneli x:Name="DuzenlemeKontrolu" DockPanel.Dock="Bottom" Visibility="Collapsed" Margin="0,8,0,0"/>
+
+                <!-- Efektif Segment Listesi ve Boş Durum -->
+                <Grid>
+                    <ListBox x:Name="TranskriptListesi"
+                             Background="Transparent" BorderThickness="0"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionMode="Single"
+                             PreviewMouseLeftButtonDown="TranskriptListesi_PreviewMouseLeftButtonDown"
+                             PreviewMouseLeftButtonUp="TranskriptListesi_PreviewMouseLeftButtonUp"
+                             SelectionChanged="TranskriptListesi_SelectionChanged"
+                             KeyDown="TranskriptListesi_KeyDown">
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                <Setter Property="Padding" Value="0"/>
+                                <Setter Property="Margin" Value="0,1"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    Padding="{TemplateBinding Padding}"
+                                                    CornerRadius="6" SnapsToDevicePixels="True">
+                                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+                                                </Trigger>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="SatirCerceve" CornerRadius="6" Background="Transparent">
+                                    <Grid>
+                                        <Border x:Name="VurguCubugu" Width="3" HorizontalAlignment="Left"
+                                                CornerRadius="6,0,0,6"
+                                                Background="{DynamicResource VurguFircasi}"
+                                                Visibility="Collapsed"/>
+                                        <Grid Margin="10,7">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="52"/>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding ZamanMetni}"
+                                                       Foreground="{DynamicResource VurguFircasi}"
+                                                       FontFamily="Consolas, monospace" FontSize="12"
+                                                       FontWeight="SemiBold" LineHeight="20"
+                                                       Margin="0,0,8,0" VerticalAlignment="Top"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Metin}"
+                                                       TextWrapping="Wrap" LineHeight="20"
+                                                       Foreground="{DynamicResource MetinFircasi}"
+                                                       VerticalAlignment="Top"/>
+                                            <TextBlock x:Name="CakismaRozeti" Grid.Column="2" Text="[Çakışma]"
+                                                       Foreground="{DynamicResource HataFircasi}"
+                                                       FontWeight="Bold" LineHeight="20" Margin="6,0,0,0"
+                                                       Visibility="Collapsed" VerticalAlignment="Top"/>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Cakisma}" Value="True">
+                                        <Setter TargetName="CakismaRozeti" Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Vurgulu}" Value="True">
+                                        <Setter TargetName="SatirCerceve" Property="Background" Value="{DynamicResource SeciliSatirFircasi}"/>
+                                        <Setter TargetName="VurguCubugu" Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+
+                    <!-- Boş Durum -->
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                Margin="16" IsHitTestVisible="False">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Items.Count, ElementName=TranskriptListesi}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="&#xE8BD;" FontFamily="{DynamicResource SimgeYaziTipi}"
+                                   FontSize="32" Foreground="{DynamicResource SolukMetinFircasi}"
+                                   HorizontalAlignment="Center" Margin="0,0,0,8"/>
+                        <TextBlock FontSize="13" Foreground="{DynamicResource SolukMetinFircasi}"
+                                   TextAlignment="Center" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="Eşleşen konuşma yok"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=TranskriptAramaKutusu}" Value="">
+                                            <Setter Property="Text" Value="Bu videonun konuşma metni yok"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+        </Border>
     </Grid>
 </Window>

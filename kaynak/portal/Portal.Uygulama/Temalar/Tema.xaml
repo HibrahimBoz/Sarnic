@@ -342,7 +342,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type RepeatButton}">
-                    <Border Height="4" Background="{DynamicResource Yuzey2Fircasi}" CornerRadius="2"/>
+                    <Border Height="4" Background="{DynamicResource KenarlikFircasi}" CornerRadius="2"/>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

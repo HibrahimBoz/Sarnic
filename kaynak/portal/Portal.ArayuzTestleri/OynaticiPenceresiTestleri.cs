@@ -5,6 +5,7 @@ using System.Windows.Input;
 using Portal.ArayuzTestleri.Altyapi;
 using Portal.Cekirdek;
 using Portal.Uygulama;
+using Portal.Uygulama.Temalar;
 using Xunit;
 
 namespace Portal.ArayuzTestleri;
@@ -364,6 +365,154 @@ public sealed class OynaticiPenceresiTestleri(WpfOturumuFixture oturum)
             Assert.Equal("Korunacak taslak metni", oynatici.DuzenlemeKontrolu.SegmentMetinKutusu.Text);
             Assert.Single(Directory.GetFiles(duzKlasor, "*.json"));
             yanitlayici.TumKurallarIslendiDogrula();
+        });
+    }
+
+    [Fact]
+    public void KontrolCubugu_HicbirGenislikteTasmaz()
+    {
+        oturum.StaCalistir(() =>
+        {
+            using var ortam = new SahteVeriOrtami();
+            var kayit = ortam.DersEkle("kontrol_genislik_testi", [
+                (1, 0.0, 5.0, "Birinci segment"),
+                (2, 5.0, 10.0, "İkinci segment")
+            ]);
+
+            using var yanitlayici = new MessageBoxYanitlayici();
+            var oynatici = new OynaticiPenceresi(kayit)
+            {
+                WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                Width = 1400
+            };
+            oynatici.Show();
+            DispatcherPompa.Bekle(() => oynatici.IsLoaded, yanitlayici: yanitlayici);
+
+            var kontrol = oynatici.Kontrol;
+            kontrol.HorizontalAlignment = HorizontalAlignment.Left;
+
+            FrameworkElement[] dugmeler =
+            [
+                kontrol.OynatDuraklatDugmesi,
+                kontrol.DurDugmesi,
+                kontrol.GeriDugmesi,
+                kontrol.IleriDugmesi,
+                kontrol.SonrakiKareDugmesi,
+                kontrol.SesDugmesi,
+                kontrol.SesKaydiraci,
+                kontrol.SesParcasiDugmesi,
+                kontrol.AltyaziDugmesi,
+                kontrol.EnBoyDugmesi,
+                kontrol.HizDugmesi,
+                kontrol.DonguDugmesi,
+                kontrol.ABDugmesi,
+                kontrol.AnlikGoruntuDugmesi,
+                kontrol.DigerDugmesi,
+                kontrol.TamEkranDugmesi
+            ];
+
+            double[] genislikler = [390, 479, 480, 600, 689, 690, 800];
+            foreach (double genislik in genislikler)
+            {
+                kontrol.Width = genislik;
+                oynatici.UpdateLayout();
+                DispatcherPompa.OlaylariIsle();
+                oynatici.UpdateLayout();
+
+                if (genislik < 690)
+                {
+                    Assert.Equal(Visibility.Visible, kontrol.DigerDugmesi.Visibility);
+                }
+                else
+                {
+                    Assert.Equal(Visibility.Collapsed, kontrol.DigerDugmesi.Visibility);
+                }
+
+                var gorunurler = new List<(string Ad, Rect Dikdortgen)>();
+                foreach (FrameworkElement oge in dugmeler)
+                {
+                    if (oge.Visibility != Visibility.Visible)
+                    {
+                        continue;
+                    }
+
+                    Rect dikdortgen = oge.TransformToAncestor(kontrol)
+                        .TransformBounds(new Rect(new Point(0, 0), oge.RenderSize));
+                    Assert.True(
+                        dikdortgen.Left >= 0 && dikdortgen.Right <= kontrol.ActualWidth,
+                        $"Genişlik={genislik}: {oge.Name} taştı ({dikdortgen.Left:0.0}..{dikdortgen.Right:0.0}, ActualWidth={kontrol.ActualWidth:0.0}).");
+                    gorunurler.Add((oge.Name, dikdortgen));
+                }
+
+                Assert.NotEmpty(gorunurler);
+                gorunurler.Sort((a, b) => a.Dikdortgen.Left.CompareTo(b.Dikdortgen.Left));
+
+                for (int i = 1; i < gorunurler.Count; i++)
+                {
+                    var onceki = gorunurler[i - 1];
+                    var sonraki = gorunurler[i];
+                    Assert.True(
+                        onceki.Dikdortgen.Right <= sonraki.Dikdortgen.Left + 0.5,
+                        $"Genişlik={genislik}: {onceki.Ad} (Right={onceki.Dikdortgen.Right:0.0}) ile {sonraki.Ad} (Left={sonraki.Dikdortgen.Left:0.0}) çakıştı.");
+                }
+
+                double enKucukMerkezY = gorunurler.Min(x => x.Dikdortgen.Top + (x.Dikdortgen.Height / 2.0));
+                double enBuyukMerkezY = gorunurler.Max(x => x.Dikdortgen.Top + (x.Dikdortgen.Height / 2.0));
+                Assert.True(
+                    enBuyukMerkezY - enKucukMerkezY < 3.0,
+                    $"Genişlik={genislik}: Dikey merkez farkı {enBuyukMerkezY - enKucukMerkezY:0.00} px (>= 3 px).");
+            }
+
+            yanitlayici.BeklenmeyenYokDogrula();
+        });
+    }
+
+    [Fact]
+    public void TamEkran_TranskriptiGizler_CikistaDuzeniGeriYukler()
+    {
+        oturum.StaCalistir(() =>
+        {
+            using var ortam = new SahteVeriOrtami();
+            var kayit = ortam.DersEkle("tam_ekran_testi", [
+                (1, 0.0, 5.0, "Birinci segment"),
+                (2, 5.0, 10.0, "İkinci segment"),
+                (3, 10.0, 15.0, "Üçüncü segment")
+            ]);
+
+            using var yanitlayici = new MessageBoxYanitlayici();
+            var oynatici = new OynaticiPenceresi(kayit)
+            {
+                WindowStartupLocation = WindowStartupLocation.CenterScreen
+            };
+            oynatici.Show();
+            DispatcherPompa.Bekle(() => oynatici.IsLoaded, yanitlayici: yanitlayici);
+
+            oynatici.TranskriptListesi.SelectedIndex = 1;
+            oynatici.TranskriptSutunu.Width = new GridLength(420);
+            oynatici.UpdateLayout();
+            DispatcherPompa.OlaylariIsle();
+
+            GirdiYardimcisi.TusaBas(oynatici, oynatici.TranskriptAramaKutusu, Key.F11);
+            oynatici.UpdateLayout();
+            DispatcherPompa.OlaylariIsle();
+            oynatici.UpdateLayout();
+
+            Assert.True(PencereYerlesimi.GetTamEkran(oynatici));
+            Assert.Equal(Visibility.Collapsed, oynatici.TranskriptPaneli.Visibility);
+            Assert.Equal(0.0, oynatici.TranskriptSutunu.ActualWidth);
+            Assert.Equal(new Thickness(0), oynatici.AnaIzgara.Margin);
+
+            GirdiYardimcisi.TusaBas(oynatici, oynatici, Key.Escape);
+            oynatici.UpdateLayout();
+            DispatcherPompa.OlaylariIsle();
+            oynatici.UpdateLayout();
+
+            Assert.False(PencereYerlesimi.GetTamEkran(oynatici));
+            Assert.Equal(Visibility.Visible, oynatici.TranskriptPaneli.Visibility);
+            Assert.Equal(new GridLength(420), oynatici.TranskriptSutunu.Width);
+            Assert.Equal(new Thickness(12), oynatici.AnaIzgara.Margin);
+            Assert.Equal(1, oynatici.TranskriptListesi.SelectedIndex);
+            yanitlayici.BeklenmeyenYokDogrula();
         });
     }
 }

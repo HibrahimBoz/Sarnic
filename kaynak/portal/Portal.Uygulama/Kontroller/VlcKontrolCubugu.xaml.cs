@@ -25,6 +25,13 @@ public partial class VlcKontrolCubugu : UserControl
     private double _hariciToplamSure;
     private string _seciliEnBoyOrani = "Varsayılan";
     private string? _seciliEkolayzer;
+    private bool _donguEtkin;
+    private bool _abEtkin;
+    private bool _altyaziEtkin;
+    private bool _hizEtkin;
+    private bool _sessizEtkin;
+    private const double DarGenislikEsigi = 690;
+    private const double CokDarGenislikEsigi = 480;
 
     public event EventHandler? OynatDuraklatIstendi;
     public event EventHandler? TamEkranIstendi;
@@ -93,8 +100,54 @@ public partial class VlcKontrolCubugu : UserControl
             OynaticiOlaylarinaAboneOl(oynatici, true);
         }
         UygulamaTemasiniUygula();
+        YerlesimiGuncelle(ActualWidth);
         _zamanlayici.Start();
         Guncelle();
+    }
+
+    private void KontrolCubugu_SizeChanged(object sender, SizeChangedEventArgs e) =>
+        YerlesimiGuncelle(e.NewSize.Width);
+
+    // Dar pencerede ikincil düğmeleri Diğer menüsüne taşır, çok darda ses kaydıracını da gizler.
+    private void YerlesimiGuncelle(double genislik)
+    {
+        if (genislik <= 0)
+        {
+            return;
+        }
+
+        bool dar = genislik < DarGenislikEsigi;
+        bool cokDar = genislik < CokDarGenislikEsigi;
+
+        Visibility ikincilGorunurluk = dar ? Visibility.Collapsed : Visibility.Visible;
+        SesParcasiDugmesi.Visibility = ikincilGorunurluk;
+        EnBoyDugmesi.Visibility = ikincilGorunurluk;
+        DonguDugmesi.Visibility = ikincilGorunurluk;
+        ABDugmesi.Visibility = ikincilGorunurluk;
+        AnlikGoruntuDugmesi.Visibility = ikincilGorunurluk;
+        DigerDugmesi.Visibility = dar ? Visibility.Visible : Visibility.Collapsed;
+
+        SesKaydiraci.Visibility = cokDar ? Visibility.Collapsed : Visibility.Visible;
+        SesKaydiraci.Width = dar ? 70 : 100;
+        SesKaydiraci.Margin = dar ? new Thickness(2, 0, 2, 0) : new Thickness(4, 0, 4, 0);
+        Ayirici.Visibility = dar ? Visibility.Collapsed : Visibility.Visible;
+
+        Button[] simgeDugmeleri =
+        [
+            DurDugmesi, GeriDugmesi, IleriDugmesi, SonrakiKareDugmesi,
+            SesDugmesi, AltyaziDugmesi, DigerDugmesi, TamEkranDugmesi
+        ];
+        foreach (Button dugme in simgeDugmeleri)
+        {
+            if (cokDar)
+            {
+                dugme.Width = 32;
+            }
+            else
+            {
+                dugme.ClearValue(WidthProperty);
+            }
+        }
     }
 
     private void KontrolCubugu_Unloaded(object sender, RoutedEventArgs e)
@@ -176,6 +229,9 @@ public partial class VlcKontrolCubugu : UserControl
                 ToplamSure.Text = "--:--";
                 SesKaydiraci.Value = 0;
                 OynatDuraklatDugmesi.Content = "\uE768";
+                EtkinDurumlariGuncelle(false, false, false, false, false);
+                DonguDugmesi.ToolTip = "Döngü";
+                ABDugmesi.ToolTip = "A-B tekrarı";
                 return;
             }
 
@@ -184,7 +240,7 @@ public partial class VlcKontrolCubugu : UserControl
             AramaKaydiraci.Maximum = toplam > 0 ? toplam : 1;
             if (!Surukleniyor)
             {
-                AramaKaydiraci.Value = Math.Min(zaman, AramaKaydiraci.Maximum);
+                AramaKaydiraci.Value = toplam > 0 ? Math.Min(zaman, AramaKaydiraci.Maximum) : 0;
             }
 
             GecenSure.Text = SureBiçimle(zaman);
@@ -195,6 +251,27 @@ public partial class VlcKontrolCubugu : UserControl
             HizDugmesi.Content = $"{oynatici.Hiz:0.##}×";
             SesDugmesi.Content = oynatici.Sessiz || oynatici.SesSeviyesi == 0 ? "\uE74F" : "\uE767";
             SesDugmesi.ToolTip = oynatici.Sessiz ? "Sesi aç" : "Sessiz";
+
+            string donguIpucu = oynatici.Dongu ? "Döngüyü kapat" : "Döngü";
+            if (!Equals(DonguDugmesi.ToolTip, donguIpucu))
+            {
+                DonguDugmesi.ToolTip = donguIpucu;
+            }
+
+            string abDurumu = oynatici.ABDurumu;
+            if (!Equals(ABDugmesi.ToolTip, abDurumu))
+            {
+                ABDugmesi.ToolTip = abDurumu;
+            }
+
+            bool abEtkin = !string.IsNullOrEmpty(abDurumu) &&
+                !string.Equals(abDurumu, "A-B: Kapalı", StringComparison.Ordinal);
+            EtkinDurumlariGuncelle(
+                dongu: oynatici.Dongu,
+                ab: abEtkin,
+                altyazi: oynatici.AltyaziParcasi > -1,
+                hiz: Math.Abs(oynatici.Hiz - 1.0) >= 0.001,
+                sessiz: oynatici.Sessiz);
         }
         catch
         {
@@ -204,6 +281,34 @@ public partial class VlcKontrolCubugu : UserControl
         finally
         {
             _programatikGuncelleme = false;
+        }
+    }
+
+    private void EtkinDurumlariGuncelle(bool dongu, bool ab, bool altyazi, bool hiz, bool sessiz)
+    {
+        EtkinDurumUygula(DonguDugmesi, ref _donguEtkin, dongu);
+        EtkinDurumUygula(ABDugmesi, ref _abEtkin, ab);
+        EtkinDurumUygula(AltyaziDugmesi, ref _altyaziEtkin, altyazi);
+        EtkinDurumUygula(HizDugmesi, ref _hizEtkin, hiz);
+        EtkinDurumUygula(SesDugmesi, ref _sessizEtkin, sessiz);
+    }
+
+    // Etkin düğmeyi vurgu rengine boyar; yalnız durum değişince kaynak yazar.
+    private static void EtkinDurumUygula(Button dugme, ref bool oncekiDurum, bool etkin)
+    {
+        if (oncekiDurum == etkin)
+        {
+            return;
+        }
+
+        oncekiDurum = etkin;
+        if (etkin)
+        {
+            dugme.SetResourceReference(ForegroundProperty, "VurguFircasi");
+        }
+        else
+        {
+            dugme.ClearValue(ForegroundProperty);
         }
     }
 
@@ -290,17 +395,24 @@ public partial class VlcKontrolCubugu : UserControl
     private void SesParcasi_Click(object sender, RoutedEventArgs e)
     {
         ContextMenu menu = new();
+        SesParcasiOgeleriniEkle(menu.Items);
+        MenuAc(sender, menu);
+    }
+
+    // Ses parçası, ekolayzer ve gecikme öğelerini hem düğme hem Diğer alt menüsü için üretir.
+    private void SesParcasiOgeleriniEkle(ItemCollection ogeler)
+    {
         foreach ((int id, string ad) in Oynatici?.SesParcalari ?? Array.Empty<(int Id, string Ad)>())
         {
-            menu.Items.Add(ParcaMenusu(ad, id == Oynatici?.SesParcasi,
+            ogeler.Add(ParcaMenusu(ad, id == Oynatici?.SesParcasi,
                 () => { if (Oynatici is { } o) o.SesParcasi = id; }));
         }
 
-        if (menu.Items.Count == 0)
+        if (ogeler.Count == 0)
         {
-            menu.Items.Add(new MenuItem { Header = "Ses parçası yok", IsEnabled = false });
+            ogeler.Add(new MenuItem { Header = "Ses parçası yok", IsEnabled = false });
         }
-        menu.Items.Add(new Separator());
+        ogeler.Add(new Separator());
         MenuItem ekolayzer = new() { Header = "Ekolayzer" };
         ekolayzer.Items.Add(new MenuItem
         {
@@ -333,23 +445,22 @@ public partial class VlcKontrolCubugu : UserControl
         }
         if (ekolayzer.Items.Count > 0)
         {
-            menu.Items.Add(ekolayzer);
+            ogeler.Add(ekolayzer);
         }
-        menu.Items.Add(new MenuItem { Header = "Ses gecikmesini azalt", Command = new RelayCommand(() => GecikmeAyarla(altyazi: false, -100)) });
-        menu.Items.Add(new MenuItem { Header = "Ses gecikmesini artır", Command = new RelayCommand(() => GecikmeAyarla(altyazi: false, 100)) });
-        MenuAc(sender, menu);
+        ogeler.Add(new MenuItem { Header = "Ses gecikmesini azalt", Command = new RelayCommand(() => GecikmeAyarla(altyazi: false, -100)) });
+        ogeler.Add(new MenuItem { Header = "Ses gecikmesini artır", Command = new RelayCommand(() => GecikmeAyarla(altyazi: false, 100)) });
     }
 
     private void Altyazi_Click(object sender, RoutedEventArgs e)
     {
         ContextMenu menu = new();
         menu.Items.Add(new MenuItem { Header = "Kapalı", IsCheckable = true, IsChecked = Oynatici?.AltyaziParcasi == -1,
-            Command = new RelayCommand(() => { if (Oynatici is { } o) o.AltyaziParcasi = -1; }) });
+            Command = new RelayCommand(() => { if (Oynatici is { } o) { o.AltyaziParcasi = -1; Guncelle(); } }) });
         foreach ((int id, string ad) in Oynatici?.AltyaziParcalari.Where(parca => parca.Id != -1) ??
                  Array.Empty<(int Id, string Ad)>())
         {
             menu.Items.Add(ParcaMenusu(ad, id == Oynatici?.AltyaziParcasi,
-                () => { if (Oynatici is { } o) o.AltyaziParcasi = id; }));
+                () => { if (Oynatici is { } o) { o.AltyaziParcasi = id; Guncelle(); } }));
         }
 
         menu.Items.Add(new Separator());
@@ -382,9 +493,15 @@ public partial class VlcKontrolCubugu : UserControl
     private void EnBoy_Click(object sender, RoutedEventArgs e)
     {
         ContextMenu menu = new();
+        EnBoyOgeleriniEkle(menu.Items);
+        MenuAc(sender, menu);
+    }
+
+    private void EnBoyOgeleriniEkle(ItemCollection ogeler)
+    {
         foreach (string oran in LibVlcOynatici.EnBoyOranlari)
         {
-            menu.Items.Add(new MenuItem
+            ogeler.Add(new MenuItem
             {
                 Header = oran,
                 IsCheckable = true,
@@ -396,7 +513,6 @@ public partial class VlcKontrolCubugu : UserControl
                 })
             });
         }
-        MenuAc(sender, menu);
     }
 
     private void Hiz_Click(object sender, RoutedEventArgs e)
@@ -409,7 +525,7 @@ public partial class VlcKontrolCubugu : UserControl
                 Header = $"{hiz:0.##}×",
                 IsCheckable = true,
                 IsChecked = Math.Abs((Oynatici?.Hiz ?? 1) - hiz) < 0.001,
-                Command = new RelayCommand(() => { if (Oynatici is { } o) o.Hiz = hiz; })
+                Command = new RelayCommand(() => { if (Oynatici is { } o) { o.Hiz = hiz; Guncelle(); } })
             });
         }
         MenuAc(sender, menu);
@@ -420,22 +536,57 @@ public partial class VlcKontrolCubugu : UserControl
         if (Oynatici is { } oynatici)
         {
             oynatici.Dongu = !oynatici.Dongu;
-            DonguDugmesi.ToolTip = oynatici.Dongu ? "Döngüyü kapat" : "Döngü";
+            Guncelle();
         }
     }
 
     private void AB_Click(object sender, RoutedEventArgs e)
     {
         Oynatici?.ABIsaretle();
-        if (sender is FrameworkElement oge && Oynatici is { } oynatici)
-        {
-            oge.ToolTip = oynatici.ABDurumu;
-        }
+        Guncelle();
     }
 
     private void AnlikGoruntu_Click(object sender, RoutedEventArgs e)
     {
         Oynatici?.AnlikGoruntuAl(string.Empty);
+    }
+
+    private void Diger_Click(object sender, RoutedEventArgs e)
+    {
+        ContextMenu menu = new();
+
+        MenuItem sesParcasiMenu = new() { Header = "Ses parçası ve ekolayzer" };
+        SesParcasiOgeleriniEkle(sesParcasiMenu.Items);
+        menu.Items.Add(sesParcasiMenu);
+
+        MenuItem enBoyMenu = new() { Header = "En-boy oranı" };
+        EnBoyOgeleriniEkle(enBoyMenu.Items);
+        menu.Items.Add(enBoyMenu);
+
+        menu.Items.Add(new Separator());
+        menu.Items.Add(new MenuItem
+        {
+            Header = "Döngü",
+            IsCheckable = true,
+            IsChecked = Oynatici?.Dongu == true,
+            Command = new RelayCommand(() => Dongu_Click(DonguDugmesi, new RoutedEventArgs()))
+        });
+        string? abDurumu = Oynatici?.ABDurumu;
+        string abBaslik = string.IsNullOrEmpty(abDurumu) || abDurumu == "A-B: Kapalı"
+            ? "A-B tekrarı"
+            : abDurumu;
+        menu.Items.Add(new MenuItem
+        {
+            Header = abBaslik,
+            Command = new RelayCommand(() => AB_Click(ABDugmesi, new RoutedEventArgs()))
+        });
+        menu.Items.Add(new MenuItem
+        {
+            Header = "Anlık görüntü",
+            Command = new RelayCommand(() => AnlikGoruntu_Click(AnlikGoruntuDugmesi, new RoutedEventArgs()))
+        });
+
+        MenuAc(sender, menu);
     }
 
     private void TamEkran_Click(object sender, RoutedEventArgs e) =>
@@ -510,6 +661,7 @@ public partial class VlcKontrolCubugu : UserControl
             hiz => Math.Abs(hiz - oynatici.Hiz) < 0.001);
         indeks = Math.Clamp(indeks + yon, 0, LibVlcOynatici.HizOnayarlari.Length - 1);
         oynatici.Hiz = LibVlcOynatici.HizOnayarlari[indeks];
+        Guncelle();
     }
 
     private sealed class RelayCommand(Action eylem) : System.Windows.Input.ICommand

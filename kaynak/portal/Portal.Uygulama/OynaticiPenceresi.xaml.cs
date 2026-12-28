@@ -30,6 +30,14 @@ public partial class OynaticiPenceresi : Window
     private int _ekliGeciciSrtParcaId = -1;
     private int _tamEkranOncekiSpu = -1;
     private bool _tamEkranSrtParcasiSecildi;
+    private Thickness _tamEkranOncekiKokMargin;
+    private GridLength _tamEkranOncekiVideoGenisligi;
+    private GridLength _tamEkranOncekiBolucuGenisligi;
+    private double _tamEkranOncekiBolucuMinGenisligi;
+    private GridLength _tamEkranOncekiTranskriptGenisligi;
+    private double _tamEkranOncekiTranskriptMinGenisligi;
+    private Visibility _tamEkranOncekiTranskriptGorunurlugu;
+    private Visibility _tamEkranOncekiBolucuGorunurlugu;
     private EfektifSegment? _oncekiAktifSegment;
     private bool _videoVar;
     private bool _tamEkran;
@@ -386,6 +394,12 @@ public partial class OynaticiPenceresi : Window
         FiltreyiUygula();
     }
 
+    private void TranskriptAramaTemizleDugmesi_Click(object sender, RoutedEventArgs e)
+    {
+        TranskriptAramaKutusu.Clear();
+        TranskriptAramaKutusu.Focus();
+    }
+
     private void CeviriArayuzunuGuncelle()
     {
         bool ceviriVar = _hamTranskript?.CeviriVar == true;
@@ -681,6 +695,25 @@ public partial class OynaticiPenceresi : Window
         _tamEkranOncekiSpu = _oynatici.MediaPlayer.Spu;
         _tamEkranSrtParcasiSecildi = false;
 
+        // Tam ekranda transkript panelini, bölücüyü ve dış boşluğu gizle; önceki düzeni sakla
+        _tamEkranOncekiKokMargin = AnaIzgara.Margin;
+        _tamEkranOncekiVideoGenisligi = VideoSutunu.Width;
+        _tamEkranOncekiBolucuGenisligi = BolucuSutunu.Width;
+        _tamEkranOncekiBolucuMinGenisligi = BolucuSutunu.MinWidth;
+        _tamEkranOncekiTranskriptGenisligi = TranskriptSutunu.Width;
+        _tamEkranOncekiTranskriptMinGenisligi = TranskriptSutunu.MinWidth;
+        _tamEkranOncekiTranskriptGorunurlugu = TranskriptPaneli.Visibility;
+        _tamEkranOncekiBolucuGorunurlugu = GridSplitterBolucu.Visibility;
+
+        AnaIzgara.Margin = new Thickness(0);
+        TranskriptPaneli.Visibility = Visibility.Collapsed;
+        GridSplitterBolucu.Visibility = Visibility.Collapsed;
+        BolucuSutunu.MinWidth = 0;
+        BolucuSutunu.Width = new GridLength(0);
+        TranskriptSutunu.MinWidth = 0;
+        TranskriptSutunu.Width = new GridLength(0);
+        VideoSutunu.Width = new GridLength(1, GridUnitType.Star);
+
         Kontrol.Visibility = Visibility.Visible;
         Kontrol.TamEkranDurumunuGuncelle(true);
         TamEkranKontrolleriniGizlemeZamanlayicisiniBaslat();
@@ -695,6 +728,16 @@ public partial class OynaticiPenceresi : Window
         _tamEkran = false;
 
         PencereYerlesimi.TamEkraniAyarla(this, false);
+
+        // Önceki düzeni ve kullanıcının ayarladığı sütun genişliklerini geri yükle
+        AnaIzgara.Margin = _tamEkranOncekiKokMargin;
+        VideoSutunu.Width = _tamEkranOncekiVideoGenisligi;
+        BolucuSutunu.MinWidth = _tamEkranOncekiBolucuMinGenisligi;
+        BolucuSutunu.Width = _tamEkranOncekiBolucuGenisligi;
+        TranskriptSutunu.MinWidth = _tamEkranOncekiTranskriptMinGenisligi;
+        TranskriptSutunu.Width = _tamEkranOncekiTranskriptGenisligi;
+        GridSplitterBolucu.Visibility = _tamEkranOncekiBolucuGorunurlugu;
+        TranskriptPaneli.Visibility = _tamEkranOncekiTranskriptGorunurlugu;
 
         _tamEkranKontrolZamanlayici.Stop();
         Kontrol.Visibility = Visibility.Visible;

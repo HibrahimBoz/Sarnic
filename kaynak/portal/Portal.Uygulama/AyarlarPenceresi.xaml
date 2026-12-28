@@ -3,116 +3,302 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Style="{StaticResource PortalDiyalog}"
         Title="Ayarlar"
-        Width="560"
+        Width="640"
         SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
         PreviewKeyDown="Pencere_PreviewKeyDown">
     <Window.Resources>
-        <Style x:Key="BolumBasligi" TargetType="{x:Type TextBlock}">
-            <Setter Property="FontSize" Value="13"/>
+        <Style x:Key="GrupBasligi" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
+            <Setter Property="Margin" Value="2,0,0,8"/>
+        </Style>
+        <Style x:Key="GrupKarti" TargetType="{x:Type Border}">
+            <Setter Property="Background" Value="{DynamicResource YuzeyFircasi}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Margin" Value="0,0,0,16"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+        </Style>
+        <Style x:Key="SatirSimgesi" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontFamily" Value="{DynamicResource SimgeYaziTipi}"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="AyarBasligi" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="13.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
         </Style>
-        <Style x:Key="BolumAciklamasi" TargetType="{x:Type TextBlock}">
+        <Style x:Key="AyarAciklamasi" TargetType="{x:Type TextBlock}">
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
             <Setter Property="TextWrapping" Value="Wrap"/>
-            <Setter Property="Margin" Value="0,0,0,8"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+        <Style x:Key="SatirAyirici" TargetType="{x:Type Border}">
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource KenarlikFircasi}"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
         </Style>
         <Style x:Key="YolMetni" TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
             <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="Background" Value="{DynamicResource ArkaPlanFircasi}"/>
             <Setter Property="FontFamily" Value="Consolas, monospace"/>
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
             <Setter Property="Height" Value="32"/>
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
         </Style>
-        <Style x:Key="Bolum" TargetType="{x:Type Border}">
-            <Setter Property="Background" Value="{DynamicResource YuzeyFircasi}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource KenarlikFircasi}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="CornerRadius" Value="6"/>
-            <Setter Property="Padding" Value="14,12"/>
-            <Setter Property="Margin" Value="0,0,0,12"/>
+
+        <!-- Tek parça bölmeli tema seçici düğmesi -->
+        <Style x:Key="BolmeliSeciciDugme" TargetType="{x:Type ToggleButton}">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCercevesi}"/>
+            <Setter Property="Width" Value="96"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type ToggleButton}">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="5"
+                                TextElement.Foreground="{TemplateBinding Foreground}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource Yuzey2Fircasi}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource KenarlikFircasi}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource VurguFircasi}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource VurguUzeriMetinFircasi}"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsChecked" Value="True"/>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource VurguHoverFircasi}"/>
+                            </MultiTrigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsChecked" Value="True"/>
+                                    <Condition Property="IsPressed" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource VurguBasiliFircasi}"/>
+                            </MultiTrigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Anahtar (toggle switch) görünümünde CheckBox -->
+        <Style x:Key="AnahtarKutusu" TargetType="{x:Type CheckBox}">
+            <Setter Property="FocusVisualStyle" Value="{StaticResource OdakCercevesi}"/>
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="20"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="{x:Type CheckBox}">
+                        <Border x:Name="Hap"
+                                Width="40" Height="20"
+                                CornerRadius="10"
+                                Background="{DynamicResource Yuzey2Fircasi}"
+                                BorderBrush="{DynamicResource SolukMetinFircasi}"
+                                BorderThickness="1"
+                                SnapsToDevicePixels="True">
+                            <Ellipse x:Name="Top"
+                                     Width="12" Height="12"
+                                     Fill="{DynamicResource SolukMetinFircasi}"
+                                     HorizontalAlignment="Left"
+                                     VerticalAlignment="Center"
+                                     Margin="3,0,0,0"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Hap" Property="BorderBrush" Value="{DynamicResource VurguFircasi}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Hap" Property="Background" Value="{DynamicResource VurguFircasi}"/>
+                                <Setter TargetName="Hap" Property="BorderBrush" Value="{DynamicResource VurguFircasi}"/>
+                                <Setter TargetName="Top" Property="Fill" Value="{DynamicResource VurguUzeriMetinFircasi}"/>
+                                <Setter TargetName="Top" Property="HorizontalAlignment" Value="Right"/>
+                                <Setter TargetName="Top" Property="Margin" Value="0,0,3,0"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsChecked" Value="True"/>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Hap" Property="Background" Value="{DynamicResource VurguHoverFircasi}"/>
+                                <Setter TargetName="Hap" Property="BorderBrush" Value="{DynamicResource VurguHoverFircasi}"/>
+                            </MultiTrigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
     </Window.Resources>
 
-    <StackPanel Margin="20,16,20,16">
+    <StackPanel Margin="16">
 
         <!-- Görünüm -->
-        <Border Style="{StaticResource Bolum}">
-            <StackPanel>
-                <TextBlock Text="Görünüm" Style="{StaticResource BolumBasligi}"/>
-                <TextBlock Text="Seçim hemen uygulanır ve bir sonraki açılışta da kullanılır."
-                           Style="{StaticResource BolumAciklamasi}"/>
-                <StackPanel Orientation="Horizontal">
-                    <ToggleButton x:Name="KoyuTemaDugmesi" Style="{StaticResource SecmeliDugme}"
-                                  Width="120" Height="34" Margin="0,0,8,0"
-                                  AutomationProperties.Name="Koyu tema"
-                                  Click="KoyuTemaDugmesi_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE708;" FontFamily="{DynamicResource SimgeYaziTipi}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="Koyu" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </ToggleButton>
-                    <ToggleButton x:Name="AcikTemaDugmesi" Style="{StaticResource SecmeliDugme}"
-                                  Width="120" Height="34"
-                                  AutomationProperties.Name="Açık tema"
-                                  Click="AcikTemaDugmesi_Click">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="&#xE706;" FontFamily="{DynamicResource SimgeYaziTipi}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-                            <TextBlock Text="Açık" VerticalAlignment="Center"/>
-                        </StackPanel>
-                    </ToggleButton>
+        <TextBlock Text="Görünüm" Style="{StaticResource GrupBasligi}"/>
+        <Border Style="{StaticResource GrupKarti}">
+            <Grid Margin="16,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="36"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="&#xE790;" Style="{StaticResource SatirSimgesi}"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Text="Tema" Style="{StaticResource AyarBasligi}"/>
+                    <TextBlock Text="Seçim hemen uygulanır ve bir sonraki açılışta da kullanılır."
+                               Style="{StaticResource AyarAciklamasi}"/>
                 </StackPanel>
-            </StackPanel>
+                <Border Grid.Column="2" VerticalAlignment="Center"
+                        Background="{DynamicResource ArkaPlanFircasi}"
+                        BorderBrush="{DynamicResource KenarlikFircasi}"
+                        BorderThickness="1" CornerRadius="8" Padding="3"
+                        SnapsToDevicePixels="True">
+                    <StackPanel Orientation="Horizontal">
+                        <ToggleButton x:Name="KoyuTemaDugmesi"
+                                      Style="{StaticResource BolmeliSeciciDugme}"
+                                      Margin="0,0,2,0"
+                                      AutomationProperties.Name="Koyu tema"
+                                      Click="KoyuTemaDugmesi_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE708;" FontFamily="{DynamicResource SimgeYaziTipi}"
+                                           Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Koyu" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </ToggleButton>
+                        <ToggleButton x:Name="AcikTemaDugmesi"
+                                      Style="{StaticResource BolmeliSeciciDugme}"
+                                      AutomationProperties.Name="Açık tema"
+                                      Click="AcikTemaDugmesi_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE706;" FontFamily="{DynamicResource SimgeYaziTipi}"
+                                           Margin="0,0,6,0" VerticalAlignment="Center"/>
+                                <TextBlock Text="Açık" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </ToggleButton>
+                    </StackPanel>
+                </Border>
+            </Grid>
         </Border>
 
-        <!-- Çeviri -->
-        <Border Style="{StaticResource Bolum}">
-            <StackPanel>
-                <TextBlock Text="Çeviri" Style="{StaticResource BolumBasligi}"/>
-                <CheckBox x:Name="CeviriKutusu"
-                          Content="Belge ve videoları Türkçe çeviriyle aç"
-                          ToolTip="Çevirisi olan belge ve videolar açılırken Türkçe metin gösterilir. Pencerede istediğiniz an özgün metne dönebilirsiniz."
+        <!-- Dil -->
+        <TextBlock Text="Dil" Style="{StaticResource GrupBasligi}"/>
+        <Border Style="{StaticResource GrupKarti}">
+            <Grid Margin="16,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="36"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="&#xF2B7;" Style="{StaticResource SatirSimgesi}"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Text="Türkçe çeviriyle aç" Style="{StaticResource AyarBasligi}"/>
+                    <TextBlock Text="Çevirisi olan belge ve videolar Türkçe metinle açılır. Pencerede özgün metne dönebilirsiniz."
+                               Style="{StaticResource AyarAciklamasi}"/>
+                </StackPanel>
+                <CheckBox x:Name="CeviriKutusu" Grid.Column="2"
+                          Style="{StaticResource AnahtarKutusu}"
+                          AutomationProperties.Name="Belge ve videoları Türkçe çeviriyle aç"
                           Click="CeviriKutusu_Click"/>
-            </StackPanel>
+            </Grid>
         </Border>
 
         <!-- Klasörler -->
-        <Border Style="{StaticResource Bolum}">
+        <TextBlock Text="Klasörler" Style="{StaticResource GrupBasligi}"/>
+        <Border Style="{StaticResource GrupKarti}">
             <StackPanel>
-                <TextBlock Text="Kök klasör" Style="{StaticResource BolumBasligi}"/>
-                <TextBlock Text="Dersler ve belgeler bu klasörde aranır. Değiştirince dizin yeniden oluşturulur."
-                           Style="{StaticResource BolumAciklamasi}"/>
-                <DockPanel Margin="0,0,0,14">
-                    <Button x:Name="KokDegistirDugmesi" DockPanel.Dock="Right"
+                <!-- Kök klasör -->
+                <Grid Margin="16,12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="&#xE8B7;" Style="{StaticResource SatirSimgesi}"/>
+                    <StackPanel Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock Text="Kök klasör" Style="{StaticResource AyarBasligi}"/>
+                        <TextBlock Text="Dersler ve belgeler bu klasörde aranır. Değiştirince dizin yeniden oluşturulur."
+                                   Style="{StaticResource AyarAciklamasi}"/>
+                    </StackPanel>
+                    <Button x:Name="KokDegistirDugmesi" Grid.Row="0" Grid.Column="2" VerticalAlignment="Center"
                             Style="{StaticResource SimgeliDugme}" Tag="&#xE8DA;"
-                            Content="Değiştir…" Height="32" Padding="12,0" Margin="8,0,0,0"
+                            Content="Değiştir…" Width="124" Height="32" Padding="12,0"
                             ToolTip="Başka bir kök klasör seçer"
                             Click="KokDegistirDugmesi_Click"/>
-                    <TextBox x:Name="KokYoluKutusu" Style="{StaticResource YolMetni}"
+                    <TextBox x:Name="KokYoluKutusu" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                             Style="{StaticResource YolMetni}" Margin="0,8,0,0"
                              AutomationProperties.Name="Kök klasör yolu"/>
-                </DockPanel>
+                </Grid>
 
-                <TextBlock Text="Dizin klasörü" Style="{StaticResource BolumBasligi}"/>
-                <TextBlock Text="Dosya ve belge dizini burada tutulur. Yerini paket ayarı belirler."
-                           Style="{StaticResource BolumAciklamasi}"/>
-                <DockPanel>
-                    <Button x:Name="DizinAcDugmesi" DockPanel.Dock="Right"
+                <Border Style="{StaticResource SatirAyirici}"/>
+
+                <!-- Dizin klasörü -->
+                <Grid Margin="16,12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="36"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="&#xE8F1;" Style="{StaticResource SatirSimgesi}"/>
+                    <StackPanel Grid.Row="0" Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                        <TextBlock Text="Dizin klasörü" Style="{StaticResource AyarBasligi}"/>
+                        <TextBlock Text="Dosya ve belge dizini burada tutulur. Yerini paket ayarı belirler."
+                                   Style="{StaticResource AyarAciklamasi}"/>
+                    </StackPanel>
+                    <Button x:Name="DizinAcDugmesi" Grid.Row="0" Grid.Column="2" VerticalAlignment="Center"
                             Style="{StaticResource SimgeliDugme}" Tag="&#xE838;"
-                            Content="Klasörü aç" Height="32" Padding="12,0" Margin="8,0,0,0"
+                            Content="Klasörü aç" Width="124" Height="32" Padding="12,0"
                             ToolTip="Dizin klasörünü Dosya Gezgini'nde açar"
                             Click="DizinAcDugmesi_Click"/>
-                    <TextBox x:Name="DizinYoluKutusu" Style="{StaticResource YolMetni}"
+                    <TextBox x:Name="DizinYoluKutusu" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
+                             Style="{StaticResource YolMetni}" Margin="0,8,0,0"
                              AutomationProperties.Name="Dizin klasörü yolu"/>
-                </DockPanel>
+                </Grid>
             </StackPanel>
         </Border>
 
         <!-- Alt çubuk: sürüm bilgisi ve Kapat -->
-        <DockPanel Margin="0,4,0,0">
+        <DockPanel>
             <Button x:Name="KapatDugmesi" DockPanel.Dock="Right" Style="{StaticResource BirincilDugme}"
                     Content="Kapat" MinWidth="96" Height="34" IsDefault="True" IsCancel="True"
                     Click="KapatDugmesi_Click"/>

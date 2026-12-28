@@ -3,7 +3,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              Focusable="True"
              Loaded="KontrolCubugu_Loaded"
-             Unloaded="KontrolCubugu_Unloaded">
+             Unloaded="KontrolCubugu_Unloaded"
+             SizeChanged="KontrolCubugu_SizeChanged">
     <UserControl.Resources>
         <SolidColorBrush x:Key="ArkaPlanFircasi" Color="#0B1A24" />
         <SolidColorBrush x:Key="YuzeyFircasi" Color="#11232F" />
@@ -67,67 +68,74 @@
 
     <Border Background="{DynamicResource YuzeyFircasi}"
             BorderBrush="{DynamicResource KenarlikFircasi}"
-            BorderThickness="0,1,0,0"
-            Padding="12,7,12,8">
+            BorderThickness="1"
+            CornerRadius="10"
+            Padding="14,10">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <Grid Grid.Row="0" Margin="0,0,0,4">
+            <Grid Grid.Row="0" Margin="0,0,0,8">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="62" />
+                    <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="140" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock x:Name="GecenSure" Grid.Column="0" VerticalAlignment="Center"
-                           Foreground="{DynamicResource SolukMetinFircasi}" FontSize="11" Text="00:00" />
-                <Slider x:Name="AramaKaydiraci" ToolTip="Videoda ileri veya geri gider" Grid.Column="1" Style="{DynamicResource VlcSlider}"
+                           Foreground="{DynamicResource SolukMetinFircasi}" FontSize="12"
+                           Typography.NumeralAlignment="Tabular" MinWidth="44" Text="00:00" />
+                <Slider x:Name="AramaKaydiraci" ToolTip="Videoda ileri veya geri gider" Grid.Column="1"
+                        Style="{DynamicResource VlcSlider}" Margin="10,0"
                         Minimum="0" Maximum="1" ValueChanged="AramaKaydiraci_DegerDegisti"
                         MouseMove="AramaKaydiraci_FareHareketi" />
                 <TextBlock x:Name="ToplamSure" Grid.Column="2" VerticalAlignment="Center"
-                           HorizontalAlignment="Right" Foreground="{DynamicResource SolukMetinFircasi}"
-                           FontSize="11" Text="--:--" />
+                           HorizontalAlignment="Right" TextAlignment="Right"
+                           Foreground="{DynamicResource SolukMetinFircasi}" FontSize="12"
+                           Typography.NumeralAlignment="Tabular" MinWidth="44" Text="--:--" />
             </Grid>
             <DockPanel Grid.Row="1" LastChildFill="True">
                 <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="OynatDuraklatDugmesi" Style="{DynamicResource VlcOynatDugmesi}"
+                            Width="44" Height="44" Margin="0,0,4,0"
                             Content="&#xE768;" ToolTip="Oynat / Duraklat" AutomationProperties.Name="Oynat / Duraklat" Click="OynatDuraklat_Click" />
-                    <Button Style="{DynamicResource SimgeDugme}" Content="&#xE71A;" ToolTip="Dur" AutomationProperties.Name="Dur"
+                    <Button x:Name="DurDugmesi" Style="{DynamicResource SimgeDugme}" Content="&#xE71A;" ToolTip="Dur" AutomationProperties.Name="Dur"
                             Click="Dur_Click" />
-                    <Button Style="{DynamicResource SimgeDugme}" Content="&#xE892;" ToolTip="10 saniye geri" AutomationProperties.Name="10 saniye geri"
+                    <Button x:Name="GeriDugmesi" Style="{DynamicResource SimgeDugme}" Content="&#xEB9E;" ToolTip="10 saniye geri" AutomationProperties.Name="10 saniye geri"
                             Click="Geri_Click" />
-                    <Button Style="{DynamicResource SimgeDugme}" Content="&#xE893;" ToolTip="10 saniye ileri" AutomationProperties.Name="10 saniye ileri"
+                    <Button x:Name="IleriDugmesi" Style="{DynamicResource SimgeDugme}" Content="&#xEB9D;" ToolTip="10 saniye ileri" AutomationProperties.Name="10 saniye ileri"
                             Click="Ileri_Click" />
-                    <Button Style="{DynamicResource SimgeDugme}" Content="&#xE76C;" ToolTip="Sonraki kare" AutomationProperties.Name="Sonraki kare"
+                    <Button x:Name="SonrakiKareDugmesi" Style="{DynamicResource SimgeDugme}" Content="&#xE893;" ToolTip="Sonraki kare" AutomationProperties.Name="Sonraki kare"
                             Click="SonrakiKare_Click" />
-                    <Separator Margin="7,8" />
+                    <Separator x:Name="Ayirici" Margin="6,8" />
                 </StackPanel>
-                <WrapPanel VerticalAlignment="Center" HorizontalAlignment="Right">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
                     <Button x:Name="SesDugmesi" Style="{DynamicResource SimgeDugme}" Content="&#xE767;"
                             ToolTip="Sessiz" AutomationProperties.Name="Sessiz" Click="Sessiz_Click" />
                     <Slider x:Name="SesKaydiraci" ToolTip="Ses düzeyi" Width="100" Minimum="0" Maximum="100"
-                            Style="{DynamicResource VlcSlider}" ValueChanged="SesKaydiraci_DegerDegisti" />
-                    <Button Style="{DynamicResource SimgeDugme}" Content="&#xE8D6;" ToolTip="Ses parçası" AutomationProperties.Name="Ses parçası"
+                            Margin="4,0" Style="{DynamicResource VlcSlider}" ValueChanged="SesKaydiraci_DegerDegisti" />
+                    <Button x:Name="SesParcasiDugmesi" Style="{DynamicResource SimgeDugme}" Content="&#xE8D6;" ToolTip="Ses parçası" AutomationProperties.Name="Ses parçası"
                             Click="SesParcasi_Click" />
-                    <Button Style="{DynamicResource SimgeDugme}" Content="&#xE7F0;" ToolTip="Altyazı" AutomationProperties.Name="Altyazı"
+                    <Button x:Name="AltyaziDugmesi" Style="{DynamicResource SimgeDugme}" Content="&#xE7F0;" ToolTip="Altyazı" AutomationProperties.Name="Altyazı"
                             Click="Altyazi_Click" />
-                    <Button Style="{DynamicResource SimgeDugme}" Content="16:9" FontFamily="Segoe UI"
-                            FontSize="12" FontWeight="SemiBold" ToolTip="En-boy oranı" AutomationProperties.Name="En-boy oranı"
+                    <Button x:Name="EnBoyDugmesi" Style="{DynamicResource SimgeDugme}" Content="16:9" FontFamily="Segoe UI"
+                            FontSize="12" FontWeight="SemiBold" Width="40" ToolTip="En-boy oranı" AutomationProperties.Name="En-boy oranı"
                             Click="EnBoy_Click" />
                     <Button x:Name="HizDugmesi" Style="{DynamicResource SimgeDugme}" Content="1×" FontFamily="Segoe UI"
-                            FontSize="13" FontWeight="SemiBold" ToolTip="Oynatma hızı" AutomationProperties.Name="Oynatma hızı"
+                            FontSize="12" FontWeight="SemiBold" Width="40" ToolTip="Oynatma hızı" AutomationProperties.Name="Oynatma hızı"
                             Click="Hiz_Click" />
                     <Button x:Name="DonguDugmesi" Style="{DynamicResource SimgeDugme}" Content="&#xE8EE;" ToolTip="Döngü" AutomationProperties.Name="Döngü"
                             Click="Dongu_Click" />
-                    <Button Style="{DynamicResource SimgeDugme}" Content="A-B" FontFamily="Segoe UI"
-                            FontWeight="Bold" ToolTip="A-B tekrarı" AutomationProperties.Name="A-B tekrarı"
+                    <Button x:Name="ABDugmesi" Style="{DynamicResource SimgeDugme}" Content="A-B" FontFamily="Segoe UI"
+                            FontSize="12" FontWeight="SemiBold" Width="40" ToolTip="A-B tekrarı" AutomationProperties.Name="A-B tekrarı"
                             Click="AB_Click" />
-                    <Button Style="{DynamicResource SimgeDugme}" Content="&#xE722;" ToolTip="Anlık görüntü" AutomationProperties.Name="Anlık görüntü"
+                    <Button x:Name="AnlikGoruntuDugmesi" Style="{DynamicResource SimgeDugme}" Content="&#xE722;" ToolTip="Anlık görüntü" AutomationProperties.Name="Anlık görüntü"
                             Click="AnlikGoruntu_Click" />
+                    <Button x:Name="DigerDugmesi" Style="{DynamicResource SimgeDugme}" Content="&#xE712;" ToolTip="Diğer" AutomationProperties.Name="Diğer"
+                            Visibility="Collapsed" Click="Diger_Click" />
                     <Button x:Name="TamEkranDugmesi" Style="{DynamicResource SimgeDugme}" Content="&#xE740;" ToolTip="Tam ekran" AutomationProperties.Name="Tam ekran"
                             Click="TamEkran_Click" />
-                </WrapPanel>
+                </StackPanel>
             </DockPanel>
         </Grid>
     </Border>
