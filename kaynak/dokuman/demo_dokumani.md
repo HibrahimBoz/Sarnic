@@ -4,7 +4,7 @@
 
 # Sarnıç — Demo Dokümanı (v1.0.0.0 Öncesi)
 
-> Bu belge, Sarnıç'ın ilk tanıtımı ve canlı demosu için hazırlanmıştır. Tüm ekran görüntüleri mevcut `Sarnic.exe` derlemesinden alınmıştır; tüm performans değerleri depo belgelerinden (`README.md`, `KULLANIM.txt`, `OKU-BENI.txt`) aktarılmıştır.
+> Bu belge, Sarnıç'ın ilk tanıtımı ve canlı demosu için hazırlanmıştır. Tüm ekran görüntüleri mevcut `Sarnic.exe` derlemesinden alınmıştır; görüntülerdeki dersler, belgeler ve videolar örnek veridir. Tüm performans değerleri depo belgelerinden (`README.md`, `KULLANIM.txt`, `OKU-BENI.txt`) aktarılmıştır.
 
 ---
 
@@ -51,7 +51,7 @@ Tek sorgu; dosya adlarında, belge sayfalarında (OCR dâhil) ve video konuşma 
 
 ### Açık Tema — Projektör ve Aydınlık Ortam Görünümü
 ![Sarnıç Birleşik Arama Sonuçları (Açık Tema)](demo_gorseller/03_arama_acik_tema.png)
-*Şekil 3 — Sağ üstteki tema düğmesiyle tek tıkla geçilen Açık Tema görünümü (krem zemin `#F7F4EC`, koyu turkuaz vurgu `#00796B`).*
+*Şekil 3 — Sol alttaki tema düğmesiyle tek tıkla geçilen Açık Tema görünümü (krem zemin `#F7F4EC`, koyu turkuaz vurgu `#00796B`).*
 
 ---
 
@@ -64,19 +64,31 @@ Taranmış PDF ve görüntüler sol bölmede sayfa görüntüsü, sağ bölmede 
 
 ---
 
-## 5. Atölye Yönetimi ve Ayarlar
+## 5. Video Oynatıcı
+
+Konuşma metni videonun yanında açılır. Bir cümleye tıklayınca video o saniyeye gider. Çok kameralı derslerde bütün açılar tek zaman çizelgesinde birlikte oynar.
+
+![Sarnıç Video Oynatıcı](demo_gorseller/07_oynatici.png)
+*Şekil 5 — Video oynatıcı: solda video ve oynatma denetimleri, sağda konuşma metni ve metin içi arama. Oynayan cümle vurgulanır.*
+
+![Sarnıç Çok Açılı Oynatıcı](demo_gorseller/08_cok_acili_oynatici.png)
+*Şekil 6 — Çok açılı oynatıcı: dört kamera açısı, görünüm seçici, kamera sesi seçimi ve «senkron güvenilmez» uyarısı.*
+
+---
+
+## 6. Atölye Yönetimi ve Ayarlar
 
 Kullanıcılar komut satırına gerek duymadan Portal içinden Atölye kuyruğuna video veya belge işi ekleyebilir ve kuyruğu izleyebilir.
 
 ![Sarnıç Atölye Yönetimi](demo_gorseller/05_atolye_yonetimi.png)
-*Şekil 5 — Atölye Yönetimi penceresi: iş türü seçimi, dosya/klasör ekleme ve canlı kuyruk tablosu.*
+*Şekil 7 — Atölye Yönetimi penceresi: iş türü seçimi, dosya/klasör ekleme ve canlı kuyruk tablosu.*
 
 ![Sarnıç Ayarlar Penceresi](demo_gorseller/04_ayarlar.png)
-*Şekil 6 — Ayarlar penceresi (`Ctrl+,`): Koyu/Açık tema seçimi, Türkçe çeviriyle açılış tercihi, kök/dizin klasör yolları ve sürüm bilgisi.*
+*Şekil 8 — Ayarlar penceresi (`Ctrl+,`): Koyu/Açık tema seçimi, Türkçe çeviriyle açılış tercihi, kök/dizin klasör yolları ve sürüm bilgisi.*
 
 ---
 
-## 6. Temel Yetenekler Özeti
+## 7. Temel Yetenekler Özeti
 
 | Alan | Yetenek | Kullanıcıya Sağladığı Değer |
 |---|---|---|
@@ -91,7 +103,7 @@ Kullanıcılar komut satırına gerek duymadan Portal içinden Atölye kuyruğun
 
 ---
 
-## 7. Ölçülen Performans Değerleri
+## 8. Ölçülen Performans Değerleri
 
 Aşağıdaki değerler proje belgelerinde kayıtlı ölçümlerdir (`kaynak/KULLANIM.txt`, `kaynak/baslat/OKU-BENI.txt`):
 
@@ -107,7 +119,7 @@ Aşağıdaki değerler proje belgelerinde kayıtlı ölçümlerdir (`kaynak/KULL
 
 ---
 
-## 8. Canlı Demo Senaryosu (15 Dakika)
+## 9. Canlı Demo Senaryosu (15 Dakika)
 
 1. **Açılış ve Birleşik Arama (3 dk):** Portal'ı açın, `"radar"` veya `uz:pdf` sorgusuyla Tümü / Dosyalar / Belgeler / Videolar sonuçlarını gösterin.
 2. **Video Transkript ve Düzeltme (4 dk):** Bir video sonucuna tıklayıp ilgili saniyeye atlayın; parola korumalı düzeltme panelinde örnek bir kelime düzeltin.
@@ -118,7 +130,7 @@ Aşağıdaki değerler proje belgelerinde kayıtlı ölçümlerdir (`kaynak/KULL
 
 ---
 
-## 9. Donanım, Dağıtım ve Bilinen Sınırlar
+## 10. Donanım, Dağıtım ve Bilinen Sınırlar
 
 | Bileşen | Asgari | Önerilen |
 |---|---|---|
