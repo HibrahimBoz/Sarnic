@@ -16,5 +16,11 @@
     <SarnicDizin></SarnicDizin>
     <!-- Pencere başlığı ön eki (ayar.json "kurum"). -->
     <SarnicKurum></SarnicKurum>
+    <!-- İmza (isteğe bağlı): kod imzalama sertifikasının parmak izi; sertifika yayın yapan kullanıcının «Kişisel» deposunda olmalı.
+         Boşsa yayın imzasızdır. DİKKAT: imzasız kurulumdan imzalıya geçmek (ya da tersi) kurulu kullanıcılarda güncellemeyi keser;
+         önce belgeler/kurulum-rehberi.md içindeki «İmza» bölümünü okuyun. -->
+    <SarnicImzaParmakIzi></SarnicImzaParmakIzi>
+    <!-- Zaman damgası sunucusunun adresi (isteğe bağlı; yalnız imzalı yayında kullanılır). -->
+    <SarnicZamanDamgasi></SarnicZamanDamgasi>
   </PropertyGroup>
 </Project>
