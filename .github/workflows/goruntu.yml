@@ -1,0 +1,29 @@
+name: Pencere goruntuleri (gecici)
+on:
+  push:
+    branches: ['claude/gunluk-goruntu']
+permissions:
+  contents: read
+jobs:
+  goruntu:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet build kaynak/portal/Portal.Uygulama -c Release
+      - shell: powershell
+        run: |
+          Set-DisplayResolution -Width 1366 -Height 768 -Force
+      - shell: powershell
+        run: |
+          $exe = (Get-ChildItem -Recurse kaynak/portal/Portal.Uygulama/bin/Release -Filter Sarnic.exe | Select-Object -First 1).FullName
+          powershell -ExecutionPolicy Bypass -File .github/goruntu/goruntu.ps1 -Exe $exe -Cikis "$pwd\goruntu"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: goruntu
+          path: goruntu
+          retention-days: 3
