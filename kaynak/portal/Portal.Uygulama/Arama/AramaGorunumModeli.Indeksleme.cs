@@ -53,6 +53,7 @@ public sealed partial class AramaGorunumModeli
         var iptal = cts.Token;
         var durdur = durdurCts.Token;
         bool durduruldu = false;
+        bool tamamlandi = false;
 
         _indekslemeDurduruldu = false;
         IndekslemeSeridi = IndekslemeSeridiDurumu.Suruyor("Dersler taranıyor…", yuzde: null);
@@ -100,7 +101,8 @@ public sealed partial class AramaGorunumModeli
             iptal.ThrowIfCancellationRequested();
 
             durduruldu = motor.YarimKaldi;
-            if (!durduruldu)
+            tamamlandi = !durduruldu;
+            if (tamamlandi)
             {
                 DurumMetni = BostaDurumMetni();
             }
@@ -139,8 +141,8 @@ public sealed partial class AramaGorunumModeli
             }
         }
 
-        // Ekrandaki sorgu, durdurulana kadar okunan derslerde yeniden aranır.
-        if (_indekslemeDurduruldu && SonSorgu.Length > 0)
+        // Ekrandaki sorgunun video sonuçları eksik kalmasın: yeni okunan derslerde de aranır.
+        if ((tamamlandi || durduruldu) && SonSorgu.Length > 0)
         {
             await AraAsync();
         }

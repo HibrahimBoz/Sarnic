@@ -76,9 +76,11 @@ public sealed class IndekslemeSeridiTestleri(WpfOturumuFixture oturum)
             Assert.Equal(5, okunan);
             Assert.Equal("Hazır", pencere.DurumBilgisi.Text);
 
-            pencere.AramaKutusu.Clear();
-            Ara(pencere, yanitlayici, "anlatim5");
-            Assert.Single(pencere.TumuVideolarListesi.Items);
+            // Ekrandaki sorgu, yeni okunan derslerle kendiliğinden yenilenir
+            DispatcherPompa.Bekle(
+                () => !SahteVeriOrtami.AramaSuruyorMu(pencere) && pencere.TumuVideolarListesi.Items.Count == 1,
+                yanitlayici: yanitlayici,
+                hataIletisi: "İndeksleme bitince ekrandaki sonuçlar yenilenmedi.");
             yanitlayici.BeklenmeyenYokDogrula();
         });
     }
