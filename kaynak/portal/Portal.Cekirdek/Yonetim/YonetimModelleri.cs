@@ -11,6 +11,10 @@ public static class IsSabitleri
     public const string TurIsle = "isle";
     public const string TurBelge = "belge";
     public const string TurDizinle = "dizinle";
+    /// <summary>Çok kameralı ders klasörü (isle-grup).</summary>
+    public const string TurGrup = "grup";
+    /// <summary>Atölye'nin kendi kendine testi; yol almaz.</summary>
+    public const string TurKontrol = "kontrol";
 
     public const string Bekliyor = "bekliyor";
     public const string Calisiyor = "calisiyor";
@@ -18,7 +22,10 @@ public static class IsSabitleri
     public const string Hata = "hata";
     public const string Iptal = "iptal";
 
-    public static bool TurGecerli(string? tur) => tur is TurIsle or TurBelge or TurDizinle;
+    public static bool TurGecerli(string? tur) => tur is TurIsle or TurBelge or TurDizinle or TurGrup or TurKontrol;
+
+    /// <summary>Ses ve görüntü seçenekleri yalnız video işlerinde anlamlıdır.</summary>
+    public static bool SecenekAlir(string? tur) => tur is TurIsle or TurGrup;
 }
 
 /// <summary>Yönetim komutlarının adları.</summary>
@@ -29,6 +36,9 @@ public static class Eylemler
     public const string Iptal = "iptal";
     public const string YenidenDene = "yeniden_dene";
     public const string Temizle = "temizle";
+    /// <summary>İşin ekran çıktısının son bölümünü okur. Yalnız okur; denetim kaydına yazılmaz.</summary>
+    public const string Gunluk = "gunluk";
+    public const string DuzenliSil = "duzenli_sil";
 }
 
 public sealed class IsKaydi
@@ -44,14 +54,37 @@ public sealed class IsKaydi
     [JsonPropertyName("bitis")] public string? Bitis { get; set; }
     [JsonPropertyName("son_satir")] public string? SonSatir { get; set; }
     [JsonPropertyName("cikis_kodu")] public int? CikisKodu { get; set; }
+    [JsonPropertyName("agir_ses")] public bool AgirSes { get; set; }
+    [JsonPropertyName("goruntu")] public bool Goruntu { get; set; }
+}
+
+/// <summary>Belirli aralıkla kendiliğinden kuyruğa giren dizinleme.</summary>
+public sealed class DuzenliDizinleme
+{
+    public const int EnAzAralikDk = 15;
+    public const int EnCokAralikDk = 7 * 24 * 60;
+
+    [JsonPropertyName("id")] public long Id { get; set; }
+    [JsonPropertyName("yol")] public string Yol { get; set; } = "";
+    [JsonPropertyName("aralik_dk")] public int AralikDk { get; set; }
+    [JsonPropertyName("ekleyen")] public string Ekleyen { get; set; } = "";
+    [JsonPropertyName("son_ekleme")] public string? SonEkleme { get; set; }
 }
 
 public sealed class YonetimDurumu
 {
+    /// <summary>
+    /// 2: seçenekler, çok kameralı ders, test, iş çıktısı ve düzenli dizinleme.
+    /// Eski servis bu alanı yazmaz (0); Sarnıç o zaman yeni düğmeleri göstermez.
+    /// </summary>
+    public const int GuncelProtokol = 2;
+
+    [JsonPropertyName("protokol")] public int Protokol { get; set; }
     [JsonPropertyName("zaman")] public string Zaman { get; set; } = "";
     [JsonPropertyName("makine")] public string Makine { get; set; } = "";
     [JsonPropertyName("disk_bos_gb")] public double DiskBosGb { get; set; }
     [JsonPropertyName("isler")] public List<IsKaydi> Isler { get; set; } = new();
+    [JsonPropertyName("duzenli")] public List<DuzenliDizinleme> Duzenli { get; set; } = new();
 }
 
 public sealed class YonetimKomutu
@@ -64,11 +97,24 @@ public sealed class YonetimKomutu
     [JsonPropertyName("tur")] public string? Tur { get; set; }
     [JsonPropertyName("yol")] public string? Yol { get; set; }
     [JsonPropertyName("cikis")] public string? Cikis { get; set; }
+    [JsonPropertyName("agir_ses")] public bool AgirSes { get; set; }
+    [JsonPropertyName("goruntu")] public bool Goruntu { get; set; }
+    /// <summary>Doluysa dizinleme bu aralıkla yinelenir.</summary>
+    [JsonPropertyName("aralik_dk")] public int? AralikDk { get; set; }
     [JsonPropertyName("imza")] public string? Imza { get; set; }
 
     /// <summary>İmzalanan metin. Komutun her alanı içindedir; değiştirilirse imza tutmaz.</summary>
-    /// <remarks>Sondaki boş alan eski "soru" alanının yeridir. Kaldırılırsa eski Sarnıç sürümlerinin imzası tutmaz.</remarks>
-    public string ImzaMetni() => string.Join("\n", Id, Zaman, Eylem, Kullanici, IsId, Tur, Yol, Cikis, string.Empty);
+    /// <remarks>
+    /// Sondaki boş alan eski "soru" alanının yeridir. Kaldırılırsa eski Sarnıç sürümlerinin imzası tutmaz.
+    /// Yeni alanlar yalnız kullanıldığında eklenir; kullanılmadığında metin eski sürümle aynıdır.
+    /// </remarks>
+    public string ImzaMetni()
+    {
+        string metin = string.Join("\n", Id, Zaman, Eylem, Kullanici, IsId, Tur, Yol, Cikis, string.Empty);
+        return AgirSes || Goruntu || AralikDk != null
+            ? metin + $"\nagir_ses={(AgirSes ? 1 : 0)}\ngoruntu={(Goruntu ? 1 : 0)}\naralik_dk={AralikDk}"
+            : metin;
+    }
 }
 
 public sealed class KomutSonucu
@@ -76,6 +122,10 @@ public sealed class KomutSonucu
     [JsonPropertyName("basarili")] public bool Basarili { get; set; }
     [JsonPropertyName("mesaj")] public string Mesaj { get; set; } = "";
     [JsonPropertyName("yetki_gerekli")] public bool YetkiGerekli { get; set; }
+    /// <summary>İş çıktısı istendiğinde günlüğün son bölümü.</summary>
+    [JsonPropertyName("metin")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Metin { get; set; }
 }
 
 

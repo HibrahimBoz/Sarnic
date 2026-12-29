@@ -32,6 +32,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Portal.Cekirdek\Portal.Cekirdek.csproj" />
     <ProjectReference Include="..\Portal.Uygulama\Portal.Uygulama.csproj" />
+    <ProjectReference Include="..\Portal.Servis\Portal.Servis.csproj" />
   </ItemGroup>
 
 </Project>

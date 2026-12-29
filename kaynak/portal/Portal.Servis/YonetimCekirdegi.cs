@@ -56,6 +56,7 @@ public sealed class YonetimCekirdegi
     private readonly object _denetimKilidi = new();
     private readonly SemaphoreSlim _parolaSirasi = new(1, 1);
     private const int EnCokGorulen = 100_000;
+    private const int EnCokGunlukBayt = 32 * 1024;
     private DateTime _sonBudama = DateTime.MinValue;
 
     public YonetimCekirdegi(IsKuyrugu kuyruk, IsIscisi isci, YonetimParolasi? parola, string denetimYolu, string diskKoku, TimeSpan? hataGecikmesi = null)
@@ -88,7 +89,9 @@ public sealed class YonetimCekirdegi
             Zaman = DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture),
             Makine = Environment.MachineName,
             DiskBosGb = bos,
+            Protokol = YonetimDurumu.GuncelProtokol,
             Isler = _kuyruk.SonIsler(),
+            Duzenli = _kuyruk.Duzenliler(),
         };
     }
 
@@ -110,7 +113,11 @@ public sealed class YonetimCekirdegi
     public async Task<KomutSonucu> IsleAsync(YonetimKomutu komut, string kimlik, string kanal)
     {
         KomutSonucu sonuc = await IcIsleAsync(komut, kimlik, kanal);
-        Denetle(komut, kimlik, kanal, sonuc);
+        // Çıktı okuma durum okuma gibidir: açık pencere birkaç saniyede bir sorar, denetim kaydını doldurmasın.
+        if (komut.Eylem != Eylemler.Gunluk)
+        {
+            Denetle(komut, kimlik, kanal, sonuc);
+        }
         return sonuc;
     }
 
@@ -171,6 +178,16 @@ public sealed class YonetimCekirdegi
                     return Hata("İş seçilmedi.");
                 }
                 return _kuyruk.YenidenDene(tekrarId) ? Tamam("İş yeniden sıraya girdi.") : Hata("Yalnız hatalı veya iptal edilen iş yeniden denenir.");
+            case Eylemler.Gunluk:
+                return komut.IsId is long gunlukId ? GunlukOku(gunlukId) : Hata("İş seçilmedi.");
+            case Eylemler.DuzenliSil:
+                if (komut.IsId is not long duzenliId)
+                {
+                    return Hata("Düzenli dizinleme seçilmedi.");
+                }
+                return _kuyruk.DuzenliSil(duzenliId)
+                    ? Tamam("Düzenli dizinleme kaldırıldı. Sıradaki iş ve dizin silinmedi.")
+                    : Hata("Bu düzenli dizinleme zaten kaldırılmış.");
             case Eylemler.Temizle:
                 return Tamam($"{_kuyruk.Temizle()} kayıt temizlendi. Kaynak ve çıktı dosyaları silinmedi.");
             default:
@@ -184,6 +201,11 @@ public sealed class YonetimCekirdegi
         {
             return Hata("Geçersiz iş türü.");
         }
+        if (k.Tur == IsSabitleri.TurKontrol)
+        {
+            // Test yol almaz; gönderilen yol kuyruğa ve komut satırına geçmez.
+            return Sonuc(_kuyruk.Ekle(k.Tur, string.Empty, null, kimlik));
+        }
         if (!YolGecerli(k.Yol))
         {
             return Hata("Yol tam olmalı. Örnek: \\\\sunucu\\Arsiv");
@@ -192,10 +214,70 @@ public sealed class YonetimCekirdegi
         {
             return Hata("Çıktı yolu tam olmalı.");
         }
-        long? id = _kuyruk.Ekle(k.Tur!, k.Yol!, string.IsNullOrWhiteSpace(k.Cikis) ? null : k.Cikis, kimlik);
-        return id == null
+        if (k.AralikDk is int aralik)
+        {
+            return DuzenliEkle(k, aralik, kimlik);
+        }
+        bool secenek = IsSabitleri.SecenekAlir(k.Tur);
+        return Sonuc(_kuyruk.Ekle(k.Tur!, k.Yol!, string.IsNullOrWhiteSpace(k.Cikis) ? null : k.Cikis, kimlik,
+            secenek && k.AgirSes, secenek && k.Goruntu));
+
+        static KomutSonucu Sonuc(long? id) => id == null
             ? Hata($"Kuyruk dolu: en çok {IsKuyrugu.EnCokBekleyen} bekleyen iş olur.")
             : Tamam($"İş {id} sıraya girdi.");
+    }
+
+    private KomutSonucu DuzenliEkle(YonetimKomutu k, int aralik, string kimlik)
+    {
+        if (k.Tur != IsSabitleri.TurDizinle)
+        {
+            return Hata("Yalnız dizinleme düzenli yinelenir.");
+        }
+        if (aralik is < DuzenliDizinleme.EnAzAralikDk or > DuzenliDizinleme.EnCokAralikDk)
+        {
+            return Hata("Yineleme aralığı 15 dakika ile 7 gün arasında olmalı.");
+        }
+        if (!_kuyruk.DuzenliKaydet(k.Yol!, aralik, kimlik))
+        {
+            return Hata($"En çok {IsKuyrugu.EnCokDuzenli} klasör düzenli dizinlenir.");
+        }
+        _kuyruk.VadesiGelenleriEkle(DateTime.UtcNow);
+        return Tamam($"Klasör düzenli dizinlemeye alındı: {YonetimMetinleri.Aralik(aralik)}.");
+    }
+
+    /// <summary>Günlüğün son bölümünü okur. Dosya adı yalnız kuyruktaki iş numarasından üretilir.</summary>
+    private KomutSonucu GunlukOku(long id)
+    {
+        IsKaydi? kayit = _kuyruk.Bul(id);
+        if (kayit == null)
+        {
+            return Hata("İş kuyrukta yok.");
+        }
+        if (kayit.Durum == IsSabitleri.Bekliyor)
+        {
+            return new KomutSonucu { Basarili = true, Metin = string.Empty, Mesaj = "İş henüz başlamadı." };
+        }
+        try
+        {
+            using var fs = new FileStream(_isci.GunlukYolu(id), FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            bool kesik = fs.Length > EnCokGunlukBayt;
+            if (kesik)
+            {
+                fs.Seek(-EnCokGunlukBayt, SeekOrigin.End);
+            }
+            using var okuyucu = new StreamReader(fs, System.Text.Encoding.UTF8);
+            string metin = okuyucu.ReadToEnd();
+            if (kesik)
+            {
+                // Kesilen ilk satır ve yarım kalan UTF-8 karakteri atılır.
+                metin = "…" + Environment.NewLine + metin[(metin.IndexOf('\n') + 1)..];
+            }
+            return new KomutSonucu { Basarili = true, Metin = metin };
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return Hata("Bu işin çıktısı yok.");
+        }
     }
 
     public static bool YolGecerli(string? yol)
@@ -263,6 +345,7 @@ public sealed class YonetimCekirdegi
             eylem = komut.Eylem,
             is_id = komut.IsId,
             yol = komut.Yol,
+            aralik_dk = komut.AralikDk,
             basarili = sonuc.Basarili,
             mesaj = sonuc.Mesaj,
         });

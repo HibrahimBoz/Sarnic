@@ -92,4 +92,43 @@ public sealed class YolSinifTestleri
         Assert.Equal(YolTuru.EslenmisSurucu, surucuKoku.Tur);
         Assert.Equal(@"\\sunucu\arsiv", surucuKoku.Yol);
     }
+
+    [Fact]
+    public void Sinifla_YerelDisk_YalnizAtolyeBilgisayarindaKullanilir()
+    {
+        Assert.Equal(YolTuru.YerelDisk, YolSiniflandirici.Sinifla(@"D:\Ders\a.mp4", _ => null).Tur);
+
+        var sonuc = YolSiniflandirici.Sinifla(@"D:\Ders\a.mp4", _ => null, atolyeBurada: true);
+        Assert.Equal(YolTuru.AtolyeDiski, sonuc.Tur);
+        Assert.Equal(@"D:\Ders\a.mp4", sonuc.Yol);
+        Assert.Null(sonuc.Aciklama);
+        Assert.True(YolSiniflandirici.AtolyeGorur(sonuc.Tur));
+        Assert.Equal(@"D:\", YolSiniflandirici.Sinifla("D:", _ => null, atolyeBurada: true).Yol);
+        // Eşlenmiş sürücü Atölye bilgisayarında da ağ yoluna çevrilir.
+        Assert.Equal(YolTuru.EslenmisSurucu, YolSiniflandirici.Sinifla(@"Z:\a", _ => @"\\s\p", atolyeBurada: true).Tur);
+        Assert.Equal(YolTuru.Gecersiz, YolSiniflandirici.Sinifla(@"klasor\a", _ => null, atolyeBurada: true).Tur);
+    }
+
+    [Fact]
+    public void CokluSecim_AyirirVeBirlestirir()
+    {
+        var yollar = CokluSecim.Ayir(@" \\s\a.mp4 | \\s\b; c.mp4 || \\S\A.mp4 ");
+        Assert.Equal(new[] { @"\\s\a.mp4", @"\\s\b; c.mp4" }, yollar);
+        Assert.Equal(yollar, CokluSecim.Ayir(CokluSecim.Birlestir(yollar)));
+        Assert.Empty(CokluSecim.Ayir(null));
+    }
+
+    [Fact]
+    public void CokluSecim_CiktilarBirbirininUzerineYazmaz()
+    {
+        string[] tek = { @"\\s\a.mp4" };
+        Assert.Equal(new string?[] { @"\\s\c" }, CokluSecim.CikisKlasorleri(IsSabitleri.TurIsle, tek, @"\\s\c"));
+
+        string[] yollar = { @"\\s\p\a.mp4", @"\\s\p\a.mkv", @"\\s\p\b.mp4" };
+        Assert.Equal(new string?[] { @"\\s\c\a_islenmis", @"\\s\c\a_mkv_islenmis", @"\\s\c\b_islenmis" },
+            CokluSecim.CikisKlasorleri(IsSabitleri.TurIsle, yollar, @"\\s\c"));
+        Assert.Equal(new string?[] { null, @"\\s\p\a_mkv_islenmis", null },
+            CokluSecim.CikisKlasorleri(IsSabitleri.TurIsle, yollar, null));
+        Assert.Equal(@"\\s\c\a_belge", CokluSecim.CikisKlasorleri(IsSabitleri.TurBelge, yollar, @"\\s\c")[0]);
+    }
 }
