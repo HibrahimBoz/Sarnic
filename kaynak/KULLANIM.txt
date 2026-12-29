@@ -11,6 +11,8 @@ YÖNETİM SERVİSİ (Atölye'yi Sarnıç'tan yönetme)
   Port izni varsa ağ servisi (HTTPS, port 8765) kullanılır. Yoksa Sarnıç paylaşım klasörüne geçer.
   Her iş ayrı süreçte çalışır. Aynı anda tek iş çalışır. İş bitince model bellekten çıkar.
   Kuyruğu temizleme yalnız kayıtları siler. Kaynak ve çıktı dosyaları silinmez.
+  Pencereden: video, belge, çok kameralı ders, dizinleme (bir kez ya da düzenli), kendi kendine test, iş çıktısı.
+  Yalnız BASLAT.bat menüsünden: servis kurulumu (S), klasör izleme (3), Kdenlive (4).
 KURULUM YOK. Bu klasörü hedef makineye olduğu gibi kopyalayın (USB/robocopy). Python, ffmpeg,
 internet, yönetici yetkisi GEREKMEZ. Yol boşluk/Türkçe karakter içerebilir.
 

@@ -90,6 +90,7 @@ app.Lifetime.ApplicationStopping.Register(() =>
 });
 Task iscGorevi = isci.CalistirAsync(durdur.Token);
 Task dosyaGorevi = dosyaKanali.CalistirAsync(durdur.Token);
+Task duzenliGorevi = new DuzenliZamanlayici(kuyruk).CalistirAsync(durdur.Token);
 
 Console.WriteLine($"Sarnıç Atölye Servisi çalışıyor. Depo: {depo}, adres: {bilgi.Url}");
 try
@@ -109,10 +110,10 @@ catch (IOException e)
         c.Cancel = true;
         durdur.Cancel();
     };
-    await Task.WhenAll(iscGorevi, dosyaGorevi);
+    await Task.WhenAll(iscGorevi, dosyaGorevi, duzenliGorevi);
 }
 durdur.Cancel();
-await Task.WhenAll(iscGorevi, dosyaGorevi);
+await Task.WhenAll(iscGorevi, dosyaGorevi, duzenliGorevi);
 return 0;
 
 static int ParolaAyarla(string yol)

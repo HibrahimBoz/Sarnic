@@ -7,6 +7,8 @@ public enum YolTuru
     EslenmisSurucu,
     YerelDisk,
     Gecersiz,
+    /// <summary>Atölye bilgisayarının kendi diski; Sarnıç da orada açıksa kullanılabilir.</summary>
+    AtolyeDiski,
 }
 
 /// <summary>Kullanıcının seçtiği dosya/klasör yolunu sınıflandırır ve eşlenmiş sürücüleri ağ yoluna çevirir.</summary>
@@ -18,9 +20,15 @@ public static class YolSiniflandirici
     private const string GecersizYolAciklamasi =
         "Yol \\\\sunucu\\klasör biçiminde olmalıdır.";
 
+    /// <summary>Bu türdeki yolu Atölye bilgisayarı görebilir.</summary>
+    public static bool AtolyeGorur(YolTuru tur) =>
+        tur is YolTuru.AgYolu or YolTuru.EslenmisSurucu or YolTuru.AtolyeDiski;
+
+    /// <param name="atolyeBurada">Sarnıç, Atölye servisinin çalıştığı bilgisayarda açık; yerel disk de geçerlidir.</param>
     public static (YolTuru Tur, string Yol, string? Aciklama) Sinifla(
         string? yol,
-        Func<char, string?> surucuAgYolu)
+        Func<char, string?> surucuAgYolu,
+        bool atolyeBurada = false)
     {
         if (string.IsNullOrWhiteSpace(yol))
         {
@@ -54,6 +62,12 @@ public static class YolSiniflandirici
                 string kalan = temiz.Length > 2 ? temiz[2..].Replace('/', '\\') : string.Empty;
                 string birlesik = string.IsNullOrEmpty(kalan) ? temizUnc : temizUnc + kalan;
                 return (YolTuru.EslenmisSurucu, birlesik, null);
+            }
+
+            if (atolyeBurada)
+            {
+                // "D:" tek başına geçerli klasörü anlatır; sürücü kökü için ters bölü gerekir.
+                return (YolTuru.AtolyeDiski, temiz.Length == 2 ? temiz + "\\" : temiz, null);
             }
 
             return (YolTuru.YerelDisk, temiz, YerelDiskAciklamasi);
