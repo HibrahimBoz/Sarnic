@@ -178,6 +178,7 @@ public partial class BelgePenceresi : Window
             }
             catch (Exception ex)
             {
+                Gunluk.Hata("Belge", $"PDF açılamadı: {pdfYolu}", ex);
                 SolHataMetni.Text = "PDF belgesi açılamadı:\n" + ex.Message;
                 SolHataKutusu.Visibility = Visibility.Visible;
                 _goruntuDestekleniyor = false;
@@ -203,6 +204,7 @@ public partial class BelgePenceresi : Window
             }
             catch (Exception ex)
             {
+                Gunluk.Hata("Belge", $"Görüntü yüklenemedi: {_dosya.Yol}", ex);
                 SolHataMetni.Text = "Görüntü dosyası yüklenemedi:\n" + ex.Message;
                 SolHataKutusu.Visibility = Visibility.Visible;
                 SayfaGoruntusu.Visibility = Visibility.Collapsed;
@@ -271,7 +273,10 @@ public partial class BelgePenceresi : Window
                         }
                     }
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    Gunluk.Uyari("Belge", "Eski yerel kopyalar temizlenemedi", ex);
+                }
             });
         }
 
@@ -459,6 +464,7 @@ public partial class BelgePenceresi : Window
                 catch (Exception ex)
                 {
                     if (buSurum != _renderSurum) return;
+                    Gunluk.Hata("Belge", $"Sayfa {sayfaNo} görüntüsü işlenemedi", ex);
                     SolHataMetni.Text = "Sayfa görüntüsü işlenemedi:\n" + ex.Message;
                     SolHataKutusu.Visibility = Visibility.Visible;
                     SayfaGoruntusu.Visibility = Visibility.Collapsed;

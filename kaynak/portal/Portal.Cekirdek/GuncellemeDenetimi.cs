@@ -92,8 +92,9 @@ public static class GuncellemeDenetimi
             var dosyalar = Directory.GetFiles(k, "*.application");
             return dosyalar.Length == 1 ? dosyalar[0] : null; // birden çoksa hangisinin bizim olduğu bilinmez
         }
-        catch
+        catch (Exception ex)
         {
+            Gunluk.Uyari("Güncelleme", $"Güncelleme klasörü okunamadı: {k}", ex);
             return null;
         }
     }

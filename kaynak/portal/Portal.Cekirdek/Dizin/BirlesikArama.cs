@@ -60,6 +60,7 @@ public sealed class BirlesikArama
             }
             catch (Exception ex)
             {
+                Gunluk.Hata("Arama", "Video araması başarısız", ex);
                 hatalar.Add($"Video arama hatası: {ex.Message}");
             }
 
@@ -90,6 +91,7 @@ public sealed class BirlesikArama
             }
             catch (Exception ex)
             {
+                Gunluk.Hata("Arama", "Belge araması başarısız", ex);
                 hatalar.Add($"Belge arama hatası: {ex.Message}");
             }
 
@@ -116,6 +118,7 @@ public sealed class BirlesikArama
             }
             catch (Exception ex)
             {
+                Gunluk.Hata("Arama", "Dosya araması başarısız", ex);
                 hatalar.Add($"Dosya arama hatası: {ex.Message}");
             }
 

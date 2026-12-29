@@ -1,0 +1,97 @@
+<Window x:Class="Portal.Uygulama.IlkKurulumPenceresi"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource PortalDiyalog}"
+        Title="Sarnıç kurulumu"
+        Width="620"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterScreen"
+        ShowInTaskbar="True">
+    <Window.Resources>
+        <Style x:Key="AdimBasligi" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource MetinFircasi}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <Style x:Key="AdimAciklamasi" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="LineHeight" Value="20"/>
+            <Setter Property="Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,6,0,16"/>
+        </Style>
+        <Style x:Key="YolKutusu" TargetType="{x:Type TextBox}" BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="FontFamily" Value="Consolas, monospace"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="DenetimMetni" TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Foreground" Value="{DynamicResource SolukMetinFircasi}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="2,10,0,0"/>
+            <Setter Property="MinHeight" Value="36"/>
+        </Style>
+    </Window.Resources>
+
+    <StackPanel Margin="24,20,24,18">
+        <TextBlock x:Name="AdimMetni" FontSize="12" FontWeight="SemiBold"
+                   Foreground="{DynamicResource VurguFircasi}" Margin="0,0,0,8"
+                   Text="Adım 1 / 2"/>
+
+        <!-- 1. adım: kök klasör -->
+        <StackPanel x:Name="KokAdimi">
+            <TextBlock Text="Dersler ve belgeler nerede?" Style="{StaticResource AdimBasligi}"/>
+            <TextBlock Style="{StaticResource AdimAciklamasi}"
+                       Text="Sarnıç ders videolarını bu klasörde ve alt klasörlerinde arar. Ağ klasörü de olabilir."/>
+            <DockPanel>
+                <Button x:Name="KokGozatDugmesi" DockPanel.Dock="Right" Style="{StaticResource SimgeliDugme}" Tag="&#xE8DA;"
+                        Content="Gözat…" Width="112" Height="34" Padding="12,0" Margin="8,0,0,0"
+                        Click="KokGozatDugmesi_Click"/>
+                <TextBox x:Name="KokKutusu" Style="{StaticResource YolKutusu}"
+                         AutomationProperties.Name="Kök klasör yolu"
+                         TextChanged="KokKutusu_TextChanged"/>
+            </DockPanel>
+            <TextBlock x:Name="KokDurumu" Style="{StaticResource DenetimMetni}"
+                       AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+
+        <!-- 2. adım: dizin klasörü -->
+        <StackPanel x:Name="DizinAdimi" Visibility="Collapsed">
+            <TextBlock Text="Arama dizini nerede?" Style="{StaticResource AdimBasligi}"/>
+            <TextBlock Style="{StaticResource AdimAciklamasi}"
+                       Text="Dosya ve belge aramasının kullandığı dizini Sarnıç Atölye üretir. Atölye ayrı bir depoya yazıyorsa o klasörü seçin, bilmiyorsanız olduğu gibi bırakın."/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <ToggleButton x:Name="KokIciDugmesi" Style="{StaticResource SecmeliDugme}"
+                              Content="Kök klasörün içinde" Height="32" Padding="14,0" Margin="0,0,8,0"
+                              Click="KokIciDugmesi_Click"/>
+                <ToggleButton x:Name="BaskaKlasorDugmesi" Style="{StaticResource SecmeliDugme}"
+                              Content="Başka bir klasörde" Height="32" Padding="14,0"
+                              Click="BaskaKlasorDugmesi_Click"/>
+            </StackPanel>
+            <DockPanel>
+                <Button x:Name="DizinGozatDugmesi" DockPanel.Dock="Right" Style="{StaticResource SimgeliDugme}" Tag="&#xE8DA;"
+                        Content="Gözat…" Width="112" Height="34" Padding="12,0" Margin="8,0,0,0"
+                        Click="DizinGozatDugmesi_Click"/>
+                <TextBox x:Name="DizinKutusu" Style="{StaticResource YolKutusu}"
+                         AutomationProperties.Name="Dizin klasörü yolu"
+                         TextChanged="DizinKutusu_TextChanged"/>
+            </DockPanel>
+            <TextBlock x:Name="DizinDurumu" Style="{StaticResource DenetimMetni}"
+                       AutomationProperties.LiveSetting="Polite"/>
+        </StackPanel>
+
+        <!-- Alt çubuk -->
+        <DockPanel Margin="0,12,0,0" LastChildFill="False">
+            <Button x:Name="IleriDugmesi" DockPanel.Dock="Right" Style="{StaticResource BirincilDugme}"
+                    Content="İleri" MinWidth="104" Height="34" IsDefault="True" IsEnabled="False"
+                    Click="IleriDugmesi_Click"/>
+            <Button x:Name="GeriDugmesi" DockPanel.Dock="Right" Content="Geri" MinWidth="88" Height="34"
+                    Margin="0,0,8,0" Visibility="Collapsed" Click="GeriDugmesi_Click"/>
+            <Button x:Name="VazgecDugmesi" DockPanel.Dock="Left" Content="Vazgeç" MinWidth="88" Height="34"
+                    IsCancel="True" ToolTip="Kurulumu bitirmeden Sarnıç'ı kapatır"/>
+        </DockPanel>
+    </StackPanel>
+</Window>

@@ -8,6 +8,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Threading;
+using Portal.Cekirdek;
 using Portal.Cekirdek.Dizin;
 
 /// <summary>
@@ -294,8 +295,9 @@ public partial class OnizlemeBolmesi : UserControl
         catch (OperationCanceledException)
         {
         }
-        catch
+        catch (Exception ex)
         {
+            Gunluk.Uyari("Önizleme", "Önizleme için dosya bilgisi okunamadı", ex);
             if (surum == _surum)
             {
                 GorselAlaniniGizle();
@@ -334,8 +336,9 @@ public partial class OnizlemeBolmesi : UserControl
         catch (OperationCanceledException)
         {
         }
-        catch
+        catch (Exception ex)
         {
+            Gunluk.Uyari("Önizleme", $"Önizleme üretilemedi: {dosya.Ad}, sayfa {sayfaNo}", ex);
             if (surum == _surum)
             {
                 GorselAlaniniGizle();

@@ -32,8 +32,9 @@ public static class TemaYoneticisi
         {
             tema = KokYapilandirma.TemaOku();
         }
-        catch
+        catch (Exception ex)
         {
+            Gunluk.Uyari("Ayar", "Tema okunamadı", ex);
             tema = KokYapilandirma.TemaKoyu;
         }
 
@@ -96,9 +97,10 @@ public static class TemaYoneticisi
         {
             KokYapilandirma.TemaKaydet(tema);
         }
-        catch
+        catch (Exception ex)
         {
             // Ayar dosyasına yazılamazsa tema bu oturum için geçerli kalır.
+            Gunluk.Uyari("Ayar", "Tema kaydedilemedi", ex);
         }
     }
 

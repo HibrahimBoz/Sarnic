@@ -199,8 +199,9 @@ public sealed class ArtCraftKatalogu
                         adaylar.Add(new ArtCraftUygulamasi(tanim.Ad, Path.GetFullPath(dosya), surum, tanim.Uzantilar, Paketli: true));
                     }
                 }
-                catch
+                catch (Exception ex)
                 {
+                    Gunluk.Uyari("ArtCraft", $"Paket klasörü okunamadı: {paketKlasor}", ex);
                     // Okuma veya izin hatalarını yut
                 }
             }

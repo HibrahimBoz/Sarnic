@@ -396,14 +396,16 @@ public partial class CokAciliOynaticiPenceresi : Window
                             break;
                         }
                     }
-                    catch
+                    catch (Exception ex)
                     {
+                        Gunluk.Uyari("Çok açılı", "Transkript adayı okunamadı", ex);
                         // Geçersiz adayları atla
                     }
                 }
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
+                Gunluk.Uyari("Çok açılı", "Transkript dosyaları listelenemedi", ex);
                 TranskriptDurumu.Text = "Transkript dosyaları listelenemedi: " + ex.Message;
                 return;
             }
@@ -426,6 +428,7 @@ public partial class CokAciliOynaticiPenceresi : Window
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException)
         {
+            Gunluk.Uyari("Çok açılı", "Transkript okunamadı", ex);
             TranskriptDurumu.Text = "Transkript okunamadı: " + ex.Message;
         }
     }
@@ -600,6 +603,7 @@ public partial class CokAciliOynaticiPenceresi : Window
         }
         catch (Exception ex)
         {
+            Gunluk.Uyari("Çok açılı", "Düzeltmeler yenilenemedi", ex);
             TranskriptDurumu.Text = "Düzeltmeler yenilenemedi: " + ex.Message;
         }
         finally
@@ -632,6 +636,7 @@ public partial class CokAciliOynaticiPenceresi : Window
         }
         catch (Exception ex)
         {
+            Gunluk.Uyari("Çok açılı", "Düzeltme klasörü okunamadı", ex);
             TranskriptDurumu.Text = "Düzeltme klasörü okunamadı: " + ex.Message;
         }
     }
@@ -656,6 +661,7 @@ public partial class CokAciliOynaticiPenceresi : Window
         }
         catch (Exception ex)
         {
+            Gunluk.Uyari("Çok açılı", "Arama indeksi yenilenemedi", ex);
             TranskriptDurumu.Text = "Arama indeksi yenilenemedi: " + ex.Message;
         }
     }
@@ -778,6 +784,7 @@ public partial class CokAciliOynaticiPenceresi : Window
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
         {
+            Gunluk.Hata("Çok açılı", $"Kanal açılamadı: {state.Kanal.Ad}", ex);
             KanaliGriYap(state, "Kanal açılamadı: " + ex.Message);
         }
     }

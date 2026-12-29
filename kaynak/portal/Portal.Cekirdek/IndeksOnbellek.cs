@@ -31,8 +31,9 @@ public record DersOnbellekAnahtari(
                 jsonZamanTicks = fi.LastWriteTimeUtc.Ticks;
                 jsonBoyut = fi.Length;
             }
-            catch
+            catch (Exception ex)
             {
+                Gunluk.Uyari("İndeks", $"Transkript bilgisi okunamadı: {ders.JsonYolu}", ex);
                 // Dosya erişim hatasını yut
             }
         }
@@ -66,9 +67,9 @@ public record DersOnbellekAnahtari(
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
-                // Dizin erişim hatasını yut
+                Gunluk.Uyari("İndeks", $"Düzeltme klasörü okunamadı: {duzeltmeKlasoru}", ex);
             }
         }
 
@@ -231,8 +232,9 @@ public class IndeksOnbellek
 
             return veri;
         }
-        catch
+        catch (Exception ex)
         {
+            Gunluk.Uyari("İndeks", "Transkript önbelleği okunamadı, yeniden oluşturulacak", ex);
             // Bozuk/eski sürüm önbellek sessizce yok sayılır
             return null;
         }

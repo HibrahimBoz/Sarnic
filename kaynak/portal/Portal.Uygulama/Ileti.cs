@@ -1,4 +1,5 @@
 using System.Windows;
+using Portal.Cekirdek;
 
 namespace Portal.Uygulama;
 
@@ -49,6 +50,19 @@ public static class Ileti
     {
         metin ??= string.Empty;
         baslik ??= string.Empty;
+        if (simge is MessageBoxImage.Error or MessageBoxImage.Warning)
+        {
+            // Kullanıcının gördüğü her uyarı günlükte de bulunsun; pencereler ayrıca yazmak zorunda kalmasın.
+            string satir = $"{baslik}: {metin.ReplaceLineEndings(" ")}";
+            if (simge == MessageBoxImage.Error)
+            {
+                Gunluk.Hata("İleti", satir);
+            }
+            else
+            {
+                Gunluk.Uyari("İleti", satir);
+            }
+        }
 
         var uygulama = Application.Current;
         // Arayüz iş parçacığı dışından gelen çağrılar eskisi gibi yerel kutuyu kullanır;

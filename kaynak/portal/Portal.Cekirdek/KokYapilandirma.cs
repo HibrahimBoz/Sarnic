@@ -1,32 +1,11 @@
 namespace Portal.Cekirdek;
 
-using System.Text;
-using System.Text.Encodings.Web;
-using System.Text.Json;
-using System.Text.Json.Serialization;
-using System.Text.Unicode;
-
 /// <summary>
-/// Kök klasör yapılandırmasını çözen, okuyan ve kaydeden saf mantık sınıfı.
+/// Kök klasör yapılandırmasını çözen ve kullanıcı ayarlarını kaydeden saf mantık sınıfı.
+/// Dosya biçimi <see cref="AyarDosyasi"/>, birleşik ve doğrulanan görünüm <see cref="SarnicAyarlari"/> içindedir.
 /// </summary>
 public class KokYapilandirma
 {
-    private static readonly JsonSerializerOptions JsonAyar = new()
-    {
-        Encoder = JavaScriptEncoder.Create(UnicodeRanges.All),
-        WriteIndented = true,
-        // Okuma kökü okuyan JsonDosyasindanKokOku ile aynı hoşgörüde ("KOK", yorum, sondaki virgül).
-        PropertyNameCaseInsensitive = true,
-        AllowTrailingCommas = true,
-        ReadCommentHandling = JsonCommentHandling.Skip
-    };
-
-    private static readonly JsonDocumentOptions DokumanAyar = new()
-    {
-        AllowTrailingCommas = true,
-        CommentHandling = JsonCommentHandling.Skip
-    };
-
     private readonly string? _kullaniciAyarYolu;
     private readonly string? _paketAyarYolu;
 
@@ -99,31 +78,7 @@ public class KokYapilandirma
     /// Not: Yolun diskte var olup olmadığı burada denetlenmez.
     /// </summary>
     public static string? Coz(string[]? args = null, string? kullaniciAyarYolu = null, string? paketAyarYolu = null)
-    {
-        // 1. Komut satırı argümanı
-        string? argKok = ParseKokArgumani(args);
-        if (!string.IsNullOrWhiteSpace(argKok))
-        {
-            return argKok;
-        }
-
-        // 2. Kullanıcı ayarı
-        string? kullaniciKok = KullaniciKokuOku(kullaniciAyarYolu);
-        if (!string.IsNullOrWhiteSpace(kullaniciKok))
-        {
-            return kullaniciKok;
-        }
-
-        // 3. Paketlenen ayar
-        string? paketKok = PaketlenenKokuOku(paketAyarYolu);
-        if (!string.IsNullOrWhiteSpace(paketKok))
-        {
-            return paketKok;
-        }
-
-        // 4. Hiçbiri yok
-        return null;
-    }
+        => SarnicAyarlari.Yukle(args, kullaniciAyarYolu, paketAyarYolu).Kok;
 
     /// <summary>
     /// Komut satırı argümanları arasından --kok değerini ayrıştırır.
@@ -162,82 +117,57 @@ public class KokYapilandirma
     /// Bozuk veya boş JSON sessizce yok sayılır.
     /// </summary>
     public static string? KullaniciKokuOku(string? kullaniciAyarYolu = null)
-    {
-        if (!string.IsNullOrWhiteSpace(kullaniciAyarYolu))
-        {
-            return JsonDosyasindanKokOku(kullaniciAyarYolu);
-        }
-
-        if (File.Exists(VarsayilanKullaniciAyarYolu))
-        {
-            return JsonDosyasindanKokOku(VarsayilanKullaniciAyarYolu);
-        }
-
-        // Eski kurulumun ayarı: yeni dosya yoksa okunur, yazma her zaman yeni yola.
-        return JsonDosyasindanKokOku(Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "VideoPortali",
-            "kullanici.json"));
-    }
+        => KullaniciDosyasiOku(kullaniciAyarYolu).DoluMetin(SarnicAyarlari.KokAlani);
 
     /// <summary>
     /// Paketlenen ayar.json dosyasından kök yolunu okur.
     /// Bozuk veya boş JSON sessizce yok sayılır.
     /// </summary>
     public static string? PaketlenenKokuOku(string? paketAyarYolu = null)
-    {
-        string dosyaYolu = string.IsNullOrWhiteSpace(paketAyarYolu)
-            ? VarsayilanPaketAyarYolu
-            : paketAyarYolu;
-
-        return JsonDosyasindanKokOku(dosyaYolu);
-    }
+        => PaketDosyasiOku(paketAyarYolu).DoluMetin(SarnicAyarlari.KokAlani);
 
     /// <summary>
     /// JSON dosyasından "kok" anahtarının değerini okur.
     /// Bozuk, boş veya geçersiz dosyalarda hata fırlatmaz, null döner.
     /// </summary>
     public static string? JsonDosyasindanKokOku(string dosyaYolu)
+        => AyarDosyasi.Oku(dosyaYolu).DoluMetin(SarnicAyarlari.KokAlani);
+
+    /// <summary>
+    /// Kullanıcı ayar dosyasını okur. Yol verilmemişse ve yeni dosya yoksa eski kurulumun
+    /// (VideoPortali) dosyası okunur; yazma her zaman yeni yola yapılır.
+    /// </summary>
+    internal static AyarDosyasi KullaniciDosyasiOku(string? kullaniciAyarYolu)
     {
-        if (string.IsNullOrWhiteSpace(dosyaYolu) || !File.Exists(dosyaYolu))
+        if (!string.IsNullOrWhiteSpace(kullaniciAyarYolu))
         {
-            return null;
+            return AyarDosyasi.Oku(kullaniciAyarYolu);
         }
 
-        try
+        if (!File.Exists(VarsayilanKullaniciAyarYolu))
         {
-            string metin = File.ReadAllText(dosyaYolu, Encoding.UTF8);
-            if (string.IsNullOrWhiteSpace(metin))
+            var eski = AyarDosyasi.Oku(Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "VideoPortali",
+                "kullanici.json"));
+            if (eski.Var)
             {
-                return null;
+                return eski;
             }
-
-            using var doc = JsonDocument.Parse(metin, DokumanAyar);
-            if (doc.RootElement.ValueKind != JsonValueKind.Object)
-            {
-                return null;
-            }
-
-            foreach (var prop in doc.RootElement.EnumerateObject())
-            {
-                if (string.Equals(prop.Name, "kok", StringComparison.OrdinalIgnoreCase))
-                {
-                    if (prop.Value.ValueKind == JsonValueKind.String)
-                    {
-                        string? deger = prop.Value.GetString();
-                        return string.IsNullOrWhiteSpace(deger) ? null : deger;
-                    }
-                    return null;
-                }
-            }
-
-            return null;
         }
-        catch
-        {
-            // Bozuk veya geçersiz JSON yok sayılır
-            return null;
-        }
+
+        return AyarDosyasi.Oku(VarsayilanKullaniciAyarYolu);
+    }
+
+    internal static AyarDosyasi PaketDosyasiOku(string? paketAyarYolu)
+        => AyarDosyasi.Oku(string.IsNullOrWhiteSpace(paketAyarYolu) ? VarsayilanPaketAyarYolu : paketAyarYolu);
+
+    private static void AlanKaydet(string? kullaniciAyarYolu, params (string Ad, object? Deger)[] degisiklikler)
+    {
+        string hedefYol = string.IsNullOrWhiteSpace(kullaniciAyarYolu)
+            ? VarsayilanKullaniciAyarYolu
+            : kullaniciAyarYolu;
+        KullaniciDosyasiOku(kullaniciAyarYolu).Yaz(hedefYol, degisiklikler);
     }
 
     /// <summary>
@@ -253,25 +183,14 @@ public class KokYapilandirma
     /// Kullanıcı ayar dosyasından çeviri gösterim tercihini okur.
     /// </summary>
     public static bool CeviriGosterOku(string? kullaniciAyarYolu = null)
-    {
-        var ayar = KullaniciAyarVerisiOku(kullaniciAyarYolu);
-        return ayar.CeviriGoster;
-    }
+        => KullaniciDosyasiOku(kullaniciAyarYolu).Mantiksal(SarnicAyarlari.CeviriAlani);
 
     /// <summary>
     /// Kullanıcı ayar dosyasına çeviri gösterim tercihini atomik olarak kaydeder.
     /// Diğer ayar alanlarını korur.
     /// </summary>
     public static void CeviriGosterKaydet(bool deger, string? kullaniciAyarYolu = null)
-    {
-        string hedefYol = string.IsNullOrWhiteSpace(kullaniciAyarYolu)
-            ? VarsayilanKullaniciAyarYolu
-            : kullaniciAyarYolu;
-
-        var ayar = KullaniciAyarVerisiOku(kullaniciAyarYolu);
-        ayar.CeviriGoster = deger;
-        AyarVerisiYaz(ayar, hedefYol);
-    }
+        => AlanKaydet(kullaniciAyarYolu, (SarnicAyarlari.CeviriAlani, deger));
 
     /// <summary>Koyu arayüz teması (varsayılan).</summary>
     public const string TemaKoyu = "koyu";
@@ -284,25 +203,14 @@ public class KokYapilandirma
     /// Dosya yoksa, alan yoksa veya değer tanınmıyorsa koyu tema döner.
     /// </summary>
     public static string TemaOku(string? kullaniciAyarYolu = null)
-    {
-        var ayar = KullaniciAyarVerisiOku(kullaniciAyarYolu);
-        return TemaAdiniDuzelt(ayar.Tema);
-    }
+        => TemaAdiniDuzelt(KullaniciDosyasiOku(kullaniciAyarYolu).Metin(SarnicAyarlari.TemaAlani));
 
     /// <summary>
     /// Kullanıcı ayar dosyasına arayüz temasını atomik olarak kaydeder.
     /// Diğer ayar alanlarını ve bilinmeyen JSON alanlarını korur.
     /// </summary>
     public static void TemaKaydet(string tema, string? kullaniciAyarYolu = null)
-    {
-        string hedefYol = string.IsNullOrWhiteSpace(kullaniciAyarYolu)
-            ? VarsayilanKullaniciAyarYolu
-            : kullaniciAyarYolu;
-
-        var ayar = KullaniciAyarVerisiOku(kullaniciAyarYolu);
-        ayar.Tema = TemaAdiniDuzelt(tema);
-        AyarVerisiYaz(ayar, hedefYol);
-    }
+        => AlanKaydet(kullaniciAyarYolu, (SarnicAyarlari.TemaAlani, TemaAdiniDuzelt(tema)));
 
     /// <summary>
     /// Tema adını bilinen iki değerden birine çevirir; tanınmayan her değer koyu temadır.
@@ -319,10 +227,7 @@ public class KokYapilandirma
     /// Dosya yoksa veya JSON bozuksa null döner.
     /// </summary>
     public static string? SonGorulenSurumOku(string? yol = null)
-    {
-        var ayar = KullaniciAyarVerisiOku(yol);
-        return string.IsNullOrWhiteSpace(ayar.SonGorulenSurum) ? null : ayar.SonGorulenSurum.Trim();
-    }
+        => KullaniciDosyasiOku(yol).DoluMetin(SarnicAyarlari.SurumAlani)?.Trim();
 
     /// <summary>
     /// Kullanıcı ayar dosyasına son görülen sürüm bilgisini atomik olarak kaydeder.
@@ -331,14 +236,7 @@ public class KokYapilandirma
     public static void SonGorulenSurumKaydet(string surum, string? yol = null)
     {
         ArgumentNullException.ThrowIfNull(surum);
-
-        string hedefYol = string.IsNullOrWhiteSpace(yol)
-            ? VarsayilanKullaniciAyarYolu
-            : yol;
-
-        var ayar = KullaniciAyarVerisiOku(yol);
-        ayar.SonGorulenSurum = surum.Trim();
-        AyarVerisiYaz(ayar, hedefYol);
+        AlanKaydet(yol, (SarnicAyarlari.SurumAlani, surum.Trim()));
     }
 
     /// <summary>
@@ -347,99 +245,29 @@ public class KokYapilandirma
     /// </summary>
     public static void Kaydet(string kok, string? kullaniciAyarYolu = null)
     {
-        if (kok == null)
+        ArgumentNullException.ThrowIfNull(kok);
+
+        // Dizin eski kökün içinden seçildiyse yeni kökte geçersizdir; ortak bir depoysa korunur.
+        var dosya = KullaniciDosyasiOku(kullaniciAyarYolu);
+        bool dizinEskidi = dosya.DoluMetin(SarnicAyarlari.DizinAlani) is not null &&
+                           SarnicAyarlari.KullaniciDizini(dosya, kok) is null;
+        if (dizinEskidi)
         {
-            throw new ArgumentNullException(nameof(kok));
+            AlanKaydet(kullaniciAyarYolu, (SarnicAyarlari.KokAlani, kok), (SarnicAyarlari.DizinAlani, null));
         }
-
-        string hedefYol = string.IsNullOrWhiteSpace(kullaniciAyarYolu)
-            ? VarsayilanKullaniciAyarYolu
-            : kullaniciAyarYolu;
-
-        var ayarVerisi = KullaniciAyarVerisiOku(kullaniciAyarYolu);
-        ayarVerisi.Kok = kok;
-        AyarVerisiYaz(ayarVerisi, hedefYol);
-    }
-
-    private static AyarVerisi KullaniciAyarVerisiOku(string? kullaniciAyarYolu = null)
-    {
-        if (!string.IsNullOrWhiteSpace(kullaniciAyarYolu))
+        else
         {
-            return DosyadanAyarVerisiOku(kullaniciAyarYolu);
-        }
-
-        if (File.Exists(VarsayilanKullaniciAyarYolu))
-        {
-            return DosyadanAyarVerisiOku(VarsayilanKullaniciAyarYolu);
-        }
-
-        string eskiYol = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "VideoPortali",
-            "kullanici.json");
-
-        if (File.Exists(eskiYol))
-        {
-            return DosyadanAyarVerisiOku(eskiYol);
-        }
-
-        return new AyarVerisi();
-    }
-
-    private static AyarVerisi DosyadanAyarVerisiOku(string dosyaYolu)
-    {
-        if (string.IsNullOrWhiteSpace(dosyaYolu) || !File.Exists(dosyaYolu))
-        {
-            return new AyarVerisi();
-        }
-
-        try
-        {
-            string metin = File.ReadAllText(dosyaYolu, Encoding.UTF8);
-            if (string.IsNullOrWhiteSpace(metin))
-            {
-                return new AyarVerisi();
-            }
-
-            return JsonSerializer.Deserialize<AyarVerisi>(metin, JsonAyar) ?? new AyarVerisi();
-        }
-        catch
-        {
-            return new AyarVerisi();
+            AlanKaydet(kullaniciAyarYolu, (SarnicAyarlari.KokAlani, kok));
         }
     }
 
-    private static void AyarVerisiYaz(AyarVerisi ayarVerisi, string hedefYol)
-    {
-        string? klasor = Path.GetDirectoryName(hedefYol);
-        if (!string.IsNullOrEmpty(klasor))
-        {
-            Directory.CreateDirectory(klasor);
-        }
-
-        string jsonMetni = JsonSerializer.Serialize(ayarVerisi, JsonAyar);
-
-        string geciciYol = Path.Combine(klasor ?? ".", $"{Path.GetFileName(hedefYol)}.{Guid.NewGuid():N}.tmp");
-        try
-        {
-            File.WriteAllText(geciciYol, jsonMetni, Encoding.UTF8);
-            File.Move(geciciYol, hedefYol, overwrite: true);
-        }
-        finally
-        {
-            if (File.Exists(geciciYol))
-            {
-                try
-                {
-                    File.Delete(geciciYol);
-                }
-                catch
-                {
-                    // Geçici dosya silme hatasını yut
-                }
-            }
-        }
-    }
+    /// <summary>
+    /// Kullanıcının dizin klasörü seçimini kaydeder. null veya boş değer seçimi kaldırır;
+    /// o zaman paket ayarı, o da yoksa kökün içindeki dizin kullanılır.
+    /// </summary>
+    public static void DizinKaydet(string? dizin, string? kullaniciAyarYolu = null)
+        => AlanKaydet(kullaniciAyarYolu,
+            (SarnicAyarlari.DizinAlani, string.IsNullOrWhiteSpace(dizin) ? null : dizin.Trim()));
 
     /// <summary>
     /// Verilen kök klasör yolunun erişilebilir olup olmadığını denetler.
@@ -525,25 +353,5 @@ public class KokYapilandirma
         }
 
         return kok;
-    }
-
-    private class AyarVerisi
-    {
-        [JsonPropertyName("kok")]
-        public string Kok { get; set; } = string.Empty;
-
-        [JsonPropertyName("ceviri_goster")]
-        public bool CeviriGoster { get; set; }
-
-        [JsonPropertyName("son_gorulen_surum")]
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public string? SonGorulenSurum { get; set; }
-
-        [JsonPropertyName("tema")]
-        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-        public string? Tema { get; set; }
-
-        [JsonExtensionData]
-        public Dictionary<string, JsonElement>? EkVeriler { get; set; }
     }
 }

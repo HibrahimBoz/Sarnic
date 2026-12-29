@@ -222,6 +222,7 @@ public partial class DuzenlemePaneli : UserControl
         }
         catch (Exception ex)
         {
+            Gunluk.Hata("Düzenleme", "Düzeltme kaydedilemedi", ex);
             DurumMetni.Text = "Kayıt hatası: " + ex.Message;
             return false;
         }

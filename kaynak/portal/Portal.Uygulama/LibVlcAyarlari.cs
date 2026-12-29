@@ -1,8 +1,6 @@
 namespace Portal.Uygulama;
 
-using System.IO;
 using Portal.Cekirdek;
-using System.Text.Json;
 using LibVLCSharp.Shared;
 
 public static class LibVlcAyarlari
@@ -15,13 +13,14 @@ public static class LibVlcAyarlari
     public static LibVLC Olustur()
     {
         CoreBaslat();
-        string[] secenekler = SecenekleriBirlestir(AyarDosyasindanOku());
+        string[] secenekler = SecenekleriBirlestir(SarnicAyarlari.Yukle().VlcSecenekleri);
         try
         {
             return new LibVLC(secenekler);
         }
-        catch
+        catch (Exception ex)
         {
+            Gunluk.Uyari("Oynatıcı", "LibVLC donanım hızlandırmayla açılamadı, onsuz deneniyor", ex);
             return new LibVLC(DonanimsizSecenekler(secenekler));
         }
     }
@@ -37,7 +36,11 @@ public static class LibVlcAyarlari
         _ = Task.Run(() =>
         {
             try { _ = _paylasilan.Value; }
-            catch { /* ilk gerçek kullanımda hata yeniden fırlatılır */ }
+            catch (Exception ex)
+            {
+                // İlk gerçek kullanımda hata yeniden fırlatılır.
+                Gunluk.Uyari("Oynatıcı", "LibVLC önceden hazırlanamadı", ex);
+            }
         });
     }
 
@@ -49,34 +52,6 @@ public static class LibVlcAyarlari
         CoreBaslat();
         using var vlc = new LibVLC("--intf=dummy", "--ignore-config", "--reset-plugins-cache",
             "--no-video-title-show", "--no-osd", "--no-stats");
-    }
-
-    private static IEnumerable<string>? AyarDosyasindanOku()
-    {
-        try
-        {
-            string yol = Path.Combine(AppContext.BaseDirectory, "ayar.json");
-            if (!File.Exists(yol))
-            {
-                return null;
-            }
-
-            using JsonDocument belge = JsonDocument.Parse(File.ReadAllText(yol));
-            if (!belge.RootElement.TryGetProperty("vlcSecenekleri", out JsonElement dizi) ||
-                dizi.ValueKind != JsonValueKind.Array)
-            {
-                return null;
-            }
-
-            return dizi.EnumerateArray()
-                .Where(oge => oge.ValueKind == JsonValueKind.String)
-                .Select(oge => oge.GetString()!)
-                .ToArray();
-        }
-        catch
-        {
-            return null;
-        }
     }
 
     private static string[] DonanimsizSecenekler(IEnumerable<string> secenekler)

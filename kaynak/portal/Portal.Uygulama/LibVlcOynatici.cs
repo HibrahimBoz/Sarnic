@@ -203,8 +203,9 @@ public sealed class LibVlcOynatici : IOynatici, IDisposable
             return !string.IsNullOrWhiteSpace(yol) &&
                 MediaPlayer.AddSlave(MediaSlaveType.Subtitle, new Uri(Path.GetFullPath(yol)).AbsoluteUri, true);
         }
-        catch
+        catch (Exception ex)
         {
+            Gunluk.Uyari("Oynatıcı", "Harici altyazı eklenemedi", ex);
             return false;
         }
     }
@@ -220,7 +221,7 @@ public sealed class LibVlcOynatici : IOynatici, IDisposable
             _ => oran
         };
         try { MediaPlayer.AspectRatio = libVlcOrani; }
-        catch { }
+        catch (Exception ex) { Gunluk.Uyari("Oynatıcı", "En boy oranı ayarlanamadı", ex); }
     }
 
     public bool EkranaSigdir
@@ -232,7 +233,7 @@ public sealed class LibVlcOynatici : IOynatici, IDisposable
     public void Kirp(string geometri)
     {
         try { MediaPlayer.CropGeometry = string.IsNullOrWhiteSpace(geometri) ? null : geometri; }
-        catch { }
+        catch (Exception ex) { Gunluk.Uyari("Oynatıcı", "Görüntü kırpılamadı", ex); }
     }
 
     public void BicimKaldir(string mod)
@@ -252,7 +253,7 @@ public sealed class LibVlcOynatici : IOynatici, IDisposable
             }
             MediaPlayer.SetDeinterlace(secilen);
         }
-        catch { }
+        catch (Exception ex) { Gunluk.Uyari("Oynatıcı", "Görüntü birleştirme ayarlanamadı", ex); }
     }
 
     public double Parlaklik
@@ -356,7 +357,7 @@ public sealed class LibVlcOynatici : IOynatici, IDisposable
             MediaPlayer.Pause();
             _ = DuraklamaSonrasiKareyiIlerle();
         }
-        catch { }
+        catch (Exception ex) { Gunluk.Uyari("Oynatıcı", "Sonraki kareye geçilemedi", ex); }
     }
 
     private async Task DuraklamaSonrasiKareyiIlerle()
@@ -382,7 +383,7 @@ public sealed class LibVlcOynatici : IOynatici, IDisposable
     public void Dur()
     {
         try { MediaPlayer.Stop(); }
-        catch { }
+        catch (Exception ex) { Gunluk.Uyari("Oynatıcı", "Oynatıcı durdurulamadı", ex); }
     }
 
     public bool AnlikGoruntuAl(string hedefDosya)
@@ -407,8 +408,9 @@ public sealed class LibVlcOynatici : IOynatici, IDisposable
 
             return MediaPlayer.TakeSnapshot(0, tamYol, 0, 0);
         }
-        catch
+        catch (Exception ex)
         {
+            Gunluk.Uyari("Oynatıcı", "Anlık görüntü alınamadı", ex);
             return false;
         }
     }
@@ -427,8 +429,9 @@ public sealed class LibVlcOynatici : IOynatici, IDisposable
             using var equalizer = new Equalizer((uint)indeks);
             return MediaPlayer.SetEqualizer(equalizer);
         }
-        catch
+        catch (Exception ex)
         {
+            Gunluk.Uyari("Oynatıcı", "Ekolayzer ayarlanamadı", ex);
             return false;
         }
     }
@@ -523,8 +526,9 @@ public sealed class LibVlcOynatici : IOynatici, IDisposable
             MediaPlayer.Stop();
             MediaPlayer.Media = null;
         }
-        catch
+        catch (Exception ex)
         {
+            Gunluk.Uyari("Oynatıcı", "Oynatıcı durdurulamadı", ex);
             // Oynatıcı durdurma hatasını yut
         }
 

@@ -214,8 +214,9 @@ public partial class OynaticiPenceresi : Window
                     }
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                Gunluk.Uyari("Oynatıcı", "Transkript dosyası aranamadı", ex);
                 // Yut
             }
         }
@@ -339,8 +340,9 @@ public partial class OynaticiPenceresi : Window
                     return adaylar[0];
                 }
             }
-            catch
+            catch (Exception ex)
             {
+                Gunluk.Uyari("Oynatıcı", "Video dosyası aranamadı", ex);
                 // Yut
             }
         }
@@ -1000,8 +1002,9 @@ public partial class OynaticiPenceresi : Window
         {
             VideoGosterici.MediaPlayer = null;
         }
-        catch
+        catch (Exception ex)
         {
+            Gunluk.Uyari("Oynatıcı", "Video yüzeyi bırakılamadı", ex);
             // Yut
         }
 
@@ -1022,8 +1025,9 @@ public partial class OynaticiPenceresi : Window
                 _geciciSrtYolu = null;
             }
         }
-        catch
+        catch (Exception ex)
         {
+            Gunluk.Uyari("Oynatıcı", "Geçici altyazı silinemedi", ex);
             // Temizlik hatasını yut
         }
     }
@@ -1256,8 +1260,9 @@ public partial class OynaticiPenceresi : Window
                 BelgelerDugmesi.Visibility = Visibility.Collapsed;
             }
         }
-        catch
+        catch (Exception ex)
         {
+            Gunluk.Uyari("Oynatıcı", "Dersin belgeleri listelenemedi", ex);
             BelgelerDugmesi.Visibility = Visibility.Collapsed;
         }
     }

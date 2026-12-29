@@ -24,6 +24,7 @@ public sealed class DizinKaynagi : IDisposable
     private volatile DizinDurumu _durum = DizinDurumu.Yok;
     private volatile string _ileti = "Dizin yükleniyor";
     private string? _sonBasariliIleti;
+    private string? _sonGunlukIletisi;
     private DateTime? _yayinZamani;
 
     /// <summary>
@@ -114,11 +115,33 @@ public sealed class DizinKaynagi : IDisposable
         await _yenilemeKilidi.WaitAsync(iptal);
         try
         {
-            return await Task.Run(() => YenileGovdesi(iptal), iptal);
+            bool degisti = await Task.Run(() => YenileGovdesi(iptal), iptal);
+            DurumuGunlugeYaz();
+            return degisti;
         }
         finally
         {
             _yenilemeKilidi.Release();
+        }
+    }
+
+    /// <summary>Dizin durumunu yalnız değiştiğinde günlüğe yazar (yenileme dakikada bir çalışır).</summary>
+    private void DurumuGunlugeYaz()
+    {
+        string ileti = _ileti;
+        if (ileti == _sonGunlukIletisi)
+        {
+            return;
+        }
+
+        _sonGunlukIletisi = ileti;
+        if (_durum == DizinDurumu.Hazir && ileti == _sonBasariliIleti)
+        {
+            Gunluk.Bilgi("Dizin", $"{DizinKlasoru}: {ileti}");
+        }
+        else
+        {
+            Gunluk.Uyari("Dizin", $"{DizinKlasoru}: {ileti}");
         }
     }
 
@@ -372,8 +395,9 @@ public sealed class DizinKaynagi : IDisposable
             long sayfa = CalistirSkalar(baglanti, "SELECT COUNT(*) FROM sayfa;");
             return (dosya, sayfa);
         }
-        catch
+        catch (Exception ex)
         {
+            Gunluk.Uyari("Dizin", "Dizin sayımları okunamadı", ex);
             return (0, 0);
         }
     }
@@ -440,6 +464,7 @@ public sealed class DizinKaynagi : IDisposable
         }
         catch (Exception ex)
         {
+            Gunluk.Hata("Dizin", $"Veritabanı açılamadı: {dbYolu}", ex);
             return (0, 0, $"Veritabanı açılamadı veya şema sürümü okunamadı: {ex.Message}");
         }
     }
@@ -506,8 +531,9 @@ public sealed class DizinKaynagi : IDisposable
                         File.Delete(dosya);
                     }
                 }
-                catch
+                catch (Exception ex)
                 {
+                    Gunluk.Uyari("Dizin", $"Eski yerel kopya silinemedi: {dosya}", ex);
                     // Hata yutulur
                 }
             }
