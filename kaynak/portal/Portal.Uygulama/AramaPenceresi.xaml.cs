@@ -40,9 +40,10 @@ public partial class AramaPenceresi : Window
 
     public AramaPenceresi(string kokKlasor)
     {
+        // XAML yüklenirken tetiklenen sekme olayları modeli okur; bu yüzden önce model kurulur.
+        Model = new AramaGorunumModeli(string.IsNullOrWhiteSpace(kokKlasor) ? Directory.GetCurrentDirectory() : kokKlasor);
         InitializeComponent();
         Title = $"{UrunAdi.Etkin} — Arama";
-        Model = new AramaGorunumModeli(string.IsNullOrWhiteSpace(kokKlasor) ? Directory.GetCurrentDirectory() : kokKlasor);
         Model.SonuclarDegisti += (_, _) =>
         {
             Onizleme.Temizle();
