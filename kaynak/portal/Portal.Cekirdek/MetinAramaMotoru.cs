@@ -246,6 +246,7 @@ public class MetinAramaMotoru : IAramaMotoru, IDisposable
                 }
                 catch (Exception ex) when (ex is not OperationCanceledException)
                 {
+                    Gunluk.Uyari("İndeks", $"Ders atlandı: {ders.JsonYolu}", ex);
                     atlanan.Add(new AtlananDers(ders.Ad ?? string.Empty, ders.JsonYolu ?? string.Empty, ex.Message));
                 }
 

@@ -36,7 +36,8 @@ public partial class AyarlarPenceresi : Window
         _dizinYolu = dizinYolu;
         _kokDegistir = kokDegistir;
         _dizinDegisti = dizinDegisti;
-        Kaydirici.MaxHeight = Math.Max(320, SystemParameters.WorkArea.Height - 130);
+        // Kısa ekranda ortadaki bölüm kayar; alt çubuk ve ayar uyarıları hep görünür.
+        MaxHeight = Math.Max(420, SystemParameters.WorkArea.Height - 16);
 
         KokYoluKutusu.Text = kokYolu;
         DizinYoluKutusu.Text = dizinYolu();

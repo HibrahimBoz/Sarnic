@@ -38,9 +38,10 @@ public static class Tarayici
             {
                 altDizinler = Directory.GetDirectories(mevcutDizin);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 // Erişilemeyen klasörü atla, taramaya devam et
+                Gunluk.Uyari("Tarama", $"Klasöre erişilemedi, atlandı: {mevcutDizin}", ex);
                 return;
             }
 
@@ -88,9 +89,10 @@ public static class Tarayici
                 KayitEkle(ad, klasorYolu, jsonYolu, sonuclar);
             }
         }
-        catch (Exception)
+        catch (Exception ex)
         {
             // Klasör içi dosya listeleme hatasında atla
+            Gunluk.Uyari("Tarama", $"Ders klasörü okunamadı, atlandı: {klasorYolu}", ex);
         }
     }
 
