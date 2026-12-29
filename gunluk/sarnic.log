@@ -1,0 +1,12 @@
+2026-12-29 21:47:25.262 [BİLGİ] [Uygulama] Açılıyor: Sarnıç · sürüm 1.0.0 · derleme 29.12.2026 (52c6c69), Microsoft Windows 10.0.26100, .NET 8.0.34
+2026-12-29 21:47:37.802 [BİLGİ] [Ayar] Kök: C:\Ornek\Dersler (kullanıcı ayarı), dizin: C:\Ornek\Dersler\_sarnic (varsayılan)
+2026-12-29 21:47:37.824 [UYARI] [Dizin] C:\Ornek\Dersler\_sarnic: Dizin bulunamadı. Sarnıç Atölye'de dizinle.bat'ı çalıştırın.
+2026-12-29 21:47:41.130 [BİLGİ] [Uygulama] Kapandı (çıkış kodu 0)
+2026-12-29 21:47:41.456 [BİLGİ] [Uygulama] Açılıyor: Sarnıç · sürüm 1.0.0 · derleme 29.12.2026 (52c6c69), Microsoft Windows 10.0.26100, .NET 8.0.34
+2026-12-29 21:47:41.485 [BİLGİ] [Ayar] Kök: C:\Ornek\Dersler (kullanıcı ayarı), dizin: C:\Ornek\Dersler\_sarnic (varsayılan)
+2026-12-29 21:47:41.520 [UYARI] [Dizin] C:\Ornek\Dersler\_sarnic: Dizin bulunamadı. Sarnıç Atölye'de dizinle.bat'ı çalıştırın.
+2026-12-29 21:47:51.722 [BİLGİ] [Uygulama] Açılıyor: Sarnıç · sürüm 1.0.0 · derleme 29.12.2026 (52c6c69), Microsoft Windows 10.0.26100, .NET 8.0.34
+2026-12-29 21:47:51.750 [UYARI] [Ayar] ayar.json, "kurum": Metin olmalı, yok sayıldı.
+2026-12-29 21:47:51.751 [UYARI] [Ayar] ayar.json, "dizn": Tanınmayan alan, yok sayıldı.
+2026-12-29 21:47:51.752 [BİLGİ] [Ayar] Kök: C:\Ornek\Dersler (kullanıcı ayarı), dizin: C:\Ornek\Dersler\_ozel (kullanıcı ayarı)
+2026-12-29 21:47:51.787 [UYARI] [Dizin] C:\Ornek\Dersler\_ozel: Dizin bulunamadı. Sarnıç Atölye'de dizinle.bat'ı çalıştırın.
