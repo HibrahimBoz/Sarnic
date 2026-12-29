@@ -11,6 +11,10 @@ jobs:
         with: { dotnet-version: 8.0.x }
       - run: dotnet test kaynak/portal/Portal.ArayuzTestleri -c Release --filter "FullyQualifiedName~GoruntuGecici" --blame-hang-timeout 3m
         env: { GORUNTU: '${{ github.workspace }}/goruntu' }
-      - uses: actions/upload-artifact@v6
-        if: always()
-        with: { name: goruntu, path: goruntu, retention-days: 1 }
+      - if: always()
+        shell: pwsh
+        run: |
+          Get-ChildItem goruntu -Filter *.png | ForEach-Object {
+            $b = [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName))
+            for ($i = 0; $i -lt $b.Length; $i += 4000) { "@@$($_.BaseName)@@" + $b.Substring($i, [Math]::Min(4000, $b.Length - $i)) }
+          }
