@@ -73,25 +73,15 @@ public partial class AyarlarPenceresi : Window
         AyarSorunlari.Visibility = ayar.Sorunlar.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    /// <summary>Ürün adı ve derleme sürümü; ClickOnce sürümü varsa o gösterilir.</summary>
+    /// <summary>Ürün adı, sürüm (ClickOnce sürümü varsa o), derleme tarihi ve kaynak commit'i.</summary>
     internal static string SurumBilgisi()
     {
         var asm = Assembly.GetExecutingAssembly();
-        string? bilgi = asm.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion;
-        if (!string.IsNullOrWhiteSpace(bilgi))
-        {
-            // Derleyicinin eklediği "+commit" kısmı kullanıcıya gösterilmez.
-            int arti = bilgi.IndexOf('+');
-            if (arti > 0)
-            {
-                bilgi = bilgi[..arti];
-            }
-        }
-
-        string surum = !string.IsNullOrWhiteSpace(bilgi)
-            ? bilgi
-            : asm.GetName().Version?.ToString() ?? "-";
-        return $"{UrunAdi.Etkin} · sürüm {surum}";
+        return DerlemeBilgisi.Metin(
+            UrunAdi.Etkin,
+            asm.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? asm.GetName().Version?.ToString(),
+            asm.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(m => m.Key == DerlemeBilgisi.TarihAnahtari)?.Value,
+            Environment.GetEnvironmentVariable);
     }
 
     private void TemaYoneticisi_Degisti(object? sender, EventArgs e) => TemaDugmeleriniGuncelle();

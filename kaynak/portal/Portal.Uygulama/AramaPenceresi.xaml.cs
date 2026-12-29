@@ -450,7 +450,12 @@ public partial class AramaPenceresi : Window
         var pencere = new AyarlarPenceresi(
             _kokKlasor,
             () => _dizinKaynagi?.DizinKlasoru ?? DizinAyari.Coz(_kokKlasor),
-            () => KokSecVeDegistirAsync(OwnedWindows.OfType<AyarlarPenceresi>().FirstOrDefault() ?? (Window)this))
+            () => KokSecVeDegistirAsync(OwnedWindows.OfType<AyarlarPenceresi>().FirstOrDefault() ?? (Window)this),
+            dizinDegisti: () =>
+            {
+                SurenAramayiIptalEt();
+                DizinKaynagiKur();
+            })
         {
             Owner = this
         };

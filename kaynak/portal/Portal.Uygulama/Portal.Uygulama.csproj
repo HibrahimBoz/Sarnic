@@ -20,6 +20,8 @@
     <AssemblyAttribute Include="System.Runtime.CompilerServices.InternalsVisibleTo">
       <_Parameter1>Portal.ArayuzTestleri</_Parameter1>
     </AssemblyAttribute>
+    <!-- Ayarlar penceresindeki sürüm satırı okur (DerlemeBilgisi). -->
+    <AssemblyMetadata Include="DerlemeTarihi" Value="$([System.DateTime]::Now.ToString('yyyy-MM-dd'))" />
   </ItemGroup>
 
   <ItemGroup>
@@ -96,6 +98,9 @@
 
     <Error Condition="'$(InstallUrl)' == '' Or $([System.String]::Copy('$(InstallUrl)').ToUpperInvariant().Contains('SUNUCU'))"
            Text="ClickOnce yayını durduruldu: InstallUrl geçersiz ('$(InstallUrl)'). sarnic-ayar.props içindeki InstallUrl değerini gerçek ağ paylaşımına (örn. \\paylasim-adresi\Sarnic\) çevirin veya -p:InstallUrl=... verin." />
+
+    <Error Condition="'$(SignManifests)' == 'true' And !$([System.Text.RegularExpressions.Regex]::IsMatch('$(ManifestCertificateThumbprint)', '^[0-9A-Fa-f]{40}$'))"
+           Text="ClickOnce yayını durduruldu: SarnicImzaParmakIzi 40 onaltılık haneden oluşmalı (gelen: '$(ManifestCertificateThumbprint)'). Sertifika penceresinden kopyalarken baştaki görünmez karakteri silin; imzasız yayın için alanı boş bırakın." />
 
     <ItemGroup>
       <_ClickOnceArtCraftWordCraft Include="$(_ClickOnceArtCraftKok)wordcraft\**\wordcraft.exe" />
