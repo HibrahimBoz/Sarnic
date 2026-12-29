@@ -119,6 +119,12 @@
                    Foreground="{DynamicResource SolukMetinFircasi}" TextWrapping="Wrap"/>
     </DockPanel>
 
+    <!-- Ayar dosyası sorunları: kaydırma alanının dışında, her zaman görünür -->
+    <TextBlock x:Name="AyarSorunlari" DockPanel.Dock="Bottom"
+               Margin="18,0,18,12" FontSize="12" TextWrapping="Wrap"
+               Foreground="{DynamicResource UyariFircasi}" Visibility="Collapsed"
+               AutomationProperties.Name="Ayar dosyası sorunları"/>
+
     <ScrollViewer x:Name="Kaydirici" VerticalScrollBarVisibility="Auto" Focusable="False">
     <StackPanel Margin="16,16,16,0">
 
@@ -267,10 +273,6 @@
         <TextBlock Text="Sorun giderme" Style="{StaticResource GrupBasligi}"/>
         <Border Style="{StaticResource GrupKarti}">
             <Grid Margin="16,12">
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
-                    <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="36"/>
                     <ColumnDefinition Width="*"/>
@@ -294,10 +296,6 @@
                             ToolTip="Günlük klasörünü Dosya Gezgini'nde açar"
                             Click="GunlukAcDugmesi_Click"/>
                 </StackPanel>
-                <TextBlock x:Name="AyarSorunlari" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
-                           Margin="0,10,0,0" FontSize="12" TextWrapping="Wrap"
-                           Foreground="{DynamicResource UyariFircasi}" Visibility="Collapsed"
-                           AutomationProperties.Name="Ayar dosyası sorunları"/>
             </Grid>
         </Border>
     </StackPanel>
