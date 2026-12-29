@@ -64,12 +64,12 @@
             <TextBlock Style="{StaticResource AdimAciklamasi}"
                        Text="Dosya ve belge aramasının kullandığı dizini Sarnıç Atölye üretir. Atölye ayrı bir depoya yazıyorsa o klasörü seçin, bilmiyorsanız olduğu gibi bırakın."/>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                <ToggleButton x:Name="KokIciDugmesi" Style="{StaticResource SecmeliDugme}"
-                              Content="Kök klasörün içinde" Height="32" Padding="14,0" Margin="0,0,8,0"
-                              Click="KokIciDugmesi_Click"/>
-                <ToggleButton x:Name="BaskaKlasorDugmesi" Style="{StaticResource SecmeliDugme}"
-                              Content="Başka bir klasörde" Height="32" Padding="14,0"
-                              Click="BaskaKlasorDugmesi_Click"/>
+                <RadioButton x:Name="KokIciDugmesi" Style="{StaticResource SecmeliDugme}" GroupName="DizinYeri"
+                             Content="Kök klasörün içinde" Height="32" Padding="14,0" Margin="0,0,8,0"
+                             Checked="DizinYeri_Checked"/>
+                <RadioButton x:Name="BaskaKlasorDugmesi" Style="{StaticResource SecmeliDugme}" GroupName="DizinYeri"
+                             Content="Başka bir klasörde" Height="32" Padding="14,0"
+                             Checked="DizinYeri_Checked"/>
             </StackPanel>
             <DockPanel>
                 <Button x:Name="DizinGozatDugmesi" DockPanel.Dock="Right" Style="{StaticResource SimgeliDugme}" Tag="&#xE8DA;"

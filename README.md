@@ -1,64 +1,79 @@
-# Sarnıç Atölye ve Sarnıç
+# Sarnıç
 
-Kapalı ağda çalışan birleşik arama paketi üç temel yetenek sunar:
+[![Derleme ve testler](https://github.com/HibrahimBoz/Sarnic/actions/workflows/derleme.yml/badge.svg?branch=master)](https://github.com/HibrahimBoz/Sarnic/actions/workflows/derleme.yml)
 
-1. **Dosya adı araması**: Tanımlı klasörlerdeki dosya ve klasör adlarında anında alt dize araması yapar.
-2. **Belge içeriği ve OCR**: PDF, Office ve görüntü dosyalarının metinlerini ve taranmış sayfalarını arar.
-3. **Video transkript araması**: Ders videolarının konuşma dökümlerinde ve teknik terimlerinde arama yapar.
+Kapalı ağda çalışan birleşik arama: dosya adları, belge içeriği (OCR dahil) ve video konuşmaları tek kutudan aranır.
 
-Paket iki parçadan oluşur:
+| Kim için | Belge |
+|---|---|
+| Sarnıç'ı kullanan | [Kullanıcı rehberi](belgeler/kullanici-rehberi.md) ve programdaki F1 yardımı |
+| Paketleyen, kuran, yayınlayan | [Kurulum rehberi](belgeler/kurulum-rehberi.md) |
+| Geliştiren | Bu dosya |
 
-1. **Sarnıç Atölye** (`kaynak/app/sarnicatolye`, Python): Videolardan transkript çıkarır, belgelerden metin çıkarıp OCR uygular, eski belge biçimlerini dönüştürür ve arama dizini üretir. Elektronik harp terim sözlüğü (`kaynak/terimler.txt`) ve düzeltme katmanı içerir. Çok kameralı ve parçalı kayıtlar için `isle-grup` komutu ve ses tabanlı senkron (`senkron.py`, `parca_zinciri.py`, `ders_json.py`) vardır.
-2. **Sarnıç** (`kaynak/portal`, .NET 8 + WPF + LibVLCSharp): Dosya adlarını, belge sayfalarını ve video transkriptlerini tek noktadan arar. Transkriptteki cümleye tıklayınca videoyu o dakikada açar, belge sonucuna tıklayınca ilgili sayfayı açar, çok açılı dersleri senkron oynatır. Sonuçları doğrudan ArtCraft taşınabilir uygulamalarıyla açıp düzenleme olanağı sunar. Düzenleme modu parola ister; her düzeltme ayrı dosyadır ve kimin yazdığı kaydedilir.
+## Yapı
 
-Yeni çıktı klasörleri `<ad>_islenmis` ekiyle oluşturulur. Sarnıç eski `<ad>_videoperisi` klasörlerini de tarar.
-Atölye servisi `BASLAT.bat` menüsündeki **S** ile tek adımda kurulur (depo yolu, parola, doğrulama). Portal paketini `paketle-portal.ps1 -Depo \\sunucu\Sarnic-Veri` ile üretirseniz `ayar.json` içindeki `dizin` hazır gelir.
-Portal paketindeki `ayar.json` dosyasının `kurum` alanı pencere başlığına ön ek olur: `<kurum> Sarnıç`.
+| Klasör | İçerik |
+|---|---|
+| `kaynak/app/sarnicatolye` | **Atölye** (Python 3.12): transkript, belge metni ve OCR, eski biçim dönüşümü, dizin üretimi |
+| `kaynak/portal/Portal.Uygulama` | **Portal** (.NET 8, WPF, LibVLCSharp): arama, oynatıcı, belge görüntüleyici, Atölye Yönetimi |
+| `kaynak/portal/Portal.Cekirdek` | Portalın arayüzsüz mantığı; birim testlerinin çoğu bunu sınar |
+| `kaynak/portal/Portal.Servis` | Atölye'nin iş kuyruğu servisi |
+| `kaynak/portal/Portal.Baslatici` | Atölye paketinin tek dosyalık başlatıcısı |
+| `kaynak/ortak` | İki tarafın paylaştığı veritabanı şeması ve normalizasyon vakaları |
+| `kaynak/tests` | Python testleri |
+| `kaynak/dokuman` | Tasarım belgeleri; dizin sözleşmesi `sarnic_spec.md` |
+| `*.ps1` | Paketleme betikleri (aşağıda) |
 
-- **Eski belge biçimleri (2000 ve öncesi)**: LibreOffice, DjVuLibre ve 7-Zip entegrasyonuyla eski metin, hesap tablosu, sunum ve arşiv biçimleri modern biçimlere dönüştürülür ve düzenlenebilir kopyaları (`duzenlenebilir.docx` vb.) depoda saklanır.
-- **ArtCraft entegrasyonu**: WordCraft, GridCraft, DeckCraft, PdfCraft ve PhotoCraft taşınabilir uygulamaları pakette yerleşik gelir (`artcraft\` klasörü). Sonuçlara sağ tıklayarak veya belge görüntüleyiciden doğrudan düzenleme yapılır; düzenlenebilir kopyalar `%USERPROFILE%\Documents\Sarnic\` altına kopyalanır ve arşivdeki özgün dosya asla değişmez. Sistemde birden çok sürüm varsa en güncel sürüm kendiliğinden seçilir.
+Atölye çıktıları kaynağın yanına `<ad>_islenmis` klasörüne yazar. Portal eski `<ad>_videoperisi` klasörlerini de tarar.
 
-## Belge ve dizin
+## Derleme ve test
 
-Komutlar `sarnicatolye` paketi üzerinden çalıştırılır:
+```powershell
+dotnet build kaynak/portal/Portal.sln
+dotnet test  kaynak/portal/Portal.sln
+$env:PYTHONPATH = 'kaynak/app'; python -m unittest discover -s kaynak/tests -p "test_*.py"
 ```
+
+- Portal yalnız Windows'ta derlenip koşar.
+- `Portal.ArayuzTestleri` gerçek pencere açar, bir senaryo fare imlecini kısa süre oynatır. Kendi bilgisayarınızda koşarken fareye dokunmayın.
+- Python testleri `hazirla.ps1` içindeki paket listesini ister. OCR modeli, LibreOffice, DjVuLibre ya da çeviri ölçüm kütüphanesi yoksa o testler atlanır.
+
+Atölye'yi kaynaktan çalıştırmak:
+
+```powershell
 python -m sarnicatolye dizinle --kok "\\sunucu\Dersler"
 python -m sarnicatolye belge "D:\belgeler\rapor.pdf" --profil uyarlamali
 ```
 
-Tasarım sözleşmesi ve ortak şema dosyaları:
-- Tasarım sözleşmesi: `kaynak/dokuman/sarnic_spec.md`
-- Ortak veritabanı şeması: `kaynak/ortak/dizin_sema.sql`
-- Normalizasyon test vakaları: `kaynak/ortak/normalizasyon_vakalari.json` ve `kaynak/ortak/dosya_normalizasyon_vakalari.json`
+### Otomatik derleme
 
-## Derleme ve test
-```
-dotnet build kaynak/portal/Portal.sln
-dotnet test  kaynak/portal/Portal.sln
-python -m unittest discover -s kaynak/tests -p "test_*.py"   # PYTHONPATH=kaynak/app
-```
-Portalı yayınlamak: `dotnet publish kaynak/portal/Portal.Uygulama/Portal.Uygulama.csproj -c Release -r win-x64 --self-contained`.
+| Akış | Ne zaman | Ne yapar |
+|---|---|---|
+| `derleme.yml` | Her dalda her push, çataldan gelen her PR | Windows'ta portal derlemesi, birim ve arayüz testleri, Python testleri |
+| `yayin-denemesi.yml` | Proje, yayın profili ya da kapalı ağ paketi betiği değişince; elle de başlatılır | Kapalı ağ paketini üretir, yalnız o paketle ClickOnce yayını yapar ve çıktıyı denetler |
 
-`Portal.ArayuzTestleri` gerçek pencere açar; bir senaryo fare imlecini kısa süre oynatır. Etkileşimli bir masaüstü oturumunda koşun ve koşum sırasında fareye dokunmayın.
+Akışlar hiçbir şey yayımlamaz ve depo anahtarı kullanmaz.
+
+## Paketleme
+
+| Betik | Çıktı |
+|---|---|
+| `hazirla.ps1`, sonra `paketle.ps1` | Atölye paketi |
+| `paketle-portal.ps1` | Portal klasör paketi |
+| `ice-aktarma-paketi.ps1` | Kapalı ağda derleme ve ClickOnce yayını için kaynak + çevrimdışı NuGet paketleri |
+
+Adımlar, ayarlar ve imza [kurulum rehberinde](belgeler/kurulum-rehberi.md).
+
+ClickOnce tarafında bilinmesi gerekenler:
+
+- Profil: `Portal.Uygulama/Properties/PublishProfiles/ClickOnce.pubxml`. `dotnet publish` ClickOnce'ı tamamlayamaz (MSB4803); Visual Studio MSBuild'i gerekir.
+- `Portal.Uygulama.csproj` içindeki hedefler yayından önce `InstallUrl`, imza parmak izi ve `harici\artcraft\` içeriğini denetler; `Sarnic.exe --vlc-onbellek` ile `plugins.dat` üretir ve bunu ArtCraft dosyalarıyla birlikte bildirime ekler.
+- **İlk yayından sonra değiştirmeyin:** derleme adı `Sarnic`, `InstallUrl`, imza durumu, `win-x64`.
 
 ## Bilinen sınırlar (ölçüldü)
-- libvlc, `\\sunucu\paylaşım\...` yazımını açamaz; portal bunu `//sunucu/paylaşım/...` biçimine çevirir (`VlcYolu`).
-- Ağ paylaşımındaki `.exe` Windows "Dosya Aç - Güvenlik Uyarısı" gösterir; portalı yerel diskten çalıştırın veya sunucuyu "Yerel intranet" bölgesine alın.
+
+- libvlc `\\sunucu\paylaşım\...` yazımını açamaz; portal bunu `//sunucu/paylaşım/...` biçimine çevirir (`VlcYolu`).
+- Ağ paylaşımındaki `.exe` Windows güvenlik uyarısı gösterir; portalı yerel diskten çalıştırın.
 - Çok açılı oynatıcı ve düzenleme arayüzü gerçek derste ve Windows 10'da denenmedi.
 
-Üçüncü taraf bileşenler (ffmpeg, libvlc, faster-whisper, modeller) bu depoda yoktur; kendi lisanslarına tabidir.
-
-## ClickOnce yayını
-`dotnet publish` ClickOnce'ı tamamlayamaz (MSB4803: UpdateManifest görevi .NET Core MSBuild'de yok; ölçüldü). Visual Studio 2022/2026 «Publish» düğmesini veya Visual Studio MSBuild'i kullanın:
-```
-"C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe" kaynak\portal\Portal.Uygulama\Portal.Uygulama.csproj -restore -t:Publish -p:PublishProfile=ClickOnce -p:InstallUrl=\\paylasim\Sarnic\ -p:ApplicationVersion=1.0.0.0
-```
-Profil: `kaynak/portal/Portal.Uygulama/Properties/PublishProfiles/ClickOnce.pubxml` (`SelfContained=true`, `win-x64`, `InstallFrom=Unc`, `UpdateEnabled=false`, `MapFileExtensions=false`, imzasız, klasör yayını). Çıktı: `bin\ClickOnce\`.
-
-Yayından önce iki hazırlığı tamamlayın:
-1. Depo kökündeki `sarnic-ayar.props` dosyasında `InstallUrl` (örnek: `\\paylasim\Sarnic\`), `SarnicKok`, `SarnicDizin` ve `SarnicKurum` değerlerini doldurun; başka dosya değiştirmeyin. `InstallUrl` komut satırından `-p:InstallUrl=...` ile de verilebilir; `SUNUCU` yer tutucusuyla yayın durur. `SarnicKok`/`SarnicDizin`/`SarnicKurum` alanlarından en az biri doluysa ClickOnce yayını `obj` altında `ayar.json` üretip pakete onu koyar (kaynak `ayar.json` içinde `vlcSecenekleri` varsa yayın durur); hepsi boşsa mevcut `kaynak/portal/Portal.Uygulama/ayar.json` kullanılır.
-2. `harici\artcraft\` altında beş uygulamayı (`wordcraft`, `gridcraft`, `deckcraft`, `pdfcraft`, `photocraft`) açık halde bulundurun. Kapalı ağ için `ice-aktarma-paketi.ps1` bu klasörü ve çevrimdışı NuGet paketlerini (`LocalPackages\`) hazırlar.
-
-Yayın sırasında MSBuild hedefleri `Sarnic.exe --vlc-onbellek` çalıştırır. Hedefler `libvlc\win-x64\plugins\plugins.dat` ve `artcraft\` dosyalarını bildirime (`Sarnic.dll.manifest`) ekler. Yalnız `libvlc\win-x64` yayımlanır. Eksik ArtCraft exe'si veya eksik/boş `plugins.dat` yayını durdurur.
-
-**v1'den sonra değiştirmeyin:** derleme adı `Sarnic`, `InstallUrl` paylaşım yolu, imza durumu (`SignManifests=false`) ve mimari `win-x64`.
+ffmpeg, libvlc, faster-whisper, modeller ve ArtCraft uygulamaları bu depoda yoktur; kendi lisanslarına tabidir.

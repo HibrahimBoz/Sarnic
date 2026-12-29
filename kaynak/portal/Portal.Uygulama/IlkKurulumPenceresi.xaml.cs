@@ -169,8 +169,6 @@ public partial class IlkKurulumPenceresi : Window
     private void DizinKutusunuDoldur()
     {
         bool kokIci = KokIci;
-        KokIciDugmesi.IsChecked = kokIci;
-        BaskaKlasorDugmesi.IsChecked = !kokIci;
         DizinKutusu.IsReadOnly = kokIci;
         DizinGozatDugmesi.IsEnabled = !kokIci;
 
@@ -193,19 +191,19 @@ public partial class IlkKurulumPenceresi : Window
         }
     }
 
-    private void KokIciDugmesi_Click(object sender, RoutedEventArgs e)
+    private void DizinYeri_Checked(object sender, RoutedEventArgs e)
     {
-        KokIciDugmesi.IsChecked = true;
-        BaskaKlasorDugmesi.IsChecked = false;
-        DizinKutusunuDoldur();
-    }
+        // Kurucuda yapılan ilk seçimde ikinci adım henüz açık değildir.
+        if (!DizinAdimindaMi)
+        {
+            return;
+        }
 
-    private void BaskaKlasorDugmesi_Click(object sender, RoutedEventArgs e)
-    {
-        KokIciDugmesi.IsChecked = false;
-        BaskaKlasorDugmesi.IsChecked = true;
         DizinKutusunuDoldur();
-        DizinKutusu.Focus();
+        if (!KokIci)
+        {
+            DizinKutusu.Focus();
+        }
     }
 
     private void GeriDugmesi_Click(object sender, RoutedEventArgs e) => AdimaGec(dizinAdimi: false);

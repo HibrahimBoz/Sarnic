@@ -95,6 +95,8 @@ try {
   <!-- Self-contained yayın LatestRuntimeFrameworkVersion kullanır; geliştirme derlemesi 8.0.0 hedefler. -->
   <PropertyGroup>
     <WindowsSdkPackageVersion Condition="`$(TargetFramework.Contains('-windows10.0.19041'))">$WindowsSdkPaketi</WindowsSdkPackageVersion>
+    <!-- Pakette .git yoktur; Ayarlar penceresindeki commit buradan gelir. -->
+    <SourceRevisionId>$commit</SourceRevisionId>
   </PropertyGroup>
   <Target Name="IcAgPaketSurumleri" BeforeTargets="ProcessFrameworkReferences">
     <ItemGroup>
@@ -199,7 +201,9 @@ YENİ SÜRÜM
 - ApplicationVersion değerini artırın, 4-6. adımları yineleyin.
 
 İLK YAYINDAN SONRA DEĞİŞTİRMEYİN (yoksa kurulu kullanıcılar güncelleme alamaz):
-derleme adı Sarnic, InstallUrl yolu, imzasız yayın, win-x64.
+derleme adı Sarnic, InstallUrl yolu, imza durumu (varsayılan imzasız), win-x64.
+
+AYRINTI: belgeler\kurulum-rehberi.md
 
 PAKET
 - NuGet paketleri yalnız LocalPackages klasöründen gelir (nuget.config).

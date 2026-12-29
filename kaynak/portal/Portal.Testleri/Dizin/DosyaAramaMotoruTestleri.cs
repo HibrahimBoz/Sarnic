@@ -218,14 +218,14 @@ public class DosyaAramaMotoruTestleri
     {
         using var testDizini = new TestDizini();
 
-        // SQLite recursive CTE ile 20.000 satırlık büyük bir tablo oluştur
+        // SQLite recursive CTE ile 300.000 satırlık tablo: sorgu, aşağıdaki 50 ms'den hızlı makinede de uzun sürmeli
         using (var conn = new SqliteConnection($"Data Source={testDizini.DbYolu}"))
         {
             conn.Open();
             using var cmd = conn.CreateCommand();
             cmd.CommandText = @"
                 WITH RECURSIVE cnt(x) AS (
-                    VALUES(1) UNION ALL SELECT x+1 FROM cnt WHERE x < 20000
+                    VALUES(1) UNION ALL SELECT x+1 FROM cnt WHERE x < 300000
                 )
                 INSERT INTO dosya (yol, ad, klasor, uzanti, boyut, degisme, tur, durum, norm_ad, norm_yol)
                 SELECT 'C:\dokuman_' || x || '.txt', 'dokuman_' || x || '.txt', 'C:\', 'txt', 100, 1000, 'belge', 'tamam', 'dokuman_' || x || '.txt', 'c:\dokuman_' || x || '.txt'
@@ -241,7 +241,7 @@ public class DosyaAramaMotoruTestleri
 
         Assert.ThrowsAny<OperationCanceledException>(() =>
         {
-            motor.Ara(DosyaSorgusu.Ayristir("dokuman"), enFazla: 20000, iptal: cts.Token);
+            motor.Ara(DosyaSorgusu.Ayristir("dokuman"), enFazla: 300000, iptal: cts.Token);
         });
     }
 
