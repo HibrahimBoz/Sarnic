@@ -21,6 +21,9 @@ namespace Portal.Uygulama;
 
 public partial class CokAciliOynaticiPenceresi : Window
 {
+    // Var olmayan ses izi numarası; medya ses izi kapalı başlar.
+    private const int KapaliBaslangicSesIzi = 99;
+
     private readonly LibVLC _libVlc;
     private readonly CokAciliSaat _saat;
     private readonly DispatcherTimer _zamanlayici;
@@ -97,10 +100,7 @@ public partial class CokAciliOynaticiPenceresi : Window
 
         foreach (var kanal in ders.Kanallar)
         {
-            var player = new MediaPlayer(_libVlc)
-            {
-                Mute = !string.Equals(kanal.Ad, _saat.AktifSesKanali, StringComparison.OrdinalIgnoreCase)
-            };
+            var player = new MediaPlayer(_libVlc);
             var video = new VideoView { MediaPlayer = player };
             var hata = new TextBlock
             {
@@ -222,7 +222,9 @@ public partial class CokAciliOynaticiPenceresi : Window
             player.EndReached += (_, _) => Dispatcher.InvokeAsync(() => KanalBitisiniIsle(state));
             player.Playing += (_, _) => Dispatcher.InvokeAsync(() =>
             {
-                if (!_kapatiliyor) BekleyenKonumuUygula(state);
+                if (_kapatiliyor) return;
+                BekleyenKonumuUygula(state);
+                SesiUygula(state);
             });
             _kanallar.Add(kanal.Ad, state);
             SesKanaliSecici.Items.Add(kanal.Ad);
@@ -771,7 +773,7 @@ public partial class CokAciliOynaticiPenceresi : Window
                     break;
             }
 
-            state.Oynatici.Mute = _saat.KanalSessizMi(state.Kanal);
+            SesiUygula(state);
             HazirlaSonrakiParca(state, sanalSn);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException or UnauthorizedAccessException or ArgumentException)
@@ -852,13 +854,23 @@ public partial class CokAciliOynaticiPenceresi : Window
 
         var eski = state.AktifMedya;
         if (eski != null) state.Oynatici.Stop();
+        if (_saat.KanalSessizMi(state.Kanal) || !oynat)
+        {
+            yeni.AddOption($":audio-track={KapaliBaslangicSesIzi}");
+        }
+
         state.Oynatici.Media = yeni;
         state.AktifMedya = yeni;
         state.AktifDosya = dosya;
         state.AktifAsilDosya = asilDosya;
         state.GriKutusu.Visibility = Visibility.Collapsed;
         state.Video.Visibility = Visibility.Visible;
-        state.Oynatici.Mute = _saat.KanalSessizMi(state.Kanal);
+        if (!_saat.KanalSessizMi(state.Kanal))
+        {
+            // Önceki oturumdan kalan ortak LibVLC susturmasını kaldır.
+            state.Oynatici.Mute = false;
+        }
+
         Konumlandir(state, yerelSn, oynat);
         eski?.Dispose();
     }
@@ -871,7 +883,7 @@ public partial class CokAciliOynaticiPenceresi : Window
         BekleyenKonumuUygula(state);
         if (state.BekleyenKonumSn.HasValue || oynat && !state.Oynatici.IsPlaying)
         {
-            if (!oynat) state.Oynatici.Mute = true;
+            SesiUygula(state);
             state.Oynatici.Play();
         }
 
@@ -895,9 +907,9 @@ public partial class CokAciliOynaticiPenceresi : Window
                 hedef = Math.Min(hedef, Math.Max(0, state.Oynatici.Length / 1000.0 - 0.5));
             }
 
-            state.Oynatici.Mute = true;
-            state.Oynatici.Time = (long)(hedef * 1000);
             state.KareBekleyici.Basla(hedef);
+            SesiUygula(state);
+            state.Oynatici.Time = (long)(hedef * 1000);
             state.Oynatici.SetPause(false);
             state.BekleyenDuraklat = false;
             if (!_kareZamanlayici.IsEnabled) _kareZamanlayici.Start();
@@ -906,6 +918,29 @@ public partial class CokAciliOynaticiPenceresi : Window
         {
             state.KareBekleyici.Iptal();
             state.Oynatici.Time = Math.Max(0, (long)(zaman * 1000));
+            SesiUygula(state);
+        }
+    }
+
+    private bool SesIstenir(KanalGorunumu state) =>
+        !_saat.KanalSessizMi(state.Kanal) &&
+        !state.KareBekleyici.Bekliyor &&
+        !(state.BekleyenKonumSn.HasValue && state.BekleyenDuraklat);
+
+    // Windows'ta LibVLC Mute ayarı süreçteki tüm oynatıcılarda ortaktır; kanalı ses iziyle sustururuz.
+    private void SesiUygula(KanalGorunumu state)
+    {
+        if (state.AktifMedya == null) return;
+
+        bool sesIstenir = SesIstenir(state);
+        int simdikiIz = state.Oynatici.AudioTrack;
+        IEnumerable<int> izler = sesIstenir && simdikiIz < 0
+            ? (state.Oynatici.AudioTrackDescription?.Select(t => t.Id) ?? Array.Empty<int>())
+            : Array.Empty<int>();
+
+        if (SesIziSecici.Sec(simdikiIz, izler, sesIstenir) is int hedefIz)
+        {
+            state.Oynatici.SetAudioTrack(hedefIz);
         }
     }
 
@@ -926,12 +961,12 @@ public partial class CokAciliOynaticiPenceresi : Window
                 if (_saat.Oynatiliyor)
                 {
                     state.KareBekleyici.Iptal();
-                    state.Oynatici.Mute = _saat.KanalSessizMi(state.Kanal);
+                    SesiUygula(state);
                 }
                 else if (state.KareBekleyici.KareGeldi(state.Oynatici.Time / 1000.0, state.Oynatici.VoutCount > 0))
                 {
                     state.Oynatici.SetPause(true);
-                    state.Oynatici.Mute = _saat.KanalSessizMi(state.Kanal);
+                    SesiUygula(state);
                 }
             }
 
@@ -990,7 +1025,7 @@ public partial class CokAciliOynaticiPenceresi : Window
         {
             // Oynatıcı hata durumundaysa pause hatasını yut
         }
-        state.Oynatici.Mute = true;
+        state.Oynatici.SetAudioTrack(SesIziSecici.Kapali);
         state.GriKutusu.Text = neden;
         state.GriKutusu.Visibility = Visibility.Visible;
         state.Video.Visibility = Visibility.Collapsed;
@@ -1360,9 +1395,27 @@ public partial class CokAciliOynaticiPenceresi : Window
 
     private void SesKanaliSecici_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (SesKanaliSecici.SelectedItem is not string ad || _saat == null) return;
+        if (SesKanaliSecici.SelectedItem is not string ad || _saat == null || _kanallar == null) return;
         _saat.SesKanaliSec(ad);
-        foreach (var state in _kanallar.Values) state.Oynatici.Mute = _saat.KanalSessizMi(state.Kanal);
+        KanalGorunumu? secili = null;
+        foreach (var state in _kanallar.Values)
+        {
+            if (_saat.KanalSessizMi(state.Kanal))
+            {
+                SesiUygula(state);
+            }
+            else
+            {
+                secili = state;
+            }
+        }
+
+        if (secili != null)
+        {
+            SesiUygula(secili);
+            secili.Oynatici.Mute = false;
+        }
+
         SesSimgeleriniGuncelle();
     }
 
