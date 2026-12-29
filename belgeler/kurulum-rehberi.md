@@ -144,4 +144,5 @@ Kaynaklar: [ClickOnce ve Authenticode](https://learn.microsoft.com/visualstudio/
 | "Atölye servisi bulunamadı" | Atölye bilgisayarında servisi kuran kullanıcının oturumu açık mı; `BASLAT.bat` > **S** ile yeniden başlatın |
 | `.exe` ya da `.dll` engelleniyor | Uygulama denetimi (Defender/AppLocker) klasöre izin vermeli |
 | Yayın "MSB4803" ile duruyor | `dotnet publish` yerine Visual Studio ya da Visual Studio MSBuild kullanın |
+| Yayın "MSB4044 … SignFile … CertificateThumbprint" ile duruyor | `SarnicImzaParmakIzi` değerindeki sertifika, yayını yapan kullanıcının Kişisel deposunda yok |
 | Beklenmeyen kapanma | `%LOCALAPPDATA%\Sarnic\hata.log` |
