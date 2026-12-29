@@ -4,7 +4,7 @@ on:
   push:
     branches: [claude/atolye-sinama]
 permissions:
-  contents: read
+  contents: write
 jobs:
   arayuz:
     runs-on: windows-latest
@@ -17,23 +17,11 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - run: dotnet build kaynak/portal/Portal.sln -c Release
-      - run: dotnet test kaynak/portal/Portal.Testleri -c Release --no-build
       - if: ${{ !cancelled() }}
-        run: dotnet test kaynak/portal/Portal.ArayuzTestleri -c Release --no-build --blame-hang-timeout 5m
-      - uses: actions/upload-artifact@v6
-        if: ${{ !cancelled() }}
-        with:
-          name: goruntu
-          path: goruntu
-          if-no-files-found: ignore
-          retention-days: 1
-  uyum:
-    runs-on: windows-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-dotnet@v5
-        with:
-          dotnet-version: 8.0.x
-      - shell: pwsh
-        run: ./sinama/uyum.ps1
+        run: dotnet test kaynak/portal/Portal.ArayuzTestleri -c Release --no-build --filter FullyQualifiedName~YonetimPenceresi
+      - if: ${{ !cancelled() }}
+        shell: pwsh
+        run: |
+          git config user.name ci; git config user.email ci@localhost
+          git checkout -q --orphan claude/atolye-goruntu; git rm -rq --cached .; git add -f goruntu
+          git commit -qm goruntu; git push -qf origin claude/atolye-goruntu
