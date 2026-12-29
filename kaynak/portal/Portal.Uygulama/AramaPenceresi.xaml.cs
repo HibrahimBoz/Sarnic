@@ -35,7 +35,9 @@ public partial class AramaPenceresi : Window
 
     private CancellationTokenSource? _aramaCts;
     private CancellationTokenSource? _indekslemeCts;
+    private CancellationTokenSource? _indekslemeDurdurCts;
     private Task? _indekslemeGorevi;
+    private bool _indekslemeDurduruldu;
 
     private const string KismiHataIletisi = "Aramanın bir bölümü başarısız oldu. Açmak istediğiniz sonucu seçin.";
 
@@ -211,36 +213,28 @@ public partial class AramaPenceresi : Window
 
     private async Task IndeksleAsync()
     {
-        if (_indekslemeCts != null)
-        {
-            _indekslemeCts.Cancel();
-            if (_indekslemeGorevi != null)
-            {
-                try
-                {
-                    await _indekslemeGorevi;
-                }
-                catch
-                {
-                    // İptal hatasını yut
-                }
-            }
-            _indekslemeCts.Dispose();
-            _indekslemeCts = null;
-        }
+        await SurenIndekslemeyiIptalEtAsync();
 
         var cts = new CancellationTokenSource();
+        var durdurCts = new CancellationTokenSource();
         _indekslemeCts = cts;
+        _indekslemeDurdurCts = durdurCts;
         var iptal = cts.Token;
+        var durdur = durdurCts.Token;
+        bool durduruldu = false;
 
-        IlerlemeCubugu.Visibility = Visibility.Visible;
-        IlerlemeCubugu.IsIndeterminate = false;
-        IlerlemeCubugu.Value = 0;
+        _indekslemeDurduruldu = false;
+        IndekslemeSuruyorGoster("Dersler taranıyor…", yuzde: null);
         DurumBilgisi.Text = "Dersler taranıyor...";
 
         try
         {
-            var bulunanlar = await Task.Run(() => Tarayici.Tara(_kokKlasor), iptal);
+            IReadOnlyList<DersKaydi> bulunanlar;
+            using (var tarama = CancellationTokenSource.CreateLinkedTokenSource(iptal, durdur))
+            {
+                var taramaIptali = tarama.Token;
+                bulunanlar = await Task.Run(() => Tarayici.Tara(_kokKlasor, taramaIptali), taramaIptali);
+            }
             iptal.ThrowIfCancellationRequested();
 
             _dersler.Clear();
@@ -255,36 +249,43 @@ public partial class AramaPenceresi : Window
             if (_dersler.Count == 0)
             {
                 DurumBilgisi.Text = "Kök klasörde ders kaydı bulunamadı.";
-                IlerlemeCubugu.Visibility = Visibility.Collapsed;
                 return;
             }
 
-            DurumBilgisi.Text = "İndeksleniyor...";
+            var dersSnapshot = _dersler.ToList();
+            if (!durdur.IsCancellationRequested)
+            {
+                IndekslemeSuruyorGoster($"Videolar indeksleniyor: %0 ({dersSnapshot.Count} ders)", yuzde: 0);
+                DurumBilgisi.Text = "İndeksleniyor...";
+            }
+
             var ilerleme = new Progress<int>(yuzde =>
             {
-                if (iptal.IsCancellationRequested) return;
+                if (iptal.IsCancellationRequested || durdur.IsCancellationRequested) return;
 
                 Dispatcher.Invoke(() =>
                 {
-                    IlerlemeCubugu.Value = yuzde;
+                    IndekslemeSuruyorGoster($"Videolar indeksleniyor: %{yuzde} ({dersSnapshot.Count} ders)", yuzde);
                     DurumBilgisi.Text = $"İndeksleniyor... %{yuzde}";
                 });
             });
 
-            var dersSnapshot = _dersler.ToList();
             var motor = _aramaMotoru;
-            _indekslemeGorevi = Task.Run(async () => await motor.IndeksleAsync(dersSnapshot, ilerleme, iptal), iptal);
+            _indekslemeGorevi = Task.Run(async () => await motor.IndeksleAsync(dersSnapshot, ilerleme, iptal, durdur), iptal);
             await _indekslemeGorevi;
 
             iptal.ThrowIfCancellationRequested();
 
-            DurumBilgisi.Text = motor.AtlananDersSayisi > 0
-                ? $"{motor.AtlananDersSayisi} ders atlandı"
-                : "Hazır";
+            durduruldu = motor.YarimKaldi;
+            if (!durduruldu)
+            {
+                DurumBilgisi.Text = BostaDurumMetni();
+            }
         }
         catch (OperationCanceledException)
         {
-            // İptal edildiğinde durumu bozma
+            // İptal edildiğinde durumu bozma; taramayı kullanıcı durdurduysa şerit bunu göstersin.
+            durduruldu = !iptal.IsCancellationRequested && durdur.IsCancellationRequested;
         }
         catch (Exception ex)
         {
@@ -298,11 +299,132 @@ public partial class AramaPenceresi : Window
             if (ReferenceEquals(_indekslemeCts, cts))
             {
                 _indekslemeCts = null;
+                _indekslemeDurdurCts = null;
                 _indekslemeGorevi = null;
                 cts.Dispose();
-                IlerlemeCubugu.Visibility = Visibility.Collapsed;
+                durdurCts.Dispose();
+
+                if (durduruldu)
+                {
+                    IndekslemeDurduGoster();
+                }
+                else
+                {
+                    IndekslemeSeridiniGizle();
+                }
             }
         }
+
+        // Ekrandaki sorgu, durdurulana kadar okunan derslerde yeniden aranır.
+        if (_indekslemeDurduruldu && !string.IsNullOrWhiteSpace(_sonAramaSorgusu))
+        {
+            await AramayiCalistirAsync();
+        }
+    }
+
+    /// <summary>
+    /// Süren indeksleme varsa sonucunu atarak bitirir (kök değişimi ve yeniden başlatma).
+    /// </summary>
+    private async Task SurenIndekslemeyiIptalEtAsync()
+    {
+        if (_indekslemeCts == null)
+        {
+            return;
+        }
+
+        _indekslemeCts.Cancel();
+        if (_indekslemeGorevi != null)
+        {
+            try
+            {
+                await _indekslemeGorevi;
+            }
+            catch
+            {
+                // İptal hatasını yut
+            }
+        }
+
+        _indekslemeCts?.Dispose();
+        _indekslemeCts = null;
+        _indekslemeDurdurCts?.Dispose();
+        _indekslemeDurdurCts = null;
+    }
+
+    private async void IndekslemeDugmesi_Click(object sender, RoutedEventArgs e)
+    {
+        // Düğme birazdan pasifleşecek ya da gizlenecek; odak kaybolmasın, yazmaya devam edilebilsin.
+        AramaKutusu.Focus();
+
+        if (_indekslemeDurdurCts != null)
+        {
+            _indekslemeDurdurCts.Cancel();
+            IndekslemeBasligi.Text = "Durduruluyor…";
+            IndekslemeAciklamasi.Text = "Eldeki iş bitince duracak.";
+            IndekslemeDugmesi.IsEnabled = false;
+            DurumBilgisi.Text = "İndeksleme durduruluyor...";
+            return;
+        }
+
+        if (_indekslemeCts == null)
+        {
+            await IndeksleAsync();
+        }
+    }
+
+    /// <summary>
+    /// Şeridi ilerleme görünümüne geçirir. Yüzde bilinmiyorsa (klasör taraması) belirsiz çubuk gösterir.
+    /// </summary>
+    private void IndekslemeSuruyorGoster(string baslik, int? yuzde)
+    {
+        IndekslemeBasligi.Text = baslik;
+        IndekslemeAciklamasi.Text = "Aramaya devam edebilirsiniz. Video sonuçları bu iş bitene kadar eksik olabilir.";
+        IndekslemeDugmesi.Content = "Durdur";
+        IndekslemeDugmesi.Tag = "\uE71A";
+        IndekslemeDugmesi.IsEnabled = true;
+        System.Windows.Automation.AutomationProperties.SetName(IndekslemeDugmesi, "İndekslemeyi durdur");
+        IlerlemeCubugu.IsIndeterminate = yuzde == null;
+        IlerlemeCubugu.Value = yuzde ?? 0;
+        IlerlemeCubugu.Visibility = Visibility.Visible;
+        IndekslemeSeridi.Visibility = Visibility.Visible;
+    }
+
+    private void IndekslemeDurduGoster()
+    {
+        _indekslemeDurduruldu = true;
+        IndekslemeBasligi.Text = _dersler.Count > 0
+            ? $"İndeksleme durduruldu: {_aramaMotoru.AranabilirDersSayisi} / {_dersler.Count} ders aranabilir"
+            : "Ders taraması durduruldu";
+        IndekslemeAciklamasi.Text = "Kalan derslerin konuşmaları video sonuçlarında çıkmaz. Dosya ve belge araması bundan etkilenmez.";
+        IndekslemeDugmesi.Content = "Devam et";
+        IndekslemeDugmesi.Tag = "\uE768";
+        IndekslemeDugmesi.IsEnabled = true;
+        System.Windows.Automation.AutomationProperties.SetName(IndekslemeDugmesi, "İndekslemeye devam et");
+        IlerlemeCubugu.Visibility = Visibility.Collapsed;
+        IndekslemeSeridi.Visibility = Visibility.Visible;
+        DurumBilgisi.Text = BostaDurumMetni();
+    }
+
+    private void IndekslemeSeridiniGizle()
+    {
+        IlerlemeCubugu.Visibility = Visibility.Collapsed;
+        IlerlemeCubugu.IsIndeterminate = false;
+        IndekslemeSeridi.Visibility = Visibility.Collapsed;
+    }
+
+    /// <summary>
+    /// Süren bir iş yokken durum çubuğunda duracak metin.
+    /// </summary>
+    private string BostaDurumMetni()
+    {
+        if (_indekslemeDurduruldu)
+        {
+            return "İndeksleme durduruldu";
+        }
+
+        return _aramaMotoru.AtlananDersSayisi > 0
+            ? $"{_aramaMotoru.AtlananDersSayisi} ders atlandı"
+            : "Hazır";
     }
 
     private void YonetimButonu_Click(object sender, RoutedEventArgs e)
@@ -492,23 +614,7 @@ public partial class AramaPenceresi : Window
 
         SurenAramayiIptalEt();
 
-        if (_indekslemeCts != null)
-        {
-            _indekslemeCts.Cancel();
-            if (_indekslemeGorevi != null)
-            {
-                try
-                {
-                    await _indekslemeGorevi;
-                }
-                catch
-                {
-                    // İptal hatasını yut
-                }
-            }
-            _indekslemeCts.Dispose();
-            _indekslemeCts = null;
-        }
+        await SurenIndekslemeyiIptalEtAsync();
 
         _kokKlasor = yeniKok;
         DurumKok.Text = $"Kök: {_kokKlasor}";
@@ -546,6 +652,7 @@ public partial class AramaPenceresi : Window
     private void SurenAramayiIptalEt()
     {
         _aramaZamanlayici.Stop();
+        AramaCubugu.Visibility = Visibility.Hidden;
         if (_aramaCts != null)
         {
             _aramaCts.Cancel();
@@ -616,11 +723,7 @@ public partial class AramaPenceresi : Window
             Onizleme.Temizle();
             SekmeSayilariniGuncelle();
             SonucSayisiMetni.Text = "Arama Sonuçları";
-            if (_indekslemeCts == null)
-            {
-                IlerlemeCubugu.Visibility = Visibility.Collapsed;
-                IlerlemeCubugu.IsIndeterminate = false;
-            }
+            AramaCubugu.Visibility = Visibility.Hidden;
             return true;
         }
 
@@ -628,8 +731,7 @@ public partial class AramaPenceresi : Window
         _aramaCts = cts;
         var iptal = cts.Token;
 
-        IlerlemeCubugu.Visibility = Visibility.Visible;
-        IlerlemeCubugu.IsIndeterminate = true;
+        AramaCubugu.Visibility = Visibility.Visible;
 
         try
         {
@@ -703,11 +805,7 @@ public partial class AramaPenceresi : Window
                 _aramaCts = null;
                 _devamEdenAramaSorgusu = null;
                 _devamEdenAramaGorevi = null;
-                if (_indekslemeCts == null)
-                {
-                    IlerlemeCubugu.Visibility = Visibility.Collapsed;
-                    IlerlemeCubugu.IsIndeterminate = false;
-                }
+                AramaCubugu.Visibility = Visibility.Hidden;
             }
         }
     }
@@ -771,6 +869,11 @@ public partial class AramaPenceresi : Window
         {
             TumuBosDurumBaslik.Text = $"“{_sonAramaSorgusu}” için henüz sonuç yok";
             TumuBosDurumAciklama.Text = "Dizin hâlâ hazırlanıyor. Hazırlık bitince aramayı yeniden deneyin.";
+        }
+        else if (_indekslemeDurduruldu)
+        {
+            TumuBosDurumBaslik.Text = $"“{_sonAramaSorgusu}” için sonuç bulunamadı";
+            TumuBosDurumAciklama.Text = "İndeksleme yarıda durdurulduğu için bazı videolarda aranmadı. Yukarıdaki Devam et düğmesiyle tamamlayabilirsiniz.";
         }
         else
         {
@@ -1159,9 +1262,7 @@ public partial class AramaPenceresi : Window
         DurumBilgisi.ToolTip = null;
         if (_indekslemeCts == null)
         {
-            DurumBilgisi.Text = _aramaMotoru.AtlananDersSayisi > 0
-                ? $"{_aramaMotoru.AtlananDersSayisi} ders atlandı"
-                : "Hazır";
+            DurumBilgisi.Text = BostaDurumMetni();
         }
     }
 
@@ -2205,6 +2306,8 @@ public partial class AramaPenceresi : Window
             _indekslemeCts.Cancel();
             _indekslemeCts.Dispose();
             _indekslemeCts = null;
+            _indekslemeDurdurCts?.Dispose();
+            _indekslemeDurdurCts = null;
         }
 
         _dizinKaynagi?.Dispose();

@@ -293,19 +293,33 @@
                 </Grid>
             </Border>
 
-            <!-- İlerleme Göstergesi ve dizin hazırlanırken açıklama -->
+            <!-- Arama sürüyor çizgisi ve indeksleme bilgi şeridi (metinleri kod günceller) -->
             <StackPanel Grid.Row="1" Margin="16,0,16,6">
-                <ProgressBar x:Name="IlerlemeCubugu" Height="3"
-                             Minimum="0" Maximum="100" Value="0"
-                             Visibility="Collapsed"/>
-                <TextBlock x:Name="IndekslemeAciklamasi" Margin="2,6,0,0" FontSize="12" TextWrapping="Wrap"
-                           Foreground="{DynamicResource SolukMetinFircasi}"
-                           Visibility="{Binding Visibility, ElementName=IlerlemeCubugu}">
-                    <Run Text="&#xE895;" FontFamily="{DynamicResource SimgeYaziTipi}" Foreground="{DynamicResource VurguFircasi}"/>
-                    <Run Text=" Dizin hazırlanıyor"/>
-                    <Run Text="{Binding Value, ElementName=IlerlemeCubugu, Mode=OneWay, StringFormat=(%{0:0})}"/>
-                    <Run Text=". Bu sırada bazı sonuçlar henüz görünmeyebilir; arama yapmaya devam edebilirsiniz."/>
-                </TextBlock>
+                <!-- Hidden: arama başlayıp bittikçe sonuçlar aşağı yukarı oynamaz -->
+                <ProgressBar x:Name="AramaCubugu" Height="3" IsIndeterminate="True"
+                             AutomationProperties.Name="Arama sürüyor"
+                             Visibility="Hidden"/>
+                <Border x:Name="IndekslemeSeridi" Visibility="Collapsed" Margin="0,5,0,4" Padding="14,10"
+                        Background="{DynamicResource YuzeyFircasi}"
+                        BorderBrush="{DynamicResource KenarlikFircasi}" BorderThickness="1" CornerRadius="10">
+                    <DockPanel>
+                        <Button x:Name="IndekslemeDugmesi" DockPanel.Dock="Right"
+                                Style="{StaticResource SimgeliDugme}" Tag="&#xE71A;" Content="Durdur"
+                                Margin="16,0,0,0" MinWidth="110" VerticalAlignment="Center"
+                                AutomationProperties.Name="İndekslemeyi durdur"
+                                Click="IndekslemeDugmesi_Click"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock x:Name="IndekslemeBasligi" FontSize="13" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource MetinFircasi}" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="IndekslemeAciklamasi" Margin="0,2,0,0" FontSize="12" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource SolukMetinFircasi}"/>
+                            <ProgressBar x:Name="IlerlemeCubugu" Height="4" Margin="0,8,0,0"
+                                         Minimum="0" Maximum="100" Value="0"
+                                         AutomationProperties.Name="İndeksleme ilerlemesi"
+                                         Visibility="Collapsed"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
             </StackPanel>
 
             <!-- Ana Sekmeler + Önizleme Bölmesi -->

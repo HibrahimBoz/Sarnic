@@ -216,7 +216,9 @@ public sealed class SahteVeriOrtami : IDisposable
 
     public AramaPenceresi AramaPenceresiHazirla(
         DizinKaynagi? ozelDizin = null,
-        MessageBoxYanitlayici? yanitlayici = null)
+        MessageBoxYanitlayici? yanitlayici = null,
+        Func<string, Transkript>? transkriptOkuyucu = null,
+        bool indekslemeyiBekle = true)
     {
         var pencere = new AramaPenceresi(KokKlasor)
         {
@@ -231,9 +233,13 @@ public sealed class SahteVeriOrtami : IDisposable
         }
         motorAlani.SetValue(
             pencere,
-            new MetinAramaMotoru(new IndeksOnbellek(IndeksOnbellekKlasoru), new DuzeltmeDeposu(KokKlasor)));
+            new MetinAramaMotoru(new IndeksOnbellek(IndeksOnbellekKlasoru), new DuzeltmeDeposu(KokKlasor), transkriptOkuyucu));
 
         pencere.Show();
+        if (!indekslemeyiBekle)
+        {
+            return pencere;
+        }
 
         var indeksGorevAlani = typeof(AramaPenceresi).GetField("_indekslemeGorevi", OzelAlan)!;
         DispatcherPompa.Bekle(
