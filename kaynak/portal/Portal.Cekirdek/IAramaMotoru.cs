@@ -11,9 +11,24 @@ public interface IAramaMotoru
     int AtlananDersSayisi { get; }
 
     /// <summary>
-    /// Verilen ders kayıtlarını indeksler.
+    /// Konuşmaları şu an aranabilen ders sayısı.
     /// </summary>
-    Task IndeksleAsync(IEnumerable<DersKaydi> dersler, IProgress<int>? ilerleme = null, CancellationToken iptal = default);
+    int AranabilirDersSayisi { get; }
+
+    /// <summary>
+    /// Son indeksleme, bütün dersler okunmadan durdurulduysa true.
+    /// </summary>
+    bool YarimKaldi { get; }
+
+    /// <summary>
+    /// Verilen ders kayıtlarını indeksler. <paramref name="iptal"/> o ana kadarki işi atar ve istisna
+    /// fırlatır; <paramref name="durdur"/> okunan dersleri aranabilir bırakıp olağan biçimde döner.
+    /// </summary>
+    Task IndeksleAsync(
+        IEnumerable<DersKaydi> dersler,
+        IProgress<int>? ilerleme = null,
+        CancellationToken iptal = default,
+        CancellationToken durdur = default);
 
     /// <summary>
     /// Sorgu ifadesine göre indekslenmiş segmentlerde arama yapar.
