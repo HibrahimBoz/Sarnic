@@ -573,7 +573,7 @@ public partial class YonetimPenceresi : Window
             return;
         }
         // Kapalı bir sunucu saniyelerce bekletebilir; pencere donmasın.
-        string? klasor = await Task.Run(() => Directory.Exists(aday) ? aday : Path.GetDirectoryName(aday) is string ust && Directory.Exists(ust) ? ust : null);
+        string? klasor = await Task.Run(() => Directory.Exists(aday) ? aday : System.IO.Path.GetDirectoryName(aday) is string ust && Directory.Exists(ust) ? ust : null);
         if (_kapandi)
         {
             return;
