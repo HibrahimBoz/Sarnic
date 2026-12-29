@@ -38,6 +38,7 @@ function Tikla($e) {
   $ps = New-Object System.Diagnostics.ProcessStartInfo
   $d = $null
   if ($e.TryGetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern, [ref]$d)) { $d.Invoke() }
+  elseif ($e.TryGetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern, [ref]$d)) { $d.Select() }
   else { $e.GetCurrentPattern([System.Windows.Automation.TogglePattern]::Pattern).Toggle() }
 }
 function Yaz($e, $m) { $e.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue($m) }
@@ -85,6 +86,7 @@ $p.Kill(); $p.WaitForExit()
 
 '== 3. Bozuk paket ayari: Ayarlar uyarisi'
 $paket = Join-Path (Split-Path $Exe) 'ayar.json'
+[System.IO.File]::WriteAllText($kullanici, '{"kok":"C:\\Ornek\\Dersler","dizin":"C:\\Ornek\\Dersler\\_ozel","tema":"koyu"}')
 $oz = [System.IO.File]::ReadAllText($paket)
 [System.IO.File]::WriteAllText($paket, '{"kok":"","dizn":"C:\\x","kurum":5}')
 $p = Start-Process $Exe -PassThru
