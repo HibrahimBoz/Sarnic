@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Style="{StaticResource PortalPencere}"
         Title="Sarnıç — Atölye Yönetimi"
-        Width="1100" Height="720" MinWidth="860" MinHeight="520"
+        Width="1100" Height="720" MinWidth="860" MinHeight="580"
         WindowStartupLocation="CenterOwner"
         PreviewKeyDown="Pencere_PreviewKeyDown">
     <Grid Margin="14">
@@ -11,8 +11,8 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*" MinHeight="90"/>
-            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*" MinHeight="80"/>
+            <RowDefinition x:Name="CiktiSatiri" Height="Auto"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
@@ -217,7 +217,7 @@
             </StackPanel>
         </Grid>
 
-        <Border x:Name="CiktiPaneli" Grid.Row="4" Height="190" Background="{DynamicResource YuzeyFircasi}"
+        <Border x:Name="CiktiPaneli" Grid.Row="4" Background="{DynamicResource YuzeyFircasi}"
                 BorderBrush="{DynamicResource KenarlikFircasi}" BorderThickness="1" CornerRadius="10"
                 Padding="10,8" Margin="0,10,0,0" Visibility="Collapsed">
             <DockPanel>

@@ -182,8 +182,7 @@ public partial class YonetimPenceresi : Window
                 {
                     _turler.RemoveAt(_turler.Count - 1);
                 }
-                CiktiDugmesi.IsChecked = false;
-                CiktiPaneli.Visibility = Visibility.Collapsed;
+                CiktiPaneliniGoster(false);
             }
             CiktiDugmesi.Visibility = yeniServis ? Visibility.Visible : Visibility.Collapsed;
         }
@@ -489,9 +488,20 @@ public partial class YonetimPenceresi : Window
         }
     }
 
+    /// <summary>Panel açıkken tabloyla alanı yarı yarıya paylaşır; küçük pencerede alttaki düğmeler görünür kalır.</summary>
+    private void CiktiPaneliniGoster(bool goster)
+    {
+        CiktiDugmesi.IsChecked = goster;
+        CiktiPaneli.Visibility = goster ? Visibility.Visible : Visibility.Collapsed;
+        CiktiSatiri.Height = goster ? new GridLength(1, GridUnitType.Star) : GridLength.Auto;
+    }
+
+    private static string CiktiBasligiMetni(IsSatiri satir) =>
+        $"İş {satir.Id} — {satir.TurMetni}, {satir.DurumMetni.ToLower(CultureInfo.GetCultureInfo("tr-TR"))}";
+
     private void Cikti_Click(object sender, RoutedEventArgs e)
     {
-        CiktiPaneli.Visibility = CiktiDugmesi.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        CiktiPaneliniGoster(CiktiDugmesi.IsChecked == true);
         _gosterilenCikti = null;
         _ = CiktiyiYenileAsync();
     }
@@ -511,6 +521,10 @@ public partial class YonetimPenceresi : Window
             return;
         }
         string anahtar = $"{satir.Id}|{satir.Durum}|{satir.Baslama}|{satir.CikisKodu}|{satir.SonSatir}";
+        if (_gosterilenCikti?.StartsWith(satir.Id + "|", StringComparison.Ordinal) == true)
+        {
+            CiktiBasligi.Text = CiktiBasligiMetni(satir);
+        }
         if (anahtar == _gosterilenCikti)
         {
             return;
@@ -529,7 +543,8 @@ public partial class YonetimPenceresi : Window
             bool ayniIs = _gosterilenCikti?.StartsWith(satir.Id + "|", StringComparison.Ordinal) == true;
             bool sonda = !ayniIs || CiktiKutusu.VerticalOffset + CiktiKutusu.ViewportHeight >= CiktiKutusu.ExtentHeight - 20;
             double konum = CiktiKutusu.VerticalOffset;
-            CiktiBasligi.Text = $"İş {satir.Id} — {satir.TurMetni}, {satir.DurumMetni.ToLower(CultureInfo.GetCultureInfo("tr-TR"))}";
+            // İstek sürerken tablo yenilenmiş olabilir; başlık işin son durumunu yazar.
+            CiktiBasligi.Text = CiktiBasligiMetni(IsTablosu.SelectedItem is IsSatiri son && son.Id == satir.Id ? son : satir);
             CiktiKutusu.Text = string.IsNullOrEmpty(sonuc.Metin) ? sonuc.Mesaj : sonuc.Metin;
             if (sonda)
             {

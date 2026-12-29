@@ -179,6 +179,17 @@ public sealed class YonetimPenceresiTestleri(WpfOturumuFixture oturum)
             DispatcherPompa.Bekle(() => pencere.SonucMetni.Text.StartsWith("Klasör bulunamadı", StringComparison.Ordinal), yanitlayici: yanitlayici);
             Assert.Empty(acilanlar);
 
+            // En küçük pencerede bütün paneller açıkken alttaki düğmeler görünür kalmalı
+            pencere.TurKutusu.SelectedIndex = 0;
+            pencere.Width = pencere.MinWidth;
+            pencere.Height = pencere.MinHeight;
+            DispatcherPompa.OlaylariIsle();
+            Assert.Equal(Visibility.Visible, pencere.CiktiPaneli.Visibility);
+            Assert.Equal(Visibility.Visible, pencere.DuzenliPaneli.Visibility);
+            Assert.True(pencere.TemizleDugmesi.TranslatePoint(new Point(0, pencere.TemizleDugmesi.ActualHeight), pencere).Y <= pencere.ActualHeight,
+                "Alt düğmeler pencerenin dışında kaldı.");
+            Goruntule(pencere, "3_en_kucuk");
+
             // Düzenli dizinlemeyi kaldır
             var kaldir = GirdiYardimcisi.AltOgeBul<Button>(pencere.DuzenliListesi);
             Assert.NotNull(kaldir);
@@ -187,11 +198,8 @@ public sealed class YonetimPenceresiTestleri(WpfOturumuFixture oturum)
             Assert.Empty(atolye.Kuyruk.Duzenliler());
 
             TemaYoneticisi.Uygula(KokYapilandirma.TemaAcik);
-            pencere.TurKutusu.SelectedIndex = 0;
-            pencere.Width = pencere.MinWidth;
-            pencere.Height = pencere.MinHeight;
             DispatcherPompa.OlaylariIsle();
-            Goruntule(pencere, "3_acik_tema_en_kucuk");
+            Goruntule(pencere, "5_acik_tema");
             TemaYoneticisi.Uygula(KokYapilandirma.TemaKoyu);
             yanitlayici.BeklenmeyenYokDogrula();
         });
