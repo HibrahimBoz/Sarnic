@@ -10,8 +10,9 @@ public static class Tarayici
 
     /// <summary>
     /// Kök klasör altındaki yeni ve eski çıktı klasörlerini bulur ve ders kayıtlarını listeler.
+    /// İptal edilirse bir sonraki klasöre geçmeden istisna fırlatır.
     /// </summary>
-    public static IReadOnlyList<DersKaydi> Tara(string kokKlasor)
+    public static IReadOnlyList<DersKaydi> Tara(string kokKlasor, CancellationToken iptal = default)
     {
         var sonuclar = new List<DersKaydi>();
         if (string.IsNullOrWhiteSpace(kokKlasor) || !Directory.Exists(kokKlasor))
@@ -19,12 +20,14 @@ public static class Tarayici
             return sonuclar;
         }
 
-        KlasorDolas(kokKlasor, sonuclar);
+        KlasorDolas(kokKlasor, sonuclar, iptal);
         return sonuclar;
     }
 
-    private static void KlasorDolas(string mevcutDizin, List<DersKaydi> sonuclar)
+    private static void KlasorDolas(string mevcutDizin, List<DersKaydi> sonuclar, CancellationToken iptal)
     {
+        iptal.ThrowIfCancellationRequested();
+
         try
         {
             var dirInfo = new DirectoryInfo(mevcutDizin);
@@ -46,10 +49,10 @@ public static class Tarayici
 
             foreach (var alt in altDizinler)
             {
-                KlasorDolas(alt, sonuclar);
+                KlasorDolas(alt, sonuclar, iptal);
             }
         }
-        catch (Exception)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
             // Bozuk veya erişim engeli olan klasörü atla
         }

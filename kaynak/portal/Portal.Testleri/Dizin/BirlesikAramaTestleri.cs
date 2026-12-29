@@ -13,8 +13,14 @@ public class BirlesikAramaTestleri
     {
         public string? SonSorgu { get; private set; }
         public int AtlananDersSayisi => 0;
+        public int AranabilirDersSayisi => 0;
+        public bool YarimKaldi => false;
 
-        public Task IndeksleAsync(IEnumerable<DersKaydi> dersler, IProgress<int>? ilerleme = null, CancellationToken iptal = default)
+        public Task IndeksleAsync(
+            IEnumerable<DersKaydi> dersler,
+            IProgress<int>? ilerleme = null,
+            CancellationToken iptal = default,
+            CancellationToken durdur = default)
             => Task.CompletedTask;
 
         public IReadOnlyList<AramaSonucu> Ara(string sorgu, int en_fazla = 50)
@@ -184,8 +190,14 @@ public class BirlesikAramaTestleri
     private sealed class HataliVideoAramaMotoru : IAramaMotoru
     {
         public int AtlananDersSayisi => 0;
+        public int AranabilirDersSayisi => 0;
+        public bool YarimKaldi => false;
 
-        public Task IndeksleAsync(IEnumerable<DersKaydi> dersler, IProgress<int>? ilerleme = null, CancellationToken iptal = default)
+        public Task IndeksleAsync(
+            IEnumerable<DersKaydi> dersler,
+            IProgress<int>? ilerleme = null,
+            CancellationToken iptal = default,
+            CancellationToken durdur = default)
             => Task.CompletedTask;
 
         public IReadOnlyList<AramaSonucu> Ara(string sorgu, int en_fazla = 50)

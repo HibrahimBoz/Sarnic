@@ -564,6 +564,96 @@ public class MetinAramaMotoruTestleri : IDisposable
     }
 
     [Fact]
+    public async Task Durdur_OkunanDerslerAranabilirKalir_DevamEdinceYalnizKalanlarDisktenOkunur()
+    {
+        var onbellek = new IndeksOnbellek(Path.Combine(_geciciKlasor, "durdur_onbellek.json"));
+        var dersler = Enumerable.Range(0, 6).Select(i => OrnekDersUret($"ders{i}", _geciciKlasor)).ToList();
+        using var durdur = new CancellationTokenSource();
+        int okunan = 0;
+
+        using var motor = new MetinAramaMotoru(onbellek, transkriptOkuyucu: yol =>
+        {
+            string ad = Path.GetFileNameWithoutExtension(yol);
+            if (Interlocked.Increment(ref okunan) == 2)
+            {
+                durdur.Cancel();
+            }
+
+            return new Transkript { Ad = ad, Segmentler = new List<Segment> { new(0, 0, 1, $"konu {ad}") } };
+        });
+
+        var yuzdeler = new List<int>();
+        await motor.IndeksleAsync(dersler, new AninIlerleme(yuzdeler.Add), durdur: durdur.Token);
+
+        Assert.True(motor.YarimKaldi);
+        Assert.Equal(2, okunan);
+        Assert.Equal(2, motor.AranabilirDersSayisi);
+        Assert.Single(motor.Ara("ders1"));
+        Assert.Empty(motor.Ara("ders4"));
+        Assert.DoesNotContain(100, yuzdeler);
+
+        await motor.IndeksleAsync(dersler);
+
+        Assert.False(motor.YarimKaldi);
+        Assert.Equal(4, motor.DiskOkumaSayisi);
+        Assert.Equal(6, okunan);
+        Assert.Equal(6, motor.AranabilirDersSayisi);
+        Assert.Single(motor.Ara("ders4"));
+    }
+
+    [Fact]
+    public async Task Durdur_DahaOnceAranabilenDersiVeOnbellekKaydiniDusurmez()
+    {
+        var onbellek = new IndeksOnbellek(Path.Combine(_geciciKlasor, "durdur_koru_onbellek.json"));
+        var dersler = Enumerable.Range(0, 3).Select(i => OrnekDersUret($"ders{i}", _geciciKlasor)).ToList();
+        Func<string, Transkript> oku = yol => new Transkript
+        {
+            Ad = Path.GetFileNameWithoutExtension(yol),
+            Segmentler = new List<Segment> { new(0, 0, 1, $"konu {Path.GetFileNameWithoutExtension(yol)}") }
+        };
+
+        using var motor = new MetinAramaMotoru(onbellek, transkriptOkuyucu: oku);
+        await motor.IndeksleAsync(dersler);
+
+        using var durdur = new CancellationTokenSource();
+        durdur.Cancel();
+        await motor.IndeksleAsync(dersler, durdur: durdur.Token);
+
+        Assert.True(motor.YarimKaldi);
+        Assert.Equal(3, motor.AranabilirDersSayisi);
+        Assert.Single(motor.Ara("ders2"));
+
+        // Yeni oturum: önbellek eksilmediği için hiçbir ders diskten okunmaz
+        using var yeniMotor = new MetinAramaMotoru(onbellek, transkriptOkuyucu: oku);
+        await yeniMotor.IndeksleAsync(dersler);
+        Assert.Equal(0, yeniMotor.DiskOkumaSayisi);
+        Assert.Equal(3, yeniMotor.AranabilirDersSayisi);
+    }
+
+    [Fact]
+    public async Task Durdur_HicDersOkunmadanVeOnbellekYokken_BosOnbellekYazmaz()
+    {
+        string onbellekYolu = Path.Combine(_geciciKlasor, "durdur_bos_onbellek.json");
+        using var motor = new MetinAramaMotoru(
+            new IndeksOnbellek(onbellekYolu),
+            transkriptOkuyucu: _ => throw new InvalidOperationException("okunmamalı"));
+        using var durdur = new CancellationTokenSource();
+        durdur.Cancel();
+
+        await motor.IndeksleAsync(new[] { OrnekDersUret("ders", _geciciKlasor) }, durdur: durdur.Token);
+
+        Assert.True(motor.YarimKaldi);
+        Assert.Equal(0, motor.AranabilirDersSayisi);
+        Assert.False(File.Exists(onbellekYolu));
+    }
+
+    /// <summary>Bildirimi iş parçacığı değiştirmeden ileten ilerleme alıcısı.</summary>
+    private sealed class AninIlerleme(Action<int> bildir) : IProgress<int>
+    {
+        public void Report(int value) => bildir(value);
+    }
+
+    [Fact]
     public async Task IndeksleAsync_TranskriptOkumaHatasi_IstisnaFirlatirVeOnbellegeYazmaz()
     {
         string onbellekYolu = Path.Combine(_geciciKlasor, "okuma_hata_onbellek.json");
@@ -630,12 +720,9 @@ public class MetinAramaMotoruTestleri : IDisposable
         });
 
         var ilerlemeler = new List<int>();
-        var progress = new Progress<int>(v => ilerlemeler.Add(v));
 
-        await motor.IndeksleAsync(dersler, progress);
-
-        // Kısa bir bekleme (Progress<int> arka planda tetiklenebilir)
-        await Task.Delay(50);
+        // Progress<int> bildirimleri iş parçacığı havuzunda sıra değiştirebildiği için anında iletilir
+        await motor.IndeksleAsync(dersler, new AninIlerleme(ilerlemeler.Add));
 
         Assert.NotEmpty(ilerlemeler);
         Assert.Equal(100, ilerlemeler[^1]);
