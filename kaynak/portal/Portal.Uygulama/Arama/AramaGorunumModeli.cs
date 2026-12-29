@@ -421,7 +421,7 @@ public sealed partial class AramaGorunumModeli : INotifyPropertyChanged, IDispos
             BosDurum = new AramaBosDurumu(
                 "\uE721",
                 $"“{SonSorgu}” için henüz sonuç yok",
-                "Dizin hâlâ hazırlanıyor. Hazırlık bitince aramayı yeniden deneyin.");
+                "Videolar hâlâ indeksleniyor. Bitince sonuçlar kendiliğinden yenilenir.");
         }
         else if (_indekslemeDurduruldu)
         {
