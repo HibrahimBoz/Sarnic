@@ -3,7 +3,7 @@ on:
   push:
     branches: ['claude/gunluk-goruntu']
 permissions:
-  contents: read
+  contents: write
 jobs:
   goruntu:
     runs-on: windows-latest
@@ -20,10 +20,17 @@ jobs:
       - shell: powershell
         run: |
           $exe = (Get-ChildItem -Recurse kaynak/portal/Portal.Uygulama/bin/Release -Filter Sarnic.exe | Select-Object -First 1).FullName
-          powershell -ExecutionPolicy Bypass -File .github/goruntu/goruntu.ps1 -Exe $exe -Cikis "$pwd\goruntu"
-      - uses: actions/upload-artifact@v6
-        if: always()
-        with:
-          name: goruntu
-          path: goruntu
-          retention-days: 3
+          powershell -ExecutionPolicy Bypass -File .github/goruntu/goruntu.ps1 -Exe $exe -Cikis "$pwd\goruntu" *>&1 | Tee-Object -FilePath cikti.txt
+          $kod = $LASTEXITCODE
+          Copy-Item cikti.txt goruntu\cikti.txt
+          exit $kod
+      - if: always()
+        shell: bash
+        run: |
+          cd goruntu
+          git init -q -b claude/gunluk-goruntu-cikti
+          git add -A
+          git -c user.name=ci -c user.email=ci@example.com commit -qm "gecici goruntuler"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push -qf "https://github.com/$GITHUB_REPOSITORY" claude/gunluk-goruntu-cikti
+        env:
+          GH_TOKEN: ${{ github.token }}
