@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Style="{StaticResource PortalDiyalog}"
         Title="Ayarlar"
-        Width="640"
+        Width="720"
         SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         ShowInTaskbar="False"
@@ -247,21 +247,18 @@
                             Content="Değiştir…" Width="124" Height="32" Padding="12,0"
                             ToolTip="Başka bir dizin klasörü seçer"
                             Click="DizinDegistirDugmesi_Click"/>
-                    <TextBox x:Name="DizinYoluKutusu" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2"
-                             Style="{StaticResource YolMetni}" Margin="0,8,0,0"
+                    <TextBox x:Name="DizinYoluKutusu" Grid.Row="1" Grid.Column="1"
+                             Style="{StaticResource YolMetni}" Margin="0,8,8,0"
                              AutomationProperties.Name="Dizin klasörü yolu"/>
-                    <StackPanel Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" Orientation="Horizontal"
-                                HorizontalAlignment="Right" Margin="0,8,0,0">
-                        <Button x:Name="DizinSifirlaDugmesi" Content="Varsayılanı kullan"
-                                Height="32" Padding="12,0" Margin="0,0,8,0" Visibility="Collapsed"
-                                ToolTip="Seçiminizi kaldırır; paket ayarındaki ya da kök klasörün içindeki dizin kullanılır"
-                                Click="DizinSifirlaDugmesi_Click"/>
-                        <Button x:Name="DizinAcDugmesi"
-                                Style="{StaticResource SimgeliDugme}" Tag="&#xE838;"
-                                Content="Klasörü aç" Width="124" Height="32" Padding="12,0"
-                                ToolTip="Dizin klasörünü Dosya Gezgini'nde açar"
-                                Click="DizinAcDugmesi_Click"/>
-                    </StackPanel>
+                    <Button x:Name="DizinAcDugmesi" Grid.Row="1" Grid.Column="2" Margin="0,8,0,0"
+                            Style="{StaticResource SimgeliDugme}" Tag="&#xE838;"
+                            Content="Klasörü aç" Width="124" Height="32" Padding="12,0"
+                            ToolTip="Dizin klasörünü Dosya Gezgini'nde açar"
+                            Click="DizinAcDugmesi_Click"/>
+                    <Button x:Name="DizinSifirlaDugmesi" Grid.Row="2" Grid.Column="1" Content="Varsayılan dizine dön"
+                            HorizontalAlignment="Left" Height="30" Padding="12,0" Margin="0,8,0,0" Visibility="Collapsed"
+                            ToolTip="Seçiminizi kaldırır; paket ayarındaki ya da kök klasörün içindeki dizin kullanılır"
+                            Click="DizinSifirlaDugmesi_Click"/>
                 </Grid>
             </StackPanel>
         </Border>
@@ -285,13 +282,13 @@
                     <TextBlock Text="Bir sorun olursa tanı paketini oluşturup destek kişisine verin. İçindekileri önce siz görürsünüz."
                                Style="{StaticResource AyarAciklamasi}"/>
                 </StackPanel>
-                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="TaniPaketiDugmesi"
                             Style="{StaticResource SimgeliDugme}" Tag="&#xE7B8;"
                             Content="Tanı paketi…" Width="124" Height="32" Padding="8,0"
                             ToolTip="Günlük, sistem ve ayar bilgisini gösterir ve zip olarak kaydeder"
                             Click="TaniPaketiDugmesi_Click"/>
-                    <Button x:Name="GunlukAcDugmesi" Margin="0,6,0,0"
+                    <Button x:Name="GunlukAcDugmesi" Margin="8,0,0,0"
                             Style="{StaticResource SimgeliDugme}" Tag="&#xE838;"
                             Content="Günlükler" Width="124" Height="32" Padding="8,0"
                             ToolTip="Günlük klasörünü Dosya Gezgini'nde açar"

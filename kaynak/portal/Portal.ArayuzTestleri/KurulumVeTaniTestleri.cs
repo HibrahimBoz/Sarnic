@@ -181,7 +181,7 @@ public sealed class KurulumVeTaniTestleri : IDisposable
                 GirdiYardimcisi.DugmeyeTikla(p.IleriDugmesi);
 
                 donecek = depo;
-                GirdiYardimcisi.DugmeyeTikla(p.BaskaKlasorDugmesi);
+                p.BaskaKlasorDugmesi.IsChecked = true;
                 DispatcherPompa.OlaylariIsle();
                 Assert.False(p.IleriDugmesi.IsEnabled);
                 GirdiYardimcisi.DugmeyeTikla(p.DizinGozatDugmesi);
