@@ -1,0 +1,39 @@
+# Geçici: claude/atolye-sinama dalıyla birlikte silinecek.
+name: Atölye penceresi sınaması
+on:
+  push:
+    branches: [claude/atolye-sinama]
+permissions:
+  contents: read
+jobs:
+  arayuz:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      SARNIC_GORUNTU_KLASORU: ${{ github.workspace }}\goruntu
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - run: dotnet build kaynak/portal/Portal.sln -c Release
+      - run: dotnet test kaynak/portal/Portal.Testleri -c Release --no-build
+      - if: ${{ !cancelled() }}
+        run: dotnet test kaynak/portal/Portal.ArayuzTestleri -c Release --no-build --blame-hang-timeout 5m
+      - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
+        with:
+          name: goruntu
+          path: goruntu
+          if-no-files-found: ignore
+          retention-days: 1
+  uyum:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 8.0.x
+      - shell: pwsh
+        run: ./sinama/uyum.ps1
