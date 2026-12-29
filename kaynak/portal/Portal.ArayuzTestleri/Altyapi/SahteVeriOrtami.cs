@@ -2,7 +2,6 @@ using System.Reflection;
 using System.Text;
 using System.Text.Json;
 using System.Windows;
-using System.Windows.Threading;
 using Microsoft.Data.Sqlite;
 using Portal.Cekirdek;
 using Portal.Cekirdek.Dizin;
@@ -226,13 +225,7 @@ public sealed class SahteVeriOrtami : IDisposable
         };
 
         // Test indeks önbelleğini %LOCALAPPDATA% yerine geçici klasörde tut
-        var motorAlani = typeof(AramaPenceresi).GetField("_aramaMotoru", OzelAlan)!;
-        if (motorAlani.GetValue(pencere) is IDisposable eskiMotor)
-        {
-            eskiMotor.Dispose();
-        }
-        motorAlani.SetValue(
-            pencere,
+        pencere.Model.MotoruDegistir(
             new MetinAramaMotoru(new IndeksOnbellek(IndeksOnbellekKlasoru), new DuzeltmeDeposu(KokKlasor), transkriptOkuyucu));
 
         pencere.Show();
@@ -241,23 +234,12 @@ public sealed class SahteVeriOrtami : IDisposable
             return pencere;
         }
 
-        var indeksGorevAlani = typeof(AramaPenceresi).GetField("_indekslemeGorevi", OzelAlan)!;
         DispatcherPompa.Bekle(
             () =>
             {
-                if (!pencere.IsLoaded || pencere.IlerlemeCubugu.Visibility != Visibility.Collapsed)
-                {
-                    return false;
-                }
-
-                string durum = pencere.DurumBilgisi.Text;
-                if (durum.StartsWith("Dersler taranıyor", StringComparison.Ordinal) ||
-                    durum.StartsWith("İndeksleniyor", StringComparison.Ordinal))
-                {
-                    return false;
-                }
-
-                if (indeksGorevAlani.GetValue(pencere) is Task g && !g.IsCompleted)
+                if (!pencere.IsLoaded ||
+                    pencere.Model.IndekslemeSuruyor ||
+                    pencere.Model.DurumMetni.StartsWith("Dersler taranıyor", StringComparison.Ordinal))
                 {
                     return false;
                 }
@@ -270,38 +252,18 @@ public sealed class SahteVeriOrtami : IDisposable
 
         if (ozelDizin != null)
         {
-            DizinKaynaginiAta(pencere, ozelDizin);
+            pencere.Model.DiziniDegistir(ozelDizin);
         }
 
         pencere.UpdateLayout();
         return pencere;
     }
 
-    public static void DizinKaynaginiAta(AramaPenceresi pencere, DizinKaynagi kaynak)
-    {
-        var alan = typeof(AramaPenceresi).GetField("_dizinKaynagi", OzelAlan)!;
-        if (alan.GetValue(pencere) is DizinKaynagi eski && !ReferenceEquals(eski, kaynak))
-        {
-            eski.Dispose();
-        }
-        alan.SetValue(pencere, kaynak);
-        typeof(AramaPenceresi).GetMethod("DizinDurumunuGuncelle", OzelAlan)!.Invoke(pencere, null);
-    }
+    public static bool AramaSuruyorMu(AramaPenceresi pencere) => pencere.Model.AramaBekliyor;
 
-    public static bool AramaSuruyorMu(AramaPenceresi pencere)
-    {
-        var zamanlayici = (DispatcherTimer)typeof(AramaPenceresi).GetField("_aramaZamanlayici", OzelAlan)!.GetValue(pencere)!;
-        var cts = typeof(AramaPenceresi).GetField("_aramaCts", OzelAlan)!.GetValue(pencere);
-        var gorev = typeof(AramaPenceresi).GetField("_devamEdenAramaGorevi", OzelAlan)!.GetValue(pencere);
-        bool enterBekliyor = (bool)typeof(AramaPenceresi).GetField("_enterAcmaBekliyor", OzelAlan)!.GetValue(pencere)!;
-        return zamanlayici.IsEnabled || cts != null || gorev != null || enterBekliyor;
-    }
+    public static string SonAramaSorgusu(AramaPenceresi pencere) => pencere.Model.SonSorgu;
 
-    public static string SonAramaSorgusu(AramaPenceresi pencere) =>
-        (string)typeof(AramaPenceresi).GetField("_sonAramaSorgusu", OzelAlan)!.GetValue(pencere)!;
-
-    public static bool SonAramaHataVarMi(AramaPenceresi pencere) =>
-        (bool)typeof(AramaPenceresi).GetField("_sonAramaHataVar", OzelAlan)!.GetValue(pencere)!;
+    public static bool SonAramaHataVarMi(AramaPenceresi pencere) => pencere.Model.HataVar;
 
     public static void ParolaDogrulanmisYap(OynaticiPenceresi pencere)
     {
