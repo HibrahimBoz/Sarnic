@@ -113,6 +113,34 @@ public class MetinAramaMotoru : IAramaMotoru, IDisposable
     /// <summary>Son indekslemede atlanan ders sayısı.</summary>
     public int AtlananDersSayisi => AtlananDersler.Count;
 
+    /// <summary>Son indeksleme, bütün dersler okunmadan durdurulduysa true.</summary>
+    public bool YarimKaldi { get; private set; }
+
+    /// <summary>Konuşmaları şu an aranabilen ders sayısı.</summary>
+    public int AranabilirDersSayisi
+    {
+        get
+        {
+            try
+            {
+                _kilit.EnterReadLock();
+            }
+            catch (ObjectDisposedException)
+            {
+                return 0;
+            }
+
+            try
+            {
+                return _dersSegmentleri.Count;
+            }
+            finally
+            {
+                _kilit.ExitReadLock();
+            }
+        }
+    }
+
     public MetinAramaMotoru(
         IndeksOnbellek? onbellek = null,
         DuzeltmeDeposu? duzeltmeDeposu = null,
@@ -125,8 +153,14 @@ public class MetinAramaMotoru : IAramaMotoru, IDisposable
 
     /// <summary>
     /// Verilen ders kayıtlarını indeksler. Değişmeyen dersler önbellekten, değişenler diskten yüklenir.
+    /// <paramref name="iptal"/> o ana kadarki işi atar. <paramref name="durdur"/> ise elindeki dersi bitirip
+    /// döner: okunan dersler aranabilir kalır ve önbelleğe yazılır, sonraki indeksleme kaldığı yerden sürer.
     /// </summary>
-    public async Task IndeksleAsync(IEnumerable<DersKaydi> dersler, IProgress<int>? ilerleme = null, CancellationToken iptal = default)
+    public async Task IndeksleAsync(
+        IEnumerable<DersKaydi> dersler,
+        IProgress<int>? ilerleme = null,
+        CancellationToken iptal = default,
+        CancellationToken durdur = default)
     {
         iptal.ThrowIfCancellationRequested();
 
@@ -134,6 +168,7 @@ public class MetinAramaMotoru : IAramaMotoru, IDisposable
         DiskOkumaSayisi = 0;
         var atlanan = new List<AtlananDers>();
         AtlananDersler = atlanan;
+        YarimKaldi = false;
 
         if (dersListesi.Count == 0)
         {
@@ -187,6 +222,7 @@ public class MetinAramaMotoru : IAramaMotoru, IDisposable
 
             var yeniOnbellek = new OnbellekVerisi();
             var geciciDersler = new Dictionary<string, List<IndeksliSegment>>(StringComparer.OrdinalIgnoreCase);
+            int okunan = dersListesi.Count;
 
             for (int i = 0; i < dersListesi.Count; i++)
             {
@@ -194,6 +230,12 @@ public class MetinAramaMotoru : IAramaMotoru, IDisposable
                 if (_disposed)
                 {
                     return;
+                }
+
+                if (durdur.IsCancellationRequested)
+                {
+                    okunan = i;
+                    break;
                 }
 
                 var ders = dersListesi[i];
@@ -263,6 +305,12 @@ public class MetinAramaMotoru : IAramaMotoru, IDisposable
                 return;
             }
 
+            bool yarimKaldi = okunan < dersListesi.Count;
+            if (yarimKaldi)
+            {
+                SirasiGelmeyenleriKoru(dersListesi.Skip(okunan), onbellekVeri, geciciDersler, yeniOnbellek);
+            }
+
             // İndeksleme sırasında gelen DersiYenile güncellemelerini önbelleğe ve listeye aktar
             lock (_indekslemeOturumKilidi)
             {
@@ -276,7 +324,7 @@ public class MetinAramaMotoru : IAramaMotoru, IDisposable
                 }
             }
 
-            if (_onbellek != null && (yeniOnbellek.Dersler.Count > 0 || atlanan.Count == 0))
+            if (_onbellek != null && (yeniOnbellek.Dersler.Count > 0 || (atlanan.Count == 0 && !yarimKaldi)))
             {
                 try
                 {
@@ -325,13 +373,18 @@ public class MetinAramaMotoru : IAramaMotoru, IDisposable
                     _dersSegmentleri[kvp.Key] = kvp.Value;
                 }
                 _tumSegmentler = _dersSegmentleri.Values.SelectMany(x => x).ToArray();
+                YarimKaldi = yarimKaldi;
             }
             finally
             {
                 _kilit.ExitWriteLock();
             }
 
-            ilerleme?.Report(100);
+            if (!yarimKaldi)
+            {
+                ilerleme?.Report(100);
+            }
+
             await Task.CompletedTask;
         }
         finally
@@ -344,6 +397,49 @@ public class MetinAramaMotoru : IAramaMotoru, IDisposable
                     _indekslemeSirasindaGuncellenenler.Clear();
                 }
             }
+        }
+    }
+
+    /// <summary>
+    /// Durdurulan indekslemede sırası gelmeyen derslerin eski segmentlerini ve önbellek kayıtlarını taşır;
+    /// durdurmak daha önce aranabilen bir dersi aramadan düşürmez.
+    /// </summary>
+    private void SirasiGelmeyenleriKoru(
+        IEnumerable<DersKaydi> kalanlar,
+        OnbellekVerisi? eskiOnbellek,
+        Dictionary<string, List<IndeksliSegment>> geciciDersler,
+        OnbellekVerisi yeniOnbellek)
+    {
+        try
+        {
+            _kilit.EnterReadLock();
+        }
+        catch (ObjectDisposedException)
+        {
+            return;
+        }
+
+        try
+        {
+            foreach (var ders in kalanlar)
+            {
+                string anahtar = ders.IndeksAnahtari;
+                if (_dersSegmentleri.TryGetValue(anahtar, out var segmentler))
+                {
+                    geciciDersler[anahtar] = segmentler;
+                }
+
+                if (eskiOnbellek != null &&
+                    eskiOnbellek.Dersler.TryGetValue(anahtar, out var eskiKayit) &&
+                    eskiKayit != null)
+                {
+                    yeniOnbellek.Dersler[anahtar] = eskiKayit;
+                }
+            }
+        }
+        finally
+        {
+            _kilit.ExitReadLock();
         }
     }
 

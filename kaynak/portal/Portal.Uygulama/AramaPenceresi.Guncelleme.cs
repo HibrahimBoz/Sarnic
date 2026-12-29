@@ -121,9 +121,10 @@ public partial class AramaPenceresi
         {
             // Pencere kapanınca döngü normal şekilde durur
         }
-        catch
+        catch (Exception ex)
         {
-            // Denetimdeki her hata sessiz kalır
+            // Denetimdeki hata kullanıcıya gösterilmez, yalnız günlüğe yazılır
+            Gunluk.Uyari("Güncelleme", "Güncelleme denetimi başarısız", ex);
         }
     }
 

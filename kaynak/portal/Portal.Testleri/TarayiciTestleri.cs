@@ -170,6 +170,16 @@ public class TarayiciTestleri : IDisposable
     }
 
     [Fact]
+    public void Tara_IptalEdilince_KlasorHatasiSanipYutmaz()
+    {
+        Directory.CreateDirectory(Path.Combine(_geciciKokKlasor, "a", "b"));
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        Assert.ThrowsAny<OperationCanceledException>(() => Tarayici.Tara(_geciciKokKlasor, cts.Token));
+    }
+
+    [Fact]
     public void Tara_OlmayanKokKlasor_BosListeDondurur()
     {
         string olmayan = Path.Combine(_geciciKokKlasor, "olmayan_klasor_123");
