@@ -1,6 +1,10 @@
 namespace Portal.Uygulama;
 
 using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -24,24 +28,45 @@ public partial class YonetimPenceresi : Window
     private IYonetimBaglantisi? _baglanti;
     private bool _yenileniyor;
     private bool _kapandi;
+    private readonly ObservableCollection<Tur> _turler = new();
+    private List<DuzenliSatiri> _duzenliler = new();
+    private bool _yeniServis;
+    private string? _atolyeMakinesi;
+    private string? _gosterilenCikti;
+    private bool _ciktiYukleniyor;
+
+    private const string AgIpucu = "Dosya ya da klasörü düğmelerle seçin. Dosya ortak ağ klasöründe olmalıdır (\\\\sunucu\\...).";
+    private const string YerelIpucu = "Dosya ya da klasörü düğmelerle seçin. Atölye bu bilgisayarda çalışıyor; yerel diskteki dosyalar da seçilebilir.";
+    private const string GrupIpucu = "Aynı dersin bütün kamera kayıtlarını içeren klasörü seçin. Sonuçlar klasörün içine yazılır.";
+    private const string TestIpucu = "Atölye'deki örnek ses kaydı baştan sona işlenir. Sonuç, işin son satırında GEÇTİ ya da KALDI olarak yazar.";
 
     private sealed record Tur(string Kod, string Ad)
     {
         public override string ToString() => Ad;
     }
 
-    private sealed record IsSatiri(long Id, string Kod, string TurMetni, string Durum, string DurumMetni, string Yol, string Ekleyen, string? SonSatir);
+    private sealed record Yineleme(int? Dakika)
+    {
+        public override string ToString() => Dakika is int d
+            ? char.ToUpper(YonetimMetinleri.Aralik(d)[0], CultureInfo.GetCultureInfo("tr-TR")) + YonetimMetinleri.Aralik(d)[1..]
+            : "Bir kez";
+    }
+
+    private sealed record IsSatiri(long Id, string Kod, string TurMetni, string Durum, string DurumMetni, string Yol, string? Cikis,
+        string Ekleyen, string? Baslama, int? CikisKodu, string? SonSatir);
+
+    private sealed record DuzenliSatiri(long Id, string Yol, string Aciklama);
 
     public YonetimPenceresi(string dizinKlasoru)
     {
         InitializeComponent();
         _dizinKlasoru = dizinKlasoru;
-        TurKutusu.ItemsSource = new[]
-        {
-            new Tur(IsSabitleri.TurIsle, "Video işle"),
-            new Tur(IsSabitleri.TurBelge, "Belge işle"),
-            new Tur(IsSabitleri.TurDizinle, "Dizinle"),
-        };
+        _turler.Add(new Tur(IsSabitleri.TurIsle, "Video işle"));
+        _turler.Add(new Tur(IsSabitleri.TurBelge, "Belge işle"));
+        _turler.Add(new Tur(IsSabitleri.TurDizinle, "Dizinle"));
+        TurKutusu.ItemsSource = _turler;
+        YinelemeKutusu.ItemsSource = new[] { new Yineleme(null), new Yineleme(60), new Yineleme(360), new Yineleme(1440) };
+        YinelemeKutusu.SelectedIndex = 0;
         Loaded += async (_, _) => await BaglanAsync();
         Closed += (_, _) =>
         {
@@ -105,8 +130,11 @@ public partial class YonetimPenceresi : Window
                 bekleyen,
                 (long)durum.DiskBosGb,
                 durumEski);
-            DurumMetni.Text = metin;
+            _atolyeMakinesi = durum.Makine;
+            YeteneklereGoreAyarla(durum.Protokol >= 2);
+            DurumMetni.Text = _yeniServis || durumEski ? metin : metin + " " + YonetimMetinleri.EskiServis;
             DurumRengiAyarla(seviye);
+            DuzenlileriGoster(durum.Duzenli);
 
             long? secili = (IsTablosu.SelectedItem as IsSatiri)?.Id;
             var satirlar = durum.Isler.Select(Satir).ToList();
@@ -129,18 +157,82 @@ public partial class YonetimPenceresi : Window
         {
             _yenileniyor = false;
         }
+        // Beklenmez: paylaşım kanalında çıktı birkaç saniyede gelir, iş ekleme onu beklemesin.
+        _ = CiktiyiYenileAsync();
     }
+
+    /// <summary>Eski servis yeni işleri tanımaz; yeni seçenekler yalnız servis desteklediğinde görünür.</summary>
+    private void YeteneklereGoreAyarla(bool yeniServis)
+    {
+        if (yeniServis != _yeniServis)
+        {
+            _yeniServis = yeniServis;
+            if (yeniServis)
+            {
+                _turler.Add(new Tur(IsSabitleri.TurGrup, "Çok kameralı ders"));
+                _turler.Add(new Tur(IsSabitleri.TurKontrol, "Atölye testi"));
+            }
+            else
+            {
+                if (TurKutusu.SelectedIndex > 2)
+                {
+                    TurKutusu.SelectedIndex = 0;
+                }
+                while (_turler.Count > 3)
+                {
+                    _turler.RemoveAt(_turler.Count - 1);
+                }
+                CiktiDugmesi.IsChecked = false;
+                CiktiPaneli.Visibility = Visibility.Collapsed;
+            }
+            CiktiDugmesi.Visibility = yeniServis ? Visibility.Visible : Visibility.Collapsed;
+        }
+        FormuAyarla();
+    }
+
+    private string SeciliTur => (TurKutusu.SelectedItem as Tur)?.Kod ?? IsSabitleri.TurIsle;
+
+    private bool AtolyeBurada =>
+        !string.IsNullOrEmpty(_atolyeMakinesi) && string.Equals(_atolyeMakinesi, Environment.MachineName, StringComparison.OrdinalIgnoreCase);
+
+    private void FormuAyarla()
+    {
+        string tur = SeciliTur;
+        bool test = tur == IsSabitleri.TurKontrol;
+        // Dizinleme servisin deposuna, çok kameralı ders kendi klasörüne yazar; çıktı klasörü almazlar.
+        bool cikisVar = tur is IsSabitleri.TurIsle or IsSabitleri.TurBelge;
+        CikisKutusu.IsEnabled = cikisVar;
+        CikisKlasorDugmesi.IsEnabled = cikisVar;
+        YolDosyaDugmesi.IsEnabled = cikisVar;
+        YolKutusu.IsEnabled = !test;
+        YolKlasorDugmesi.IsEnabled = !test;
+        VideoSecenekleri.Visibility = _yeniServis && IsSabitleri.SecenekAlir(tur) ? Visibility.Visible : Visibility.Collapsed;
+        YinelemeSecenekleri.Visibility = _yeniServis && tur == IsSabitleri.TurDizinle ? Visibility.Visible : Visibility.Collapsed;
+        IpucuMetni.Text = test ? TestIpucu : tur == IsSabitleri.TurGrup ? GrupIpucu : AtolyeBurada ? YerelIpucu : AgIpucu;
+    }
+
+    private void DuzenlileriGoster(IEnumerable<DuzenliDizinleme> kayitlar)
+    {
+        var yeni = kayitlar.Select(d => new DuzenliSatiri(d.Id, d.Yol,
+            $"{d.Yol}  ·  {YonetimMetinleri.Aralik(d.AralikDk)}{SonEkleme(d.SonEkleme)}")).ToList();
+        // Liste yalnız değişince yenilenir; yoksa tam o anda basılan "Kaldır" düğmesi kaybolur.
+        if (!yeni.SequenceEqual(_duzenliler))
+        {
+            _duzenliler = yeni;
+            DuzenliListesi.ItemsSource = yeni;
+            DuzenliPaneli.Visibility = yeni.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+    }
+
+    private static string SonEkleme(string? zaman) =>
+        DateTimeOffset.TryParse(zaman, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var z)
+            ? "  ·  son: " + z.ToLocalTime().ToString("dd.MM HH:mm", CultureInfo.InvariantCulture)
+            : string.Empty;
 
     private static bool SaatEski(string zaman) =>
         DateTimeOffset.TryParse(zaman, out var z) && DateTimeOffset.UtcNow - z > TimeSpan.FromSeconds(30);
 
-    private static IsSatiri Satir(IsKaydi k) => new(k.Id, k.Tur, k.Tur switch
-    {
-        IsSabitleri.TurIsle => "Video",
-        IsSabitleri.TurBelge => "Belge",
-        IsSabitleri.TurDizinle => "Dizinleme",
-        _ => k.Tur,
-    }, k.Durum, k.Durum switch
+    private static IsSatiri Satir(IsKaydi k) => new(k.Id, k.Tur, YonetimMetinleri.TurAdi(k.Tur), k.Durum, k.Durum switch
     {
         IsSabitleri.Bekliyor => "Bekliyor",
         IsSabitleri.Calisiyor => "Çalışıyor",
@@ -148,7 +240,7 @@ public partial class YonetimPenceresi : Window
         IsSabitleri.Hata => "Hata",
         IsSabitleri.Iptal => "İptal",
         _ => k.Durum,
-    }, k.Yol, k.Ekleyen, k.SonSatir);
+    }, k.Tur == IsSabitleri.TurKontrol ? "Örnek ses kaydı" : k.Yol, k.Cikis, k.Ekleyen, k.Baslama, k.CikisKodu, k.SonSatir);
 
     private static YonetimKomutu YeniKomut(string eylem) => new()
     {
@@ -187,54 +279,110 @@ public partial class YonetimPenceresi : Window
         }
     }
 
+    private (YolTuru Tur, string Yol, string? Aciklama) YoluSinifla(string? yol) =>
+        YolSiniflandirici.Sinifla(yol, SurucuEslemesi.AgYolu, AtolyeBurada);
+
     private async void Ekle_Click(object sender, RoutedEventArgs e)
     {
-        var yolSonuc = YolSiniflandirici.Sinifla(YolKutusu.Text, SurucuEslemesi.AgYolu);
-        if (yolSonuc.Tur == YolTuru.Bos)
+        string tur = SeciliTur;
+        var yollar = new List<string>();
+        string? cikis = null;
+        if (tur != IsSabitleri.TurKontrol)
         {
-            SonucMetni.Text = "Önce bir dosya ya da klasör seçin.";
-            return;
-        }
-        if (yolSonuc.Tur is YolTuru.YerelDisk or YolTuru.Gecersiz)
-        {
-            SonucMetni.Text = yolSonuc.Aciklama ?? string.Empty;
-            return;
+            foreach (string parca in CokluSecim.Ayir(YolKutusu.Text))
+            {
+                var yol = YoluSinifla(parca);
+                if (!YolSiniflandirici.AtolyeGorur(yol.Tur))
+                {
+                    SonucMetni.Text = yol.Aciklama ?? string.Empty;
+                    return;
+                }
+                yollar.Add(yol.Yol);
+            }
+            if (yollar.Count == 0)
+            {
+                SonucMetni.Text = "Önce bir dosya ya da klasör seçin.";
+                return;
+            }
+            if (yollar.Count > 1 && !YolDosyaDugmesi.IsEnabled)
+            {
+                SonucMetni.Text = "Bu iş türünde tek klasör seçin.";
+                return;
+            }
         }
 
-        string? cikisYolu = null;
         if (CikisKutusu.IsEnabled)
         {
-            var cikisSonuc = YolSiniflandirici.Sinifla(CikisKutusu.Text, SurucuEslemesi.AgYolu);
-            if (cikisSonuc.Tur is YolTuru.YerelDisk or YolTuru.Gecersiz)
+            var cikisSonuc = YoluSinifla(CikisKutusu.Text);
+            if (YolSiniflandirici.AtolyeGorur(cikisSonuc.Tur))
+            {
+                cikis = cikisSonuc.Yol;
+            }
+            else if (cikisSonuc.Tur != YolTuru.Bos)
             {
                 SonucMetni.Text = cikisSonuc.Aciklama ?? string.Empty;
                 return;
             }
-            if (cikisSonuc.Tur is YolTuru.AgYolu or YolTuru.EslenmisSurucu)
-            {
-                cikisYolu = cikisSonuc.Yol;
-            }
         }
 
-        var komut = YeniKomut(Eylemler.IsEkle);
-        komut.Tur = (TurKutusu.SelectedItem as Tur)?.Kod;
-        komut.Yol = yolSonuc.Yol;
-        komut.Cikis = cikisYolu;
-        KomutSonucu? sonuc = await GonderAsync(komut);
-        if (sonuc?.Basarili == true)
+        YonetimKomutu Hazirla(string? yol, string? cikisYolu)
         {
+            var komut = YeniKomut(Eylemler.IsEkle);
+            komut.Tur = tur;
+            komut.Yol = yol;
+            komut.Cikis = cikisYolu;
+            if (_yeniServis && IsSabitleri.SecenekAlir(tur))
+            {
+                komut.AgirSes = AgirSesKutusu.IsChecked == true;
+                komut.Goruntu = GoruntuKutusu.IsChecked == true;
+            }
+            if (_yeniServis && tur == IsSabitleri.TurDizinle)
+            {
+                komut.AralikDk = (YinelemeKutusu.SelectedItem as Yineleme)?.Dakika;
+            }
+            return komut;
+        }
+
+        // Komutlar baştan hazırlanır: gönderim sürerken değişen seçim kalan dosyaları etkilemesin.
+        var komutlar = yollar.Count == 0
+            ? new List<YonetimKomutu> { Hazirla(null, null) }
+            : yollar.Zip(CokluSecim.CikisKlasorleri(tur, yollar, cikis), Hazirla).ToList();
+        EkleDugmesi.IsEnabled = false;
+        try
+        {
+            for (int i = 0; i < komutlar.Count; i++)
+            {
+                // Uzun gönderimde servis eski zamanlı komutu reddetmesin.
+                komutlar[i].Zaman = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                KomutSonucu? sonuc = await GonderAsync(komutlar[i]);
+                if (_kapandi)
+                {
+                    return;
+                }
+                if (sonuc?.Basarili != true)
+                {
+                    if (i > 0)
+                    {
+                        // Eklenenler kutudan çıkar; düğmeye yeniden basınca yalnız kalanlar gider.
+                        YolKutusu.Text = CokluSecim.Birlestir(yollar.Skip(i));
+                        SonucMetni.Text = $"{i} iş eklendi, {komutlar.Count - i} dosya kaldı. {SonucMetni.Text}";
+                    }
+                    return;
+                }
+            }
+            if (komutlar.Count > 1)
+            {
+                SonucMetni.Text = $"{komutlar.Count} iş sıraya girdi.";
+            }
             YolKutusu.Clear();
         }
+        finally
+        {
+            EkleDugmesi.IsEnabled = true;
+        }
     }
 
-    private void TurKutusu_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        // Dizinleme servisin deposuna yazar, çıktı klasörü almaz.
-        bool dizinle = (TurKutusu.SelectedItem as Tur)?.Kod == IsSabitleri.TurDizinle;
-        CikisKutusu.IsEnabled = !dizinle;
-        CikisKlasorDugmesi.IsEnabled = !dizinle;
-        YolDosyaDugmesi.IsEnabled = !dizinle;
-    }
+    private void TurKutusu_SelectionChanged(object sender, SelectionChangedEventArgs e) => FormuAyarla();
 
     private void YolDosya_Click(object sender, RoutedEventArgs e)
     {
@@ -244,13 +392,13 @@ public partial class YonetimPenceresi : Window
 
         var dialog = new OpenFileDialog
         {
-            Title = "İşlenecek dosyayı seçin",
+            Title = "İşlenecek dosyaları seçin",
             Filter = filtre,
-            Multiselect = false,
+            Multiselect = true,
         };
-        if (dialog.ShowDialog(this) == true && !string.IsNullOrWhiteSpace(dialog.FileName))
+        if (dialog.ShowDialog(this) == true && dialog.FileNames.Length > 0)
         {
-            SecilenYoluUygula(YolKutusu, dialog.FileName);
+            SecilenYoluUygula(YolKutusu, CokluSecim.Birlestir(dialog.FileNames));
         }
     }
 
@@ -282,21 +430,24 @@ public partial class YonetimPenceresi : Window
 
     private void SecilenYoluUygula(TextBox hedefKutu, string secilenYol)
     {
-        var (tur, yol, aciklama) = YolSiniflandirici.Sinifla(secilenYol, SurucuEslemesi.AgYolu);
-        if (tur is YolTuru.AgYolu or YolTuru.EslenmisSurucu)
+        var yollar = new List<string>();
+        foreach (string parca in CokluSecim.Ayir(secilenYol))
         {
-            hedefKutu.Text = yol;
-            SonucMetni.Text = string.Empty;
+            var (tur, yol, aciklama) = YoluSinifla(parca);
+            if (!YolSiniflandirici.AtolyeGorur(tur))
+            {
+                Ileti.Goster(
+                    this,
+                    aciklama ?? "Seçilen yol kullanılamıyor.",
+                    "Geçersiz Yol",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+            yollar.Add(yol);
         }
-        else if (tur is YolTuru.YerelDisk or YolTuru.Gecersiz)
-        {
-            Ileti.Goster(
-                this,
-                aciklama ?? "Seçilen yol kullanılamıyor.",
-                "Geçersiz Yol",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
-        }
+        hedefKutu.Text = CokluSecim.Birlestir(yollar);
+        SonucMetni.Text = string.Empty;
     }
 
     private void Yardim_Click(object sender, RoutedEventArgs e)
@@ -330,6 +481,126 @@ public partial class YonetimPenceresi : Window
         var satir = IsTablosu.SelectedItem as IsSatiri;
         IptalDugmesi.IsEnabled = satir?.Durum is IsSabitleri.Bekliyor or IsSabitleri.Calisiyor;
         TekrarDugmesi.IsEnabled = satir?.Durum is IsSabitleri.Hata or IsSabitleri.Iptal;
+        KlasorAcDugmesi.IsEnabled = satir is { Durum: IsSabitleri.Bitti, Kod: IsSabitleri.TurIsle or IsSabitleri.TurBelge or IsSabitleri.TurGrup };
+        // Yenileme sırasında tablo seçimi kısa süre boşalır; çıktı yenileme bitince bir kez güncellenir.
+        if (!_yenileniyor)
+        {
+            _ = CiktiyiYenileAsync();
+        }
+    }
+
+    private void Cikti_Click(object sender, RoutedEventArgs e)
+    {
+        CiktiPaneli.Visibility = CiktiDugmesi.IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
+        _gosterilenCikti = null;
+        _ = CiktiyiYenileAsync();
+    }
+
+    /// <summary>Seçili işin çıktısını okur. İş kaydı değişmediyse servise yeniden sormaz.</summary>
+    private async Task CiktiyiYenileAsync()
+    {
+        if (_kapandi || _baglanti == null || _ciktiYukleniyor || CiktiPaneli.Visibility != Visibility.Visible)
+        {
+            return;
+        }
+        if (IsTablosu.SelectedItem is not IsSatiri satir)
+        {
+            _gosterilenCikti = null;
+            CiktiBasligi.Text = "Çıktısını görmek için listeden bir iş seçin.";
+            CiktiKutusu.Clear();
+            return;
+        }
+        string anahtar = $"{satir.Id}|{satir.Durum}|{satir.Baslama}|{satir.CikisKodu}|{satir.SonSatir}";
+        if (anahtar == _gosterilenCikti)
+        {
+            return;
+        }
+        _ciktiYukleniyor = true;
+        try
+        {
+            var komut = YeniKomut(Eylemler.Gunluk);
+            komut.IsId = satir.Id;
+            KomutSonucu sonuc = await _baglanti.GonderAsync(komut);
+            if (_kapandi)
+            {
+                return;
+            }
+            // Kullanıcı yukarı kaydırdıysa yeri korunur; sondaysa yeni satırlar izlenir.
+            bool ayniIs = _gosterilenCikti?.StartsWith(satir.Id + "|", StringComparison.Ordinal) == true;
+            bool sonda = !ayniIs || CiktiKutusu.VerticalOffset + CiktiKutusu.ViewportHeight >= CiktiKutusu.ExtentHeight - 20;
+            double konum = CiktiKutusu.VerticalOffset;
+            CiktiBasligi.Text = $"İş {satir.Id} — {satir.TurMetni}, {satir.DurumMetni.ToLower(CultureInfo.GetCultureInfo("tr-TR"))}";
+            CiktiKutusu.Text = string.IsNullOrEmpty(sonuc.Metin) ? sonuc.Mesaj : sonuc.Metin;
+            if (sonda)
+            {
+                CiktiKutusu.ScrollToEnd();
+            }
+            else
+            {
+                CiktiKutusu.ScrollToVerticalOffset(konum);
+            }
+            _gosterilenCikti = anahtar;
+        }
+        catch (ObjectDisposedException)
+        {
+            // Pencere istek sürerken kapandı.
+        }
+        catch (Exception e) when (e is System.Net.Http.HttpRequestException or TaskCanceledException or IOException or System.Text.Json.JsonException or UnauthorizedAccessException)
+        {
+            CiktiBasligi.Text = "Çıktı okunamadı. " + YonetimMetinleri.BaglantiHatasi(e);
+        }
+        finally
+        {
+            _ciktiYukleniyor = false;
+        }
+        // Okuma sürerken başka iş seçildiyse onun çıktısına geçilir.
+        if (!_yenileniyor && IsTablosu.SelectedItem is IsSatiri simdiki && simdiki.Id != satir.Id)
+        {
+            await CiktiyiYenileAsync();
+        }
+    }
+
+    private async void KlasorAc_Click(object sender, RoutedEventArgs e)
+    {
+        if (IsTablosu.SelectedItem is not IsSatiri satir)
+        {
+            return;
+        }
+        string aday = string.IsNullOrWhiteSpace(satir.Cikis) ? satir.Yol : satir.Cikis;
+        if (!YolSiniflandirici.AtolyeGorur(YoluSinifla(aday).Tur))
+        {
+            SonucMetni.Text = "Sonuç Atölye bilgisayarının kendi diskinde. O bilgisayardan açın: " + aday;
+            return;
+        }
+        // Kapalı bir sunucu saniyelerce bekletebilir; pencere donmasın.
+        string? klasor = await Task.Run(() => Directory.Exists(aday) ? aday : Path.GetDirectoryName(aday) is string ust && Directory.Exists(ust) ? ust : null);
+        if (_kapandi)
+        {
+            return;
+        }
+        if (klasor == null)
+        {
+            SonucMetni.Text = "Klasör bulunamadı: " + aday;
+            return;
+        }
+        try
+        {
+            AramaPenceresi.SurecBaslat(new ProcessStartInfo("explorer.exe", $"\"{klasor}\"") { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            SonucMetni.Text = "Klasör açılamadı: " + ex.Message;
+        }
+    }
+
+    private async void DuzenliKaldir_Click(object sender, RoutedEventArgs e)
+    {
+        if ((sender as FrameworkElement)?.Tag is long id)
+        {
+            var komut = YeniKomut(Eylemler.DuzenliSil);
+            komut.IsId = id;
+            await GonderAsync(komut);
+        }
     }
 
     private async void Iptal_Click(object sender, RoutedEventArgs e)

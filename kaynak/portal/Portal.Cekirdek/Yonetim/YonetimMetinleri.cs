@@ -41,6 +41,28 @@ public static class YonetimMetinleri
         return (metin, DurumSeviyesi.Tamam);
     }
 
+    public const string EskiServis =
+        "Atölye servisi eski sürüm. Test, çok kameralı ders, düzenli dizinleme ve iş çıktısı için Atölye paketinin güncellenmesi gerekir.";
+
+    public static string TurAdi(string tur) => tur switch
+    {
+        IsSabitleri.TurIsle => "Video",
+        IsSabitleri.TurBelge => "Belge",
+        IsSabitleri.TurDizinle => "Dizinleme",
+        IsSabitleri.TurGrup => "Çok kameralı",
+        IsSabitleri.TurKontrol => "Atölye testi",
+        _ => tur,
+    };
+
+    public static string Aralik(int dakika) => dakika switch
+    {
+        60 => "saatte bir",
+        1440 => "günde bir",
+        > 0 when dakika % 1440 == 0 => $"{dakika / 1440} günde bir",
+        > 0 when dakika % 60 == 0 => $"{dakika / 60} saatte bir",
+        _ => $"{dakika} dakikada bir",
+    };
+
     public static string ServisYok(string dizinKlasoru) =>
         $"Atölye servisi bulunamadı.\nNe yapmalı:\n1. Bir süre sonra yeniden deneyin.\n2. Sürerse programı veren kişiye haber verin.\nYardım için F1 tuşuna basın.\nAranan yer: {dizinKlasoru}";
 

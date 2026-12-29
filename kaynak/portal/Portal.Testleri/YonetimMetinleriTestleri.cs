@@ -91,4 +91,14 @@ public sealed class YonetimMetinleriTestleri
         Assert.Equal(DurumSeviyesi.Uyari, seviye);
         Assert.Contains("sertifikası değişti", metin);
     }
+
+    [Theory]
+    [InlineData(15, "15 dakikada bir")]
+    [InlineData(60, "saatte bir")]
+    [InlineData(90, "90 dakikada bir")]
+    [InlineData(360, "6 saatte bir")]
+    [InlineData(1440, "günde bir")]
+    [InlineData(10080, "7 günde bir")]
+    public void Aralik_OkunurMetinDondurur(int dakika, string beklenen) =>
+        Assert.Equal(beklenen, YonetimMetinleri.Aralik(dakika));
 }

@@ -35,10 +35,28 @@ public sealed class AtolyeSurecPlani : ISurecPlani
                 break;
             case IsSabitleri.TurDizinle:
                 return new List<string>(a) { "dizinle", "--kok", k.Yol, "--depo", depo, "--bir-kez" };
+            case IsSabitleri.TurGrup:
+                a.AddRange(new[] { "isle-grup", k.Yol });
+                break;
+            case IsSabitleri.TurKontrol:
+                a.Add("kontrol");
+                return a;
             default:
                 throw new InvalidOperationException("Bilinmeyen iş türü: " + k.Tur);
         }
-        if (!string.IsNullOrWhiteSpace(k.Cikis))
+        if (IsSabitleri.SecenekAlir(k.Tur))
+        {
+            if (k.AgirSes)
+            {
+                a.Add("--agir-ses");
+            }
+            if (k.Goruntu)
+            {
+                a.Add("--goruntu");
+            }
+        }
+        // isle-grup sonucu her zaman ders klasörünün içine yazar.
+        if (!string.IsNullOrWhiteSpace(k.Cikis) && k.Tur != IsSabitleri.TurGrup)
         {
             a.AddRange(new[] { "--cikis", k.Cikis });
         }
@@ -91,6 +109,8 @@ public sealed class IsIscisi
         _bekleme = bekleme ?? TimeSpan.FromSeconds(1);
         Directory.CreateDirectory(gunlukKlasoru);
     }
+
+    public string GunlukYolu(long id) => Path.Combine(_gunlukKlasoru, $"is_{id}.log");
 
     /// <summary>Çalışan işi süreç ağacıyla durdurur.</summary>
     public bool CalisaniIptalEt(long id)
@@ -160,7 +180,7 @@ public sealed class IsIscisi
 
     public async Task TekIsAsync(IsKaydi kayit, CancellationToken durdur)
     {
-        string gunluk = Path.Combine(_gunlukKlasoru, $"is_{kayit.Id}.log");
+        string gunluk = GunlukYolu(kayit.Id);
         lock (_kilit)
         {
             if (_calisanId != kayit.Id)
