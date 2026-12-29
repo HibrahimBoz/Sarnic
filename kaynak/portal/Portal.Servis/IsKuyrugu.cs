@@ -24,10 +24,27 @@ public sealed partial class IsKuyrugu
                   durum TEXT NOT NULL, ekleyen TEXT NOT NULL, eklenme TEXT NOT NULL, baslama TEXT, bitis TEXT,
                   son_satir TEXT, cikis_kodu INTEGER);
                 CREATE INDEX IF NOT EXISTS is_durum ON is_kaydi(durum, id);
+                CREATE TABLE IF NOT EXISTS duzenli(
+                  id INTEGER PRIMARY KEY AUTOINCREMENT, yol TEXT NOT NULL UNIQUE COLLATE NOCASE,
+                  aralik_dk INTEGER NOT NULL, ekleyen TEXT NOT NULL, son_ekleme TEXT);
                 """);
+            // Kurulu kuyrukta sütun yoksa eklenir; eski servis bu dosyayı açabilmeye devam eder.
+            SutunEkle(db, "agir_ses");
+            SutunEkle(db, "goruntu");
             // Servis çöktüyse yarım kalan iş yeniden sıraya girer.
             Calistir(db, "UPDATE is_kaydi SET durum=$b, baslama=NULL WHERE durum=$c",
                 ("$b", IsSabitleri.Bekliyor), ("$c", IsSabitleri.Calisiyor));
+        }
+    }
+
+    private static void SutunEkle(SqliteConnection db, string ad)
+    {
+        using var say = db.CreateCommand();
+        say.CommandText = "SELECT COUNT(*) FROM pragma_table_info('is_kaydi') WHERE name=$n";
+        say.Parameters.AddWithValue("$n", ad);
+        if ((long)say.ExecuteScalar()! == 0)
+        {
+            Calistir(db, $"ALTER TABLE is_kaydi ADD COLUMN {ad} INTEGER NOT NULL DEFAULT 0");
         }
     }
 
@@ -52,7 +69,7 @@ public sealed partial class IsKuyrugu
     private static string Simdi() => DateTime.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture);
 
     /// <summary>Sınır aşılırsa null döner.</summary>
-    public long? Ekle(string tur, string yol, string? cikis, string ekleyen)
+    public long? Ekle(string tur, string yol, string? cikis, string ekleyen, bool agirSes = false, bool goruntu = false)
     {
         lock (_kilit)
         {
@@ -66,7 +83,8 @@ public sealed partial class IsKuyrugu
             }
             using var k = db.CreateCommand();
             k.CommandText = """
-                INSERT INTO is_kaydi(tur, yol, cikis, durum, ekleyen, eklenme) VALUES($t,$y,$c,$d,$e,$z);
+                INSERT INTO is_kaydi(tur, yol, cikis, durum, ekleyen, eklenme, agir_ses, goruntu)
+                VALUES($t,$y,$c,$d,$e,$z,$a,$g);
                 SELECT last_insert_rowid();
                 """;
             k.Parameters.AddWithValue("$t", tur);
@@ -75,6 +93,8 @@ public sealed partial class IsKuyrugu
             k.Parameters.AddWithValue("$d", IsSabitleri.Bekliyor);
             k.Parameters.AddWithValue("$e", ekleyen);
             k.Parameters.AddWithValue("$z", Simdi());
+            k.Parameters.AddWithValue("$a", agirSes ? 1 : 0);
+            k.Parameters.AddWithValue("$g", goruntu ? 1 : 0);
             return (long)k.ExecuteScalar()!;
         }
     }
@@ -160,10 +180,19 @@ public sealed partial class IsKuyrugu
         }
     }
 
+    public IsKaydi? Bul(long id)
+    {
+        lock (_kilit)
+        {
+            using var db = Ac();
+            return Listele(db, "WHERE id=$i", ("$i", id)).FirstOrDefault();
+        }
+    }
+
     private static List<IsKaydi> Listele(SqliteConnection db, string kosul, params (string Ad, object? Deger)[] degerler)
     {
         using var k = db.CreateCommand();
-        k.CommandText = "SELECT id,tur,yol,cikis,durum,ekleyen,eklenme,baslama,bitis,son_satir,cikis_kodu FROM is_kaydi " + kosul;
+        k.CommandText = "SELECT id,tur,yol,cikis,durum,ekleyen,eklenme,baslama,bitis,son_satir,cikis_kodu,agir_ses,goruntu FROM is_kaydi " + kosul;
         foreach (var (ad, deger) in degerler)
         {
             k.Parameters.AddWithValue(ad, deger ?? DBNull.Value);
@@ -185,6 +214,8 @@ public sealed partial class IsKuyrugu
                 Bitis = r.IsDBNull(8) ? null : r.GetString(8),
                 SonSatir = r.IsDBNull(9) ? null : r.GetString(9),
                 CikisKodu = r.IsDBNull(10) ? null : r.GetInt32(10),
+                AgirSes = r.GetInt64(11) != 0,
+                Goruntu = r.GetInt64(12) != 0,
             });
         }
         return sonuc;
