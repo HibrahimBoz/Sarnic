@@ -28,7 +28,7 @@ Tarih: 2026-10-31. Durum: kullanıcı onayladı (2026-10-31).
 3. Kaynak dil kodları: `en` → `eng_Latn`, `az` → `azj_Latn`, `ru` → `rus_Cyrl`. Hedef `tur_Latn`.
 4. Ayar: `ayar.toml` içinde yeni `[ceviri]` bölümü: `etkin = true`, `model = "<yol>"`, `diller = ["en", "az", "ru"]`.
 5. Konuşma dökümü: `stt` dili `tr` değilse her segment çevrilir. Çıktı JSON'unda her segmente `ceviri` alanı eklenir. Kök alanlar: `ceviri_dil = "tr"`, `ceviri_model = "<model adı>"`.
-6. Belge: her sayfanın dili belirlenir. Kural: Kiril harf oranı, Azerice harfler (`ə`, `q`, `x`) ve durak sözcüğü sayımı (ayrıntı `ceviri_plan.md` Görev 1). Dil `tr` değilse sayfa çevrilir. `belge.json` sayfalarına `dil` ve `ceviri` alanları eklenir.
+6. Belge: her sayfanın dili belirlenir. Kural: Kiril harf oranı, Azerice harfler (`ə`, `q`, `x`) ve durak sözcüğü sayımı (ayrıntı `arsiv/ceviri_plan.md` Görev 1). Dil `tr` değilse sayfa çevrilir. `belge.json` sayfalarına `dil` ve `ceviri` alanları eklenir.
 7. Önbellek: çeviri metnin SHA256 özetine bağlanır. Aynı metin yeniden çevrilmez.
 8. Hata: model yoksa ya da yüklenemezse işleme durmaz. `uyarilar` listesine "Çeviri yapılamadı: <sebep>" yazılır.
 
