@@ -21,7 +21,7 @@ Kapalı ağda çalışan birleşik arama: dosya adları, belge içeriği (OCR da
 | `kaynak/portal/Portal.Baslatici` | Atölye paketinin tek dosyalık başlatıcısı |
 | `kaynak/ortak` | İki tarafın paylaştığı veritabanı şeması ve normalizasyon vakaları |
 | `kaynak/tests` | Python testleri |
-| `kaynak/dokuman` | Tasarım belgeleri; dizin sözleşmesi `sarnic_spec.md` |
+| `kaynak/dokuman` | Tasarım belgeleri; dizin sözleşmesi `sarnic_spec.md`, biten planlar `arsiv/` klasöründe |
 | `*.ps1` | Paketleme betikleri (aşağıda) |
 
 Atölye çıktıları kaynağın yanına `<ad>_islenmis` klasörüne yazar. Portal eski `<ad>_videoperisi` klasörlerini de tarar.
@@ -75,5 +75,10 @@ ClickOnce tarafında bilinmesi gerekenler:
 - libvlc `\\sunucu\paylaşım\...` yazımını açamaz; portal bunu `//sunucu/paylaşım/...` biçimine çevirir (`VlcYolu`).
 - Ağ paylaşımındaki `.exe` Windows güvenlik uyarısı gösterir; portalı yerel diskten çalıştırın.
 - Çok açılı oynatıcı ve düzenleme arayüzü gerçek derste ve Windows 10'da denenmedi.
+
+## Sıradaki büyük işler
+
+- **Atölye arayüzü:** Atölye bugün `BASLAT.bat` menüsüyle kullanılır. Hedef, iş eklemeyi, izlemeyi ve testi tek pencerede toplamaktır. Python tarafı motor olarak kalır; Portal'daki Atölye Yönetimi penceresi bunun başlangıcıdır.
+- **İmzalı yayın:** hazır, kod imzalama sertifikasını bekler ([kurulum rehberi](belgeler/kurulum-rehberi.md), 5. bölüm).
 
 ffmpeg, libvlc, faster-whisper, modeller ve ArtCraft uygulamaları bu depoda yoktur; kendi lisanslarına tabidir.
